@@ -34,13 +34,12 @@ The image already has a strong visual event. The interface must protect it inste
 
 1. **Threshold / Cover** — identity, place, one sentence, one entrance.
 2. **Selected notes** — one lead technical record followed by a compact editorial queue; content remains the evidence.
-3. **Research threads** — a darker, denser ledger that expresses continuity between records rather than another card or article list.
-4. **Recent updates** — one reverse-chronological stream combining new Notes, paper readings, photography posts, and future content types from their source collections.
-5. **Photography editorial** — a genuine archive gateway preserving the approved source photograph, then crossing one torn-paper seam into a restrained hand-drawn field; original-image access remains explicit.
+3. **Photography** — three widescreen chapter links use the approved photographs for Horizons, Encounters and Footprints. Each links directly to its chapter.
+4. **Recent** — a reverse-chronological stream of published records.
 
 ## 5. Typography and color mode
 
-- Instrument Sans sets the cover, section headings and interface text. Homepage photography chapter names use spaced upright capitals.
+- Instrument Sans sets the cover, section headings and interface text. Cinzel sets the three homepage photography chapter titles and the smaller chapter links inside the gallery. Roman numerals appear on the homepage only.
 - Dynamic Chinese uses the stable native UI stack. Coordinates, dates, indices, and genuinely technical microcopy keep the existing native monospace stack; navigation and ordinary prose do not introduce additional families.
 - Notes has an independent reader body, heading, and code stack. Theme display typography must not enter article titles or headings.
 - Light and dark are two reviewed palettes within Dianchi, independent of future theme selection. The cover stays photograph-led in both modes; archive and reader surfaces change deliberately.

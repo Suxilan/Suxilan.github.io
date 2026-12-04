@@ -446,3 +446,9 @@ The homepage again presents the three chapter covers at equal height with Instru
 ### Widescreen homepage chapters (Plan C)
 
 The homepage preview now stacks three independently framed panoramic links inside the Notes measure. Each cover uses its own focal point. The narrow layout uses taller crops, and the chapter galleries retain the original aspect ratios. Owner review is pending.
+
+## 2026-12-05 — Pages release and repository cleanup
+
+- Published all 23 photography records. Verified the 32 new web derivatives against their CDN bytes and checked the three chapters, Room navigation and journal on the live site.
+- Fixed Studio pane preferences reverting on immediate reload. Eight local repetitions passed, followed by successful remote Build check and Pages runs on `78db1d8`.
+- Removed the retired photography gateway asset, unused visitor counter and MDX wrappers, stale gallery and Notes selectors, and the duplicate Hugo importer. The migration tool remains under `scripts/migrations/`; the Markdown pipeline continues to render notices and sidenotes.

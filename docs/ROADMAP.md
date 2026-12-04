@@ -8,7 +8,7 @@ Build a long-lived personal digital archive in which technical study, photograph
 
 ## Current status
 
-**Foundation and Archive Core are technically complete. The repository-owned Notes Studio has its secure local service, content lifecycle and production Reader review path; its authoring surface now uses CodeMirror source editing and an isolated production Reader preview. Owner workflow review, broader regression coverage and the separately authorized first live upload through its two canonical PicList presets remain open. Dianchi's public surfaces still require owner visual approval. Overall vNext completion is roughly 70%.**
+The Dianchi site is live on GitHub Pages with 23 photographs across three chapters. The Studio and Reader have automated coverage. Owner writing-flow review and the two Studio PicList preset upload checks remain open.
 
 Legend: `[x]` complete, `[>]` in progress, `[ ]` not started.
 

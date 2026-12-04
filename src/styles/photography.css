@@ -469,21 +469,8 @@
   }
 }
 
-.photo-library {
-  padding-block: clamp(2.6rem, 6vw, 5.6rem);
-}
 .photo-detail__record {
   width: min(42rem, var(--theme-wrap));
   margin: 2rem auto;
   line-height: 1.8;
-}
-.collection-back {
-  display: inline-block;
-  color: var(--theme-muted);
-  text-decoration: none;
-  padding-block: 0.8rem;
-}
-.collection-back:hover,
-.collection-back:focus-visible {
-  color: var(--theme-dusk);
 }

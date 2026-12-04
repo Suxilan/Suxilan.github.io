@@ -1,4 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
 
 const root = resolve('dist');
@@ -26,8 +27,15 @@ const builtRoutes = new Set(
 );
 
 const failures = [];
+const localPreviewPath = '/images/photography-local-preview/';
+if (existsSync(join(root, localPreviewPath))) {
+  failures.push('Local photography previews were copied into the public build.');
+}
 for (const file of htmlFiles) {
   const html = await readFile(file, 'utf8');
+  if (html.includes(localPreviewPath)) {
+    failures.push(`${relative(root, file)}: references a local photography preview`);
+  }
   if (!/<link rel="canonical" href="https:\/\/suxilan\.github\.io\//.test(html)) {
     failures.push(`${relative(root, file)}: missing canonical URL`);
   }

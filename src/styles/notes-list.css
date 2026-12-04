@@ -96,15 +96,13 @@
   text-transform: uppercase;
 }
 
-.notes-taxonomy div,
-.notes-list__tags {
+.notes-taxonomy div {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
 }
 
-.notes-taxonomy a,
-.notes-list__tags a {
+.notes-taxonomy a {
   position: relative;
   color: var(--theme-muted);
   font: 400 0.74rem/1.5 var(--font-metadata);
@@ -112,17 +110,14 @@
   transition: color 0.25s var(--theme-ease);
 }
 
-.notes-taxonomy a::before,
-.notes-list__tags a::before {
+.notes-taxonomy a::before {
   content: '#';
   margin-right: 0.16em;
   color: var(--theme-faint);
 }
 
 .notes-taxonomy a:hover,
-.notes-taxonomy a:focus-visible,
-.notes-list__tags a:hover,
-.notes-list__tags a:focus-visible {
+.notes-taxonomy a:focus-visible {
   color: var(--theme-dusk);
 }
 
