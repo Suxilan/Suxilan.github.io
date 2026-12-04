@@ -42,6 +42,14 @@ const themeCss = await readFile(
   path.join(sourceRoot, 'themes', 'dianchi-dusk', 'theme.css'),
   'utf8',
 );
+const themeDirectory = path.join(sourceRoot, 'themes', 'dianchi-dusk');
+const importedStyles = [...themeCss.matchAll(/@import ['"](\.\/[^'"]+\.css)['"]/g)];
+const themeStyles = [
+  themeCss,
+  ...(await Promise.all(
+    importedStyles.map(([, file]) => readFile(path.join(themeDirectory, file), 'utf8')),
+  )),
+].join('\n');
 const requiredSelectors = [
   /html\[data-theme=['"]dianchi-dusk['"]\]\s*\{/,
   /html\[data-theme=['"]dianchi-dusk['"]\]\[data-mode=['"]dark['"]\]\s*\{/,
@@ -58,7 +66,8 @@ for (const selector of requiredSelectors) {
   if (!selector.test(themeCss)) failures.push(`Dianchi theme is missing selector ${selector}`);
 }
 for (const token of requiredTokens) {
-  if (!themeCss.includes(token)) failures.push(`Dianchi theme is missing required token ${token}`);
+  if (!themeStyles.includes(token))
+    failures.push(`Dianchi theme is missing required token ${token}`);
 }
 
 if (failures.length > 0) {

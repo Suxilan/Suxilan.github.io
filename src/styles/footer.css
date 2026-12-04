@@ -27,11 +27,10 @@
 
 .site-footer__brand a {
   color: var(--theme-ink);
-  font-family: var(--font-theme-display);
-  font-size: 0.96rem;
-  font-weight: 480;
-  letter-spacing: -0.01em;
+
   text-decoration: none;
+  font: 500 0.92rem/1.15 var(--font-theme-text);
+  letter-spacing: -0.02em;
 }
 
 .site-footer__links {

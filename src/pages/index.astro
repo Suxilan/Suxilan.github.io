@@ -12,7 +12,6 @@ import {
   photographyHref,
 } from '../lib/photography';
 import { chapterNumerals } from '../data/photographyChapters';
-import '../styles/home.css';
 
 const hero = { title: ['My', 'Wilderness'], subtitle: '记录、思考、探索' };
 const allNotes = await getPublishedNotes();
@@ -69,6 +68,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
 ---
 
 <SiteLayout title="Suxilan — My Wilderness" description={hero.subtitle}>
+  <link slot="head" rel="stylesheet" href={defaultTheme.homepageStylesheet} />
   <SiteNav variant="floating" />
 
   <main class="home-page">
@@ -91,7 +91,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
       <SiteNav variant="hero" />
 
       <div class="threshold-identity">
-        <h1 id="home-title"><span>{hero.title[0]}</span><em>{hero.title[1]}</em></h1>
+        <h1 id="home-title"><span>{hero.title[0]}</span>{' '}<em>{hero.title[1]}</em></h1>
         <span
           class="threshold-typewriter"
           data-typewriter
@@ -130,7 +130,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
     <section class="home-section home-writing" id="writing" aria-labelledby="writing-title">
       <header class="home-section__header" data-reveal>
         <div>
-          <p class="home-kicker">01 · Writing</p>
+          <p class="home-kicker">ACT I · WRITING</p>
           <h2 id="writing-title">Selected Notes</h2>
         </div>
         <div class="home-writing__controls">
@@ -148,7 +148,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
         </div>
       </header>
 
-      <div class="writing-ledger">
+      <div class="writing-ledger" style={`--brief-rows: ${Math.max(1, selectedNotes.length - 1)}`}>
         {
           selectedNotes.map((entry, index) => {
             const stats = getReadingStats(entry.body);
@@ -204,7 +204,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
     <section class="home-section home-gallery" id="photography" aria-labelledby="photography-title">
       <header class="home-section__header" data-reveal>
         <div>
-          <p class="home-kicker">02 · Photography</p>
+          <p class="home-kicker">ACT II · PHOTOGRAPHY</p>
           <h2 id="photography-title">Photography</h2>
         </div>
         <a class="home-more-link" href="/photography/">
@@ -234,7 +234,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
         <section class="home-section home-recent" id="recent" aria-labelledby="recent-title">
           <div class="recent-layout">
             <header class="recent-layout__aside" data-reveal>
-              <p class="home-kicker">03 · Stream</p>
+              <p class="home-kicker">ACT III · STREAM</p>
               <h2 id="recent-title">Recent</h2>
             </header>
             <ol class="recent-list">

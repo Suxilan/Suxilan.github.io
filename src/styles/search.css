@@ -29,12 +29,9 @@
 .archive-search h1 {
   margin: 0;
   color: var(--theme-ink);
-  font-family: var(--font-theme-display);
-  font-size: clamp(2.6rem, 5vw, 4.4rem);
-  font-stretch: 100%;
-  font-weight: 440;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font: 500 clamp(1.9rem, 3.4vw, 3rem)/1.15 var(--font-theme-display);
+  letter-spacing: var(--theme-heading-tracking);
+  text-transform: var(--theme-heading-case);
 }
 .archive-search__field {
   display: block;

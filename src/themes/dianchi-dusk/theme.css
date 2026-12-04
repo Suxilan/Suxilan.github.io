@@ -1,9 +1,6 @@
-html[data-theme='dianchi-dusk'] {
-  --font-theme-identity: 'Instrument Sans Theme', var(--font-ui);
-  --font-theme-display: 'Instrument Sans Theme', var(--font-ui);
-  --font-theme-text: 'Instrument Sans Theme', var(--font-ui);
-  --font-metadata: var(--font-code);
+@import './typography.css';
 
+html[data-theme='dianchi-dusk'] {
   --theme-immersive-bg: #0c0c10;
   --theme-immersive-ink: #faf2ea;
   --theme-archive-bg: #f5efe9;

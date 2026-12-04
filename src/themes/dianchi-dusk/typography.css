@@ -1,0 +1,19 @@
+@font-face {
+  font-family: 'Cinema Title';
+  src: url('../../assets/fonts/Cinzel-Medium-Latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+html[data-theme='dianchi-dusk'] {
+  --font-theme-identity: Georgia, 'Times New Roman', serif;
+  --font-theme-display: 'Cinema Title', Georgia, serif;
+  --font-theme-text: 'Instrument Sans Theme', var(--font-ui);
+  --font-theme-caption: 'Songti SC', STSong, SimSun, serif;
+  --font-theme-imprint: var(--font-theme-display);
+  --font-metadata: var(--font-code);
+  --theme-heading-tracking: 0.1em;
+  --theme-heading-case: uppercase;
+  --theme-imprint-tracking: 0.14em;
+}

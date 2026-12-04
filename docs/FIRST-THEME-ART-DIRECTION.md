@@ -39,7 +39,7 @@ The image already has a strong visual event. The interface must protect it inste
 
 ## 5. Typography and color mode
 
-- Instrument Sans sets the cover, section headings and interface text. Cinzel sets the three homepage photography chapter titles and the smaller chapter links inside the gallery. Roman numerals appear on the homepage only.
+- The theme imports its display, imprint, signature and caption roles from `src/themes/dianchi-dusk/typography.css`. Its homepage composition lives in the adjacent `homepage.css`. The cover pairs mixed-case Georgia with a native Chinese serif subtitle. Cinzel serves chapter titles and imprints; signatures and navigation use Instrument Sans.
 - Dynamic Chinese uses the stable native UI stack. Coordinates, dates, indices, and genuinely technical microcopy keep the existing native monospace stack; navigation and ordinary prose do not introduce additional families.
 - Notes has an independent reader body, heading, and code stack. Theme display typography must not enter article titles or headings.
 - Light and dark are two reviewed palettes within Dianchi, independent of future theme selection. The cover stays photograph-led in both modes; archive and reader surfaces change deliberately.

@@ -1,6 +1,7 @@
 import type { ArchiveTheme } from '../types';
 import themeFontUrl from '../../assets/fonts/InstrumentSans-Theme-Latin.woff2?url';
 import themeFontItalicUrl from '../../assets/fonts/InstrumentSans-Theme-Latin-Italic.woff2?url';
+import homepageStylesheet from './homepage.css?url';
 import './theme.css';
 
 const coverBase =
@@ -20,6 +21,7 @@ export const dianchiTheme = {
     alt: '昆明滇池暮色中的湖面、远山与鸟',
     focalPoint: { desktop: '50% 52%', mobile: '53% 52%' },
   },
+  homepageStylesheet,
   fontPreloads: [
     { src: themeFontUrl, type: 'font/woff2' },
     { src: themeFontItalicUrl, type: 'font/woff2' },

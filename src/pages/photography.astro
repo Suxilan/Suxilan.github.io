@@ -3,7 +3,7 @@ import PhotographyChapter from '../components/PhotographyChapter.astro';
 import ImageViewer from '../components/ImageViewer.astro';
 import PlainPageLayout from '../layouts/PlainPageLayout.astro';
 import { getPublishedPhotography, groupPhotographyChapters } from '../lib/photography';
-import '../styles/cinema-title.css';
+import { chapterNumerals } from '../data/photographyChapters';
 import '../styles/photography.css';
 
 const chapters = groupPhotographyChapters(await getPublishedPhotography());
@@ -17,7 +17,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
         {
           chapters.map(({ name, href }, i) => (
             <a href={href} data-chapter={name} aria-current={i === 0 ? 'page' : undefined}>
-              {name}
+              <span aria-hidden="true">{chapterNumerals[name]} ·</span> {name}
             </a>
           ))
         }
