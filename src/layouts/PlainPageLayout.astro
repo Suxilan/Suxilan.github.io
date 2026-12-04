@@ -1,0 +1,24 @@
+---
+import SiteLayout from './SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import '../styles/plain-pages.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  class?: string;
+}
+
+const {
+  title = "Suxilan's Blog",
+  description = '记录、思考、探索',
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<SiteLayout title={title} description={description}>
+  <main class:list={['plain-page', className]}>
+    <SiteNav variant="plain" />
+    <slot />
+  </main>
+</SiteLayout>

@@ -1,0 +1,36 @@
+:root {
+  --archive-ink: var(--color-text);
+  --archive-muted: var(--color-muted);
+  --archive-faint: var(--color-faint);
+  --archive-tide: var(--color-accent);
+  --archive-dusk: var(--color-accent-warm);
+  --archive-line: var(--color-line);
+  --archive-line-soft: var(--color-line-soft);
+
+  --archive-paper-warm: var(--color-surface-warm);
+  --archive-paper: var(--color-surface);
+  --archive-paper-cool: var(--color-surface-cool);
+  --archive-paper-deep: var(--color-surface-deep);
+  --archive-pearl: var(--color-pearl);
+  --archive-pearl-soft: var(--color-pearl-soft);
+  --archive-panel: var(--color-panel);
+  --archive-panel-soft: var(--color-panel-soft);
+  --archive-panel-strong: var(--color-panel-strong);
+  --archive-shadow-soft: var(--shadow-soft);
+
+  --archive-page-surface:
+    radial-gradient(ellipse at 78% 0%, rgba(181, 94, 70, 0.032), transparent 36rem),
+    var(--theme-archive-bg, var(--archive-paper));
+
+  --archive-pearl-surface: var(--theme-archive-bg, var(--archive-pearl));
+
+  --archive-edge-lines: none;
+}
+
+html[data-mode='dark'] {
+  --archive-page-surface:
+    radial-gradient(ellipse at 78% 0%, rgba(228, 149, 120, 0.038), transparent 38rem),
+    var(--theme-archive-bg, var(--archive-paper));
+  --archive-pearl-surface: var(--theme-archive-bg, #0e0e13);
+  --archive-edge-lines: none;
+}

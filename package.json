@@ -1,0 +1,45 @@
+{
+  "name": "suxilan-homepage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "studio"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "studio": "node studio/orchestrator.mjs",
+    "studio:check": "tsc --noEmit -p studio/tsconfig.json",
+    "studio:test": "vitest run --config studio/vitest.config.ts",
+    "studio:e2e": "playwright test -c studio/playwright.config.ts",
+    "build": "astro build",
+    "check": "astro check",
+    "test": "vitest run",
+    "format": "prettier --write \"src/**/*.{astro,css,ts,js,mjs}\" \"studio/**/*.{astro,css,html,json,mjs,ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"*.{json,mjs}\" \".github/**/*.yml\"",
+    "format:check": "prettier --check \"src/**/*.{astro,css,ts,js,mjs}\" \"studio/**/*.{astro,css,html,json,mjs,ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"*.{json,mjs}\" \".github/**/*.yml\"",
+    "audit:architecture": "node scripts/audit/audit-source-architecture.mjs",
+    "audit:site": "node scripts/audit/audit-built-site.mjs",
+    "audit:notes": "node scripts/audit/audit-rendered-notes.mjs",
+    "audit:images": "node scripts/audit/audit-imagebed-references.mjs dist",
+    "audit:studio-isolation": "node scripts/audit/audit-studio-isolation.mjs",
+    "verify": "npm run format:check && npm run check && npm run studio:check && npm run test && npm run studio:test && npm run studio:e2e && npm run audit:architecture && npm run build && npm run audit:site && npm run audit:notes && npm run audit:images && npm run audit:studio-isolation",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.0",
+    "astro": "7.2.10",
+    "photoswipe": "5.4.4",
+    "rehype-katex": "7.0.1",
+    "remark-math": "6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "prettier": "3.9.6",
+    "prettier-plugin-astro": "0.14.1",
+    "typescript": "6.0.3",
+    "vitest": "4.1.11"
+  }
+}

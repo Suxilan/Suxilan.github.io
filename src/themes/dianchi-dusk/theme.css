@@ -1,0 +1,108 @@
+html[data-theme='dianchi-dusk'] {
+  --font-theme-identity: 'Instrument Sans Theme', var(--font-ui);
+  --font-theme-display: 'Instrument Sans Theme', var(--font-ui);
+  --font-theme-text: 'Instrument Sans Theme', var(--font-ui);
+  --font-metadata: var(--font-code);
+
+  --theme-immersive-bg: #0c0c10;
+  --theme-immersive-ink: #faf2ea;
+  --theme-archive-bg: #f5efe9;
+  --theme-archive-surface: #eee6de;
+  --theme-updates-bg: #f5efe9;
+  --theme-ledger-bg: #eee6de;
+  --theme-ledger-ink: #1e1a1d;
+  --theme-ledger-muted: #786c73;
+  --theme-ledger-accent: #b55e46;
+  --theme-ledger-link: #8c4c40;
+  --theme-field-bg: #101015;
+  --theme-field-ink: #f3ebe4;
+  --theme-field-muted: #a89ca2;
+  --theme-footer-bg: #f5efe9;
+  --theme-footer-line: rgba(30, 26, 29, 0.12);
+  --theme-reader-bg: #f7f3ee;
+  --theme-reader-surface: #efe8e0;
+  --theme-ink: #1e1a1d;
+  --theme-ink-soft: #4b4247;
+  --theme-muted: #71666c;
+  --theme-faint: #9e9198;
+  --theme-line: rgba(30, 26, 29, 0.11);
+  --theme-line-strong: rgba(30, 26, 29, 0.24);
+  --theme-tide: #8c4c40;
+  --theme-dusk: #b55e46;
+  --theme-cool: #9b8890;
+  --theme-glow: rgba(181, 94, 70, 0.35);
+  --theme-wrap: min(1180px, calc(100% - clamp(2rem, 7vw, 6rem)));
+  --theme-reading-width: 46rem;
+  --theme-section-space: clamp(5rem, 9vw, 8.5rem);
+  --theme-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme='dianchi-dusk'][data-mode='dark'] {
+  --theme-immersive-bg: #0c0c10;
+  --theme-immersive-ink: #faf2ea;
+  --theme-archive-bg: #0e0e13;
+  --theme-archive-surface: #141319;
+  --theme-updates-bg: #0e0e13;
+  --theme-ledger-bg: #141319;
+  --theme-ledger-ink: #efe7e0;
+  --theme-ledger-muted: #93868d;
+  --theme-ledger-accent: #e49578;
+  --theme-ledger-link: #d9a494;
+  --theme-field-bg: #0b0b0f;
+  --theme-field-ink: #f3ebe4;
+  --theme-field-muted: #a2969c;
+  --theme-footer-bg: #0e0e13;
+  --theme-footer-line: rgba(239, 231, 224, 0.1);
+  --theme-reader-bg: #101016;
+  --theme-reader-surface: #17161e;
+  --theme-ink: #efe7e0;
+  --theme-ink-soft: #c7bbb4;
+  --theme-muted: #93868d;
+  --theme-faint: #675d63;
+  --theme-line: rgba(239, 231, 224, 0.1);
+  --theme-line-strong: rgba(239, 231, 224, 0.22);
+  --theme-tide: #d9a494;
+  --theme-dusk: #e49578;
+  --theme-cool: #b8a8b0;
+  --theme-glow: rgba(228, 149, 120, 0.45);
+}
+
+.dianchi-mark {
+  display: none;
+}
+html[data-theme='dianchi-dusk'] .dianchi-mark {
+  display: block;
+  height: auto;
+  color: var(--theme-ink);
+}
+.dianchi-mark--signature {
+  width: 165px;
+  margin-block: 1rem;
+  opacity: 0.72;
+}
+.dianchi-mark--end {
+  width: 110px;
+  margin: 3rem auto 0;
+  opacity: 0.45;
+}
+html[data-theme='dianchi-dusk'] :is(.notes-shell, .archive-search) {
+  position: relative;
+  isolation: isolate;
+}
+html[data-theme='dianchi-dusk'] :is(.notes-shell, .archive-search)::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: clamp(170px, 15vw, 210px);
+  background: url('./skyline.webp') 83% 65% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%);
+  opacity: 0.3;
+}
+html[data-theme='dianchi-dusk'][data-mode='dark'] :is(.notes-shell, .archive-search)::before {
+  opacity: 0.4;
+}

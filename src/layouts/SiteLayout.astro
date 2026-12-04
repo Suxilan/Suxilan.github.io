@@ -1,0 +1,63 @@
+---
+import '../styles/tokens.css';
+import '../styles/archive-surface.css';
+import '../styles/site-surface.css';
+import '../styles/base.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageMotion from '../components/PageMotion.astro';
+import { defaultTheme, type ArchiveTheme } from '../themes';
+
+interface Props {
+  title?: string;
+  description?: string;
+  theme?: ArchiveTheme;
+  baseHref?: string;
+  forcedMode?: 'light' | 'dark';
+}
+
+const {
+  title = "Suxilan's Blog",
+  description = '记录、思考、探索',
+  theme = defaultTheme,
+  baseHref,
+  forcedMode,
+} = Astro.props as Props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme={theme.id} data-mode={forcedMode || 'dark'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e0e13" />
+    <script is:inline define:vars={{ forcedMode }}>
+      (() => {
+        if (forcedMode === 'light' || forcedMode === 'dark') {
+          document.documentElement.dataset.mode = forcedMode;
+          return;
+        }
+        const saved = localStorage.getItem('suxilan-color-mode');
+        const mode = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.dataset.mode = mode;
+      })();
+    </script>
+    <meta name="description" content={description} />
+    {baseHref && <base href={baseHref} />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/images/avatar.jpg?v=20260831" type="image/jpeg" />
+    <link rel="shortcut icon" href="/images/avatar.jpg?v=20260831" type="image/jpeg" />
+    <link rel="apple-touch-icon" href="/images/avatar.jpg?v=20260831" />
+    {
+      theme.fontPreloads.map((font) => (
+        <link rel="preload" href={font.src} as="font" type={font.type} crossorigin="anonymous" />
+      ))
+    }
+    <title>{title}</title>
+  </head>
+  <body id="top">
+    <slot />
+    <PageMotion />
+    <SiteFooter />
+  </body>
+</html>

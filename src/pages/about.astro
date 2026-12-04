@@ -1,0 +1,133 @@
+---
+import Colophon from '../themes/dianchi-dusk/Colophon.svg';
+import PlainPageLayout from '../layouts/PlainPageLayout.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { getProfile, visibleRecords } from '../lib/profile';
+import '../styles/profile.css';
+
+const profile = await getProfile();
+const { data } = profile;
+const lastParagraph = data.bio.at(-1) ?? '';
+const detailIndex = data.detailPage ? lastParagraph.indexOf(data.detailPage.label) : -1;
+const lists = [
+  { title: 'Currently', items: data.current },
+  { title: 'Interests', items: data.interests },
+].filter((group) => group.items.length);
+const groups = [
+  { title: 'Education', items: visibleRecords(data.education) },
+  { title: 'Experience', items: visibleRecords(data.experience) },
+  { title: 'Projects', items: visibleRecords(data.projects) },
+].filter((group) => group.items.length);
+const hasBio = Boolean(
+  data.bio.length || data.role || data.location || data.summary || lists.length || groups.length,
+);
+---
+
+<PlainPageLayout title={`About | ${data.name}`} description={data.name} class="profile-surface">
+  <article class:list={['profile-page', !hasBio && 'profile-page--minimal']}>
+    <header class="profile-intro">
+      <img class="profile-avatar" src="/images/avatar.jpg" width="80" height="80" alt="" />
+      <p class="profile-kicker">About</p>
+      <h1>{data.name}</h1>
+      <Colophon class="dianchi-mark dianchi-mark--signature" />
+      {data.handle && <p class="profile-role">@{data.handle}</p>}
+    </header>
+
+    <section class="profile-copy" aria-label="个人简介">
+      {data.role && <p>{data.role}</p>}{data.location && <p>{data.location}</p>}{
+        data.summary && <p>{data.summary}</p>
+      }
+      {
+        data.bio.map((paragraph, i) => (
+          <p class={i === 0 ? 'profile-deck' : undefined}>
+            {i === data.bio.length - 1 && data.detailPage && detailIndex >= 0 ? (
+              <>
+                {paragraph.slice(0, detailIndex)}
+                <a href={data.detailPage.href}>{data.detailPage.label}</a>
+                {paragraph.slice(detailIndex + data.detailPage.label.length)}
+              </>
+            ) : (
+              paragraph
+            )}
+          </p>
+        ))
+      }
+      {
+        data.detailPage && detailIndex < 0 && (
+          <p>
+            <a href={data.detailPage.href}>
+              {data.detailPage.label} <i aria-hidden="true">↗</i>
+            </a>
+          </p>
+        )
+      }
+      {
+        lists.map((group) => (
+          <section>
+            <>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </>
+          </section>
+        ))
+      }
+      {
+        groups.map((group) => (
+          <section>
+            <h2>{group.title}</h2>
+            {group.items.map((item) => (
+              <article>
+                <h3>{item.title}</h3>
+                <p>
+                  {[
+                    item.organization,
+                    item.location,
+                    [item.start, item.end].filter(Boolean).join(' – '),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                {item.summary && <p>{item.summary}</p>}
+                {item.links.map((link) => (
+                  <p>
+                    <a href={link.href}>{link.label}</a>
+                  </p>
+                ))}
+              </article>
+            ))}
+          </section>
+        ))
+      }
+      {
+        data.links.length > 0 && (
+          <div class:list={['profile-social', !hasBio && 'profile-social--standalone']}>
+            <p>Elsewhere</p>
+            <SocialLinks variant="profile" links={data.links} showLabels />
+          </div>
+        )
+      }
+      {
+        data.friends.length > 0 && (
+          <section class="profile-friends" aria-labelledby="friends-title">
+            <h2 id="friends-title">Friends</h2>
+            <ul>
+              {data.friends.map((friend) => (
+                <li>
+                  <a href={friend.href} target="_blank" rel="noopener noreferrer">
+                    <strong>{friend.title}</strong>
+                    {friend.intro && <small>{friend.intro}</small>}
+                    <i aria-hidden="true">↗</i>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </section>
+  </article>
+</PlainPageLayout>

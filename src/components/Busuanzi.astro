@@ -1,0 +1,39 @@
+<script is:inline>
+  (function () {
+    var host = window.location && window.location.hostname;
+    var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '';
+    var valueSelector = '[data-busuanzi-value]';
+    var itemSelector = '[data-busuanzi-item]';
+
+    function syncBusuanziItems() {
+      document.querySelectorAll(itemSelector).forEach(function (item) {
+        var value = item.querySelector(valueSelector);
+        var text = value ? value.textContent.trim() : '';
+        var ready = text && text !== '-' && text !== '0';
+        item.classList.toggle('is-pending', !ready);
+        item.classList.toggle('is-ready', ready);
+      });
+    }
+
+    syncBusuanziItems();
+    if (isLocal || !document.querySelector(valueSelector)) return;
+
+    var observer = new MutationObserver(syncBusuanziItems);
+    document.querySelectorAll(valueSelector).forEach(function (node) {
+      observer.observe(node, { childList: true, characterData: true, subtree: true });
+    });
+
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+    script.onload = function () {
+      window.setTimeout(syncBusuanziItems, 250);
+      window.setTimeout(syncBusuanziItems, 1200);
+    };
+    script.onerror = function () {
+      observer.disconnect();
+      document.documentElement.classList.add('busuanzi-unavailable');
+    };
+    document.head.appendChild(script);
+  })();
+</script>

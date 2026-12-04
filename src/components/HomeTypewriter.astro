@@ -1,0 +1,55 @@
+---
+interface Props {
+  selector?: string;
+  delay?: number;
+  startDelay?: number;
+}
+
+const { selector = '[data-typewriter]', delay = 72, startDelay = 360 } = Astro.props;
+---
+
+<script is:inline define:vars={{ selector, delay, startDelay }}>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function writeText(element) {
+    const text = element.dataset.typewriterText || element.textContent || '';
+
+    if (prefersReducedMotion || !text.trim()) {
+      element.textContent = text;
+      element.classList.add('is-finished');
+      return;
+    }
+
+    const characters = Array.from(text);
+    let cursor = 0;
+
+    element.textContent = '';
+    element.classList.add('is-typing');
+    element.classList.remove('is-finished');
+
+    const tick = () => {
+      element.textContent += characters[cursor] ?? '';
+      cursor += 1;
+
+      if (cursor < characters.length) {
+        window.setTimeout(tick, delay);
+        return;
+      }
+
+      element.classList.remove('is-typing');
+      element.classList.add('is-finished');
+    };
+
+    window.setTimeout(tick, startDelay);
+  }
+
+  function bootTypewriters() {
+    document.querySelectorAll(selector).forEach(writeText);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootTypewriters, { once: true });
+  } else {
+    bootTypewriters();
+  }
+</script>

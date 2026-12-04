@@ -1,0 +1,6 @@
+interface:
+  display_name: "Suxilan Art Direction"
+  short_description: "统一个人数字档案的主题、排版、摄影与视觉资产方向规范"
+  brand_color: "#C6533D"
+  default_prompt: "Use $suxilan-art-direction to direct or review this website theme and its editorial assets."
+

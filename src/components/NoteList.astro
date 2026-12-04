@@ -1,0 +1,16 @@
+---
+import NoteCard from './NoteCard.astro';
+import '../styles/notes-list.css';
+import type { NoteEntry } from '../lib/notes';
+
+interface Props {
+  entries: NoteEntry[];
+  label?: string;
+}
+
+const { entries, label = 'Notes' } = Astro.props as Props;
+---
+
+<section class="notes-list" aria-label={label} data-note-list>
+  {entries.map((entry) => <NoteCard entry={entry} />)}
+</section>

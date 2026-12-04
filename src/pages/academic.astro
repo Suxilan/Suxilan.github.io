@@ -1,0 +1,322 @@
+---
+import { getEntry } from 'astro:content';
+import '../styles/academic.css';
+const profile = await getEntry('academic', 'profile');
+if (!profile) throw new Error('Academic profile is missing.');
+const p = profile.data;
+const sections = [
+  ['education', 'Education'],
+  ['experience', 'Experience'],
+  ['publications', 'Publications & Preprints'],
+  ['projects', 'Selected Projects'],
+  ['honors', 'Honors & Awards'],
+] as const;
+const visible = sections.filter(([id]) => p[id].length);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{p.name} · Academic profile</title>
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('academic-mode') === 'dark')
+          document.documentElement.dataset.mode = 'dark';
+      } catch {}
+    </script>
+  </head><body id="top"
+    ><div class="academic">
+      <header>
+        <a class="identity" href="#top">{p.name}</a>
+        <nav aria-label="Academic sections">
+          {visible.map(([id]) => <a href={'#' + id}>{id[0].toUpperCase() + id.slice(1)}</a>)}
+        </nav>
+        <a href="/about/">Blog ↗</a><button id="mode" type="button" aria-label="Switch to dark mode"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path class="moon" d="M20 14a8 8 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"></path>
+            <g class="sun"
+              ><circle cx="12" cy="12" r="4"></circle><path
+                d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"></path></g
+            ></svg
+          ></button
+        >
+      </header>
+      <main>
+        <section
+          class:list={['intro', p.portrait && 'intro--portrait']}
+          aria-labelledby="profile-name"
+        >
+          {
+            p.portrait && (
+              <img
+                class="portrait"
+                src={p.portrait.src}
+                alt={p.portrait.alt}
+                width="900"
+                height="1200"
+                fetchpriority="high"
+              />
+            )
+          }
+          <div class="intro-heading">
+            <h1 id="profile-name">{p.name}</h1>
+            {p.handle && <p class="profile-handle">@{p.handle}</p>}
+            {p.eyebrow && <p class="affiliation">{p.eyebrow}</p>}
+            {
+              p.lab && (
+                <a class="lab" href={p.lab.href}>
+                  {p.lab.name} ↗
+                </a>
+              )
+            }
+          </div>
+          <div class="intro-details">
+            <ul class="facts">
+              {
+                [p.location, p.field].map(
+                  (v, i) =>
+                    v && (
+                      <li>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d={
+                              i === 0
+                                ? 'M12 21s7-7 7-12A7 7 0 1 0 5 9c0 5 7 12 7 12z M14 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0'
+                                : 'M2 8l10-5 10 5-10 5z M6 11v5l6 3 6-3v-5'
+                            }
+                          />
+                        </svg>
+                        {v}
+                      </li>
+                    ),
+                )
+              }
+            </ul>
+            <div class="links">
+              {
+                p.links.map((link) => (
+                  <a href={link.href}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d={
+                          link.href.startsWith('mailto:')
+                            ? 'M3 5h18v14H3z M3 6l9 7 9-7'
+                            : link.label === '500px'
+                              ? 'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0'
+                              : 'M14 4h6v6 M20 4l-9 9 M10 6H4v14h14v-6'
+                        }
+                      />
+                    </svg>
+                    {link.label}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </section>
+        <div class="academic-stream">
+          <section id="research">
+            <h2>About &amp; Research Interests</h2>{
+              p.bio.map((line) => <p class="bio">{line}</p>)
+            }<ul class="tags">{p.interests.map((topic) => <li>{topic}</li>)}</ul>
+          </section>
+          {
+            visible.map(([id, title]) => (
+              <section id={id}>
+                <h2>{title}</h2>
+                <div class="records">
+                  {(id === 'education' || id === 'experience') &&
+                    p[id].map((row) => (
+                      <article class="institution">
+                        <div class="plaque">
+                          <span aria-hidden="true">
+                            {row.monogram || row.organization.slice(0, 2)}
+                          </span>
+                          {row.logo && <img src={row.logo.src} alt={row.logo.alt} />}
+                        </div>
+                        <div>
+                          <h3>{row.organization}</h3>
+                          <p>{row.role || row.subtitle}</p>
+                          {row.location && <small>{row.location}</small>}
+                          {row.bullets.length > 0 && (
+                            <ul>
+                              {row.bullets.map((item) => (
+                                <li>{item}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                        {row.period && <aside>{row.period}</aside>}
+                        {row.degrees.length > 0 && (
+                          <ul class="degrees">
+                            {row.degrees.map((degree) => (
+                              <li>
+                                <div>
+                                  {degree.title}
+                                  {degree.lab && <small>{degree.lab}</small>}
+                                </div>
+                                <aside>{degree.period}</aside>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </article>
+                    ))}
+                  {id === 'projects' &&
+                    p.projects.map((row) => (
+                      <article class="project">
+                        {row.banner && (
+                          <img
+                            class="project-banner"
+                            src={row.banner.src}
+                            alt={row.banner.alt}
+                            width="1800"
+                            height="600"
+                            loading="lazy"
+                          />
+                        )}
+                        <div class="project-heading">
+                          <h3>{row.title}</h3>
+                          <div class="project-links">
+                            {row.links.map((link) => (
+                              <a href={link.href}>{link.label} ↗</a>
+                            ))}
+                          </div>
+                        </div>
+                        {row.subtitle && <strong>{row.subtitle}</strong>}
+                        {row.description && <p>{row.description}</p>}
+                        {row.tags.length > 0 && (
+                          <ul class="tags">
+                            {row.tags.map((tag) => (
+                              <li>{tag}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </article>
+                    ))}
+                  {id === 'honors' &&
+                    p.honors.map((row) => (
+                      <article class="honor">
+                        <aside>{row.year}</aside>
+                        <div>
+                          <h3>{row.title}</h3>
+                          {row.description && <small>{row.description}</small>}
+                        </div>
+                        {row.badge && <span class="badge">{row.badge}</span>}
+                      </article>
+                    ))}
+                  {id === 'publications' &&
+                    p.publications.map((row) => (
+                      <article class="publication">
+                        <aside>
+                          {row.teaser && (
+                            <img src={row.teaser.src} alt={row.teaser.alt} loading="lazy" />
+                          )}
+                          {row.margin}
+                        </aside>
+                        <div>
+                          <h3>{row.title}</h3>
+                          <p>
+                            {row.authors.map((name, i) => (
+                              <>
+                                {i > 0 && ', '}
+                                {name === p.name ? <strong>{name}</strong> : name}
+                              </>
+                            ))}
+                          </p>
+                          {row.description && <p>{row.description}</p>}
+                          <div class="links">
+                            {row.links.map((link) => (
+                              <a href={link.href}>{link.label}</a>
+                            ))}
+                          </div>
+                          {row.bibtex && (
+                            <details>
+                              <summary>BibTeX</summary>
+                              <pre>{row.bibtex}</pre>
+                              <button type="button" data-copy>
+                                Copy citation
+                              </button>
+                            </details>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                </div>
+              </section>
+            ))
+          }
+          {
+            p.beyond && (
+              <section id="beyond">
+                <>
+                  <h2>Beyond Research</h2>
+                  <p>{p.beyond}</p>
+                  <div class="links">
+                    <a href="/photography/">Photography ↗</a>
+                    {p.links
+                      .filter((l) => l.label === '500px')
+                      .map((l) => (
+                        <a href={l.href}>500px ↗</a>
+                      ))}
+                  </div>
+                </>
+              </section>
+            )
+          }
+        </div>
+      </main><footer>
+        <span>{p.name}{p.updated && ' · Last updated ' + p.updated.replace('-', '.')}</span><a
+          href="/">{p.handle || p.name}’s Archive ↗</a
+        >
+      </footer>
+    </div><script>
+      const root = document.documentElement;
+      document.querySelectorAll<HTMLImageElement>('.plaque img').forEach((logo) => {
+        logo.addEventListener('error', () => {
+          logo.hidden = true;
+        });
+        if (logo.complete && !logo.naturalWidth) logo.hidden = true;
+      });
+      const toggle = document.querySelector<HTMLButtonElement>('#mode')!;
+      const sync = () =>
+        toggle.setAttribute(
+          'aria-label',
+          root.dataset.mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+        );
+      sync();
+      toggle.addEventListener('click', () => {
+        root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
+        sync();
+        try {
+          localStorage.setItem('academic-mode', root.dataset.mode);
+        } catch {}
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          const pre = b.previousElementSibling;
+          if (!pre) return;
+          try {
+            await navigator.clipboard.writeText(pre.textContent ?? '');
+            b.textContent = 'Copied';
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(pre);
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+            b.textContent = 'Citation selected';
+          }
+        }),
+      );
+    </script></body
+  >
+</html>

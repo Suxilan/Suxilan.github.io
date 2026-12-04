@@ -1,0 +1,448 @@
+# Implementation Log
+
+## 2026-10-06 — Notice semantics and preview fragment recovery
+
+- Notice now renders a real, non-heading label plus an aria-hidden type icon. Five paired light/dark semantic palettes distinguish Note, Info, Tip, Warning and Danger while retaining one reading layout. These are shared production Reader styles, not a Studio approximation; authored prose is unchanged. Owner visual approval remains open.
+- Fixed preview-only fragment URLs: the public-route `<base>` still resolves relative assets, but footnotes, backlinks and contents links explicitly retain the compiled preview URL and revision. Added a return-to-current-preview control that remounts the iframe without touching the source or requiring compilation.
+- Validated footnote forward/back navigation in the browser, iframe remount recovery, five Notice types in light/dark and a 390 px viewport. All 59 Studio tests, Studio TypeScript, the 51-page production build, Notes/site audits and production-isolation audit pass. This is focused validation, not full Studio workflow approval.
+- Astro's running Markdown processor can retain the earlier plugin implementation. Restart the existing Studio command after this renderer change; a separate temporary Astro process was used to inspect fresh output without terminating the owner's editor session.
+
+## 2026-10-01 — Shortcode boundaries and writing syntax audit
+
+- Replaced the paragraph-dependent Notice/poem block matcher with a dedicated AST block normalizer. It splits standalone delimiter lines without reparsing rich children, handles compact and nested blocks, slash spacing in historical closers, and block-level multi-paragraph sidenotes. Inline sidenotes remain inline; code nodes are protected.
+- Added a restrained in-flow block annotation surface under art-direction guidance, not an unverified claim of restoring Hugo margin notes. No article prose was rewritten.
+- Fixed quoted-selection boundaries and exclusive line-end selection. Added deletion marks, task lists, horizontal rules and automatically numbered footnotes to the icon toolbar, separating annotation controls from code/math controls.
+- The production processor was exercised against compact/nested/quoted Notice, multiline and inline sidenotes, code examples and common toolbar syntax. All nine existing local Studio drafts were inspected read-only: no unprocessed Hugo shortcodes remained. The 51-page production build, Notes audit, canonical/internal-link audit and Studio-isolation audit passed. Owner visual approval and arbitrary MDX/custom-shortcode coverage remain open.
+
+## 2026-09-30 — Extensible highlights and production-render checks
+
+- Added twelve reading-friendly color pairs, native color pickers and validated short/full HEX input, six deduplicated recent pairs in local browser storage, and source-preserving removal of selected/enclosing mark wrappers. Code examples are excluded from removal.
+- Custom backgrounds persist in Markdown as narrowly validated CSS variables, with separate light/dark values and automatically selected black/white ink. Presets use the same contract; older `mark` and named-color source remains supported. Art-direction guidance keeps advanced controls behind one compact disclosure.
+- Fixed new Notice insertions to separate shortcode boundaries with blank lines. Added tests using the actual Astro-configured Markdown processor rather than testing source strings alone: Notice types, bold, math, single-paragraph sidenotes, presets and arbitrary custom colors. Multi-paragraph sidenotes and recovery of previously inserted malformed Notice source are still open.
+- Browser inspection confirmed the expanded color panel and rejection of invalid HEX without inserting content. No authored article source or publishing state was changed. Owner approval and complete responsive workflow regression remain pending.
+
+## 2026-09-30 — Visual formatting pickers
+
+- Replaced the native select implementation after owner feedback: one heading selector (no duplicate H3), five visible highlight swatches, an 8-by-6 table-size picker with live dimensions, and compact language/Notice menus.
+- Applied art-direction guidance to a unified icon toolbar with quiet hover/open states. Popup placement, dismissal and keyboard movement belong to a reusable portal component; source commands and Reader rendering remain unchanged. Removed the obsolete table-preset configuration and select-specific styles.
+- Live browser inspection at desktop and 390px confirmed the color palette, table selection via arrow keys, Escape dismissal, compact wrapping and portal rendering outside the split-pane clipping region. TypeScript and all 22 Studio tests pass; owner visual approval and broader workflow regression remain open.
+
+## 2026-09-30 — Formatting variants, not hidden tool groups
+
+- Preserved one-click formatting controls; adjacent native dropdowns add highlight colors, the five supported Notice types, code languages, table dimensions and heading levels. The owner's clarification is explicit: richer choices within tools, not reducing the number of visible tools.
+- Art-direction guidance shaped compact split controls, consistent targets and wrapping. Variant definitions, source transactions and presentation remain separate; no editor dependency or alternate renderer was added.
+- Reader owns five restrained highlight colors and their dark-mode counterparts through `mark[data-color]`. Existing plain `mark` rendering is unchanged. Code blocks use safe fences around selected backticks; table blocks are separated from surrounding paragraphs.
+- Studio TypeScript and all 22 unit/integration tests passed. Live Studio inspection confirmed the controls and expandable color selector. Full responsive/end-to-end rendering validation and owner visual acceptance remain pending. No article source was edited, committed or published.
+
+## 2026-09-30 — Missing system Git must not hide Notes
+
+- Reproduced the user's normal-shell startup: `/api/notes` returned 12 records, while `/api/status` failed with `spawn git ENOENT`. The client discarded successful content results because all three requests shared one `Promise.all`.
+- Separated optional health checks from content loading. Missing Git/PicList now produces an unavailable status on the server; client-side status-request failures also cannot block the library. Git actions remain disabled without a successful Git health check.
+- Studio TypeScript and 17 unit/integration tests passed. Opened the user's running `http://127.0.0.1:4331/` with the old Git-failing service still active and confirmed all 12 library entries were displayed by the updated client. No articles or system Git installation were changed. Restart loads the additional server-side degradation handling.
+
+## 2026-09-29 — Settings, taxonomy and image-URL writing flow
+
+- Applied the art-direction skill to a restrained tool hierarchy: preview is the primary header action, repository write/publication-candidate controls explain their effects, and metadata inputs/buttons have consistent spacing, focus and hover treatment. No visitor-facing design or article copy changed.
+- Moved controlled taxonomy creation from hidden management into article settings. Added tag search, selected-state semantics, proposal invalidation, pending-operation guards and automatic selection of a confirmed new term. Creation explicitly writes the project registry; draft autosave alone does not do so.
+- Added taxonomy input validation and serialized writes. A temporary-directory integration test confirms concurrent series/tag additions retain both entries and duplicate additions fail; the real registry is not modified by that test.
+- Guarded overlapping open/create/write operations and retained current edits if they change during an article switch. New drafts open settings first and refresh the library.
+- Image URL insertion now creates a standalone Markdown figure, rejects executable/custom schemes, handles Escape and avoids multi-line alt syntax. Browser coverage inserts an image, decodes it inside the production Reader, and opens/closes its PhotoSwipe viewer using reduced motion to avoid racing its opening animation. Images are controlled test responses, not uploads or a guarantee of third-party host availability.
+- Scope remains local authoring. No remote asset mutation, publication, push or deployment; dependency advisories recorded earlier remain open.
+- Final scoped checks: formatting, Studio TypeScript, 15 unit/integration tests and all four browser flows passed. Desktop/mobile settings screenshots reviewed. Earlier repeated runs exposed cold-compile waits and an intermittent missing preview mirror while multiple development servers were active. Studio dependency caches now use separate port-specific paths, but Astro's `.astro` dev content store remains shared; this is not claimed as complete multi-server isolation or proof that all intermittent synchronization issues are fixed. Prefer one active Studio while writing; keep preview synchronization on the stability follow-up list.
+
+## 2026-09-29 — Writing workspace ergonomics
+
+- Refined Studio into adjustable library/source/Reader panes. Added keyboard-accessible dividers, browser-local bounded preferences, source outline navigation, focus mode, writing status, font controls and shortcuts help.
+- Secondary asset/management tools are hidden by default; batch checkboxes appear only in advanced management. Preview adds fit-to-pane alongside fixed responsive widths without changing compilation or Reader rendering.
+- Applied the art-direction skill's restrained hierarchy to the tool workspace, not to article content. Narrow screens use an overlay sidebar and stacked panes; screenshot review caught title/action crowding, now split into separate rows and covered by a position assertion.
+- Extracted outline parsing, layout preferences, divider interaction and writing status into separate modules; removed obsolete hidden hints and merged repeated style declarations. No new dependencies or renderer were introduced.
+- Verified Studio TypeScript, 13 unit/integration tests and all 3 Playwright flows. Coverage includes drag/keyboard sizing and reset, persistence, outline/focus actions, 390/768px overflow and header geometry, source autosave/undo, manual compilation, public Reader content/formula parity and light/dark viewport controls. Reviewed desktop and mobile screenshots.
+- Updated workspace plan, roadmap and Studio usage documentation. Public content, uploads, Git publishing and deployment were not changed. Owner workflow acceptance, broader regression coverage and previously recorded dependency advisories remain open; full repository verification was not rerun for this Studio-only change.
+
+## 2026-09-29 — Source editor and single-renderer consolidation
+
+- Implemented the owner-approved source/Reader split with source-only, preview-only and metadata views. CodeMirror stays mounted across view changes so undo history survives. Public styles are no longer imported into the Studio host.
+- Removed the retired Milkdown component, archive codec/adapters, older CodeMirror visual decorations, editor-specific Reader CSS bridge and obsolete codec tests. Removed their exclusive direct dependencies and regenerated the npm lockfile. Historical decisions below remain evidence, not current implementation guidance.
+- Added highlight/sidenote controls, heading/math shortcuts, search and source syntax highlighting, plus URL forms for links/images. Fixed selected display formulas and Notice blocks appending unwanted template text and corrected multi-selection mapping.
+- Separated storage sequencing and Reader compilation into hooks. Saves and compile snapshots share a queue; compilation responses are scoped to the active article and fingerprint. Explicit writes no longer replace newer in-memory edits with an older response.
+- A browser run exposed an intermittent Windows `EPERM` during atomic draft replacement. Extracted atomic writes and added bounded transient-lock retries without deleting the existing destination.
+- Validation passed: Studio TypeScript; 11 unit/integration tests; two browser flows covering actual source edits, autosave/reopen, toolbar and image URL insertion, undo across views, explicit compilation, stale preview stability and real RoPE public/preview text and formula equivalence; light/dark plus 390/768/1440 preview sizing. Production build generated 51 pages; architecture, built-route, Notes rendering and Studio-isolation audits passed. The live Studio at `http://127.0.0.1:4332/` was also opened and compiled successfully.
+- Added `studio/README.md`; updated the plan, roadmap and D-036. No public article, remote asset, push or deployment was changed by this work.
+- Remaining: owner workflow acceptance, wider corpus/visual/failure-path coverage and dependency maintenance. npm audit reports six advisories (three high, three moderate: Fastify, Preact, YAML and transitive devalue/fast-uri/undici); no forced upgrades were performed. The complete `npm run verify` aggregate was not rerun this turn, and these scoped checks do not constitute full Studio v1 signoff.
+
+## 2026-09-28 — Studio editing and review consolidation
+
+- Added editable archive Highlight and Notice nodes, preserving authored highlight colors and Notice types in Markdown; exposed buttons and Ctrl/Cmd+Shift+H / Ctrl/Cmd+Shift+N.
+- Replaced the 1.5-second input heuristic with document-change observation after initialization. External updates synchronize synchronously at layout commit; rapid typing no longer races an older controlled value back into the editor.
+- Serialized draft saves, flushed the current document before switching articles or writing repository content, and added a direct manual website-preview action. Advanced taxonomy, Git and deletion controls are collapsed together.
+- Reused public Reader tokens, theme, prose and content-unit styles inside the visual surface. Editor-specific DOM still requires a small bridge; exact full-page output remains the Astro Reader preview.
+- Moved Vite's cache to the npm workspace cache and deduplicated editor kernels after an obsolete pnpm prebundle caused `InitReady` initialization failures.
+- Added an isolated browser fixture that actually edits, saves, switches Source/Visual, inserts a Notice, compiles the Reader and reopens content. No published article is modified by this fixture.
+- This is a scoped improvement, not full syntax parity: sidenotes, legacy internal references, arbitrary HTML/MDX, figure metadata and full-corpus editing compatibility remain open.
+
+## 2026-09-17 — Studio mature WYSIWYG core migration opened
+
+- Reframed Visual as a site-specific WYSIWYG Markdown editor rather than a decorated source editor. Integrated Milkdown Crepe 7.22.1 as the maintained ProseMirror interaction core while retaining CodeMirror Source, explicit Astro Review, isolated drafts, PicList planning and Git lifecycle.
+- Added a Suxilan theme layer and mature fixed toolbar for headings, emphasis, lists, links, images, tables, code and LaTeX. AI features remain disabled, and local image files still pass through the separately confirmed Image assets workflow.
+- Added an archive-owned visual codec that maps existing `$$` display equations to native editor LaTeX blocks and restores them without parsing equation contents. Inline math continues to use `$…$`.
+- Added a recent-user-transaction gate after browser testing showed that editor initialization can normalize Markdown. Loading a Note or an internal editor transaction may no longer update a Studio draft; only keyboard, paste, drop or editor-control interaction may commit a visual change. The isolated RoPE draft modified during that test was restored from its unchanged repository source.
+- Pinned the editor dependency in the existing npm workspace and removed temporary pnpm store/lock artifacts. TypeScript and all 11 Studio unit/integration tests pass. Legacy syntax adapters, full-corpus round-trip testing, final visual QA and owner workflow approval remain open.
+
+## 2026-09-02 — Studio Markdown-native visual writing reconstruction
+
+- Replaced the permanent library/editor/preview tri-pane with a library plus one authoring workspace. Visual, Source, Review and Metadata are explicit modes; the production Reader is no longer mounted while writing.
+- Rebuilt the editor around one canonical CodeMirror Markdown document. Visual mode decorates headings, emphasis, inline code, display and inline KaTeX, tables and standalone image URLs without converting the source into HTML or a separate rich-text AST. Pasting a direct image URL in Visual mode creates canonical Markdown and immediately renders it; clicking a rendered equation, image or table reveals its source for precise editing.
+- Added a structured formatting toolbar and shortcuts for headings, emphasis, lists, quotes, links, images, code, equations, tables and existing notice syntax. Every action is a deterministic Markdown transaction, so Source mode and Git retain the owner's authored text.
+- Kept isolated autosave, schema validation, image planning, taxonomy, repository writes and local commit controls intact. Exact public rendering remains an explicit `Compile & review` operation and retains the last successful revision on failure.
+- TypeScript passed. Real-browser checks confirmed Visual headings/equations, Source line numbers, no permanent preview iframe, and a successful manually compiled production Reader. Automated regression, full syntax coverage and owner workflow approval remain pending.
+- On 2026-09-14, increased the orchestrator health-check window from 20 to 60 seconds. Astro content-store invalidation could legitimately exceed the old limit and caused the launcher to terminate otherwise healthy Studio services; the Studio UI, API and Astro site now all pass live HTTP checks after a cold content rebuild.
+
+## 2026-08-23 — Dianchi professional surfaces rebuild started
+
+- Opened a dedicated implementation track in `docs/plans/DIANCHI-PROFESSIONAL-SURFACES.md`.
+- Recorded that the existing homepage composition is being replaced rather than treated as a near-final theme.
+- Locked the first review gate to three surfaces: homepage, About/Timeline, and the Notes reader.
+- Locked content authenticity: no invented biography or methodology; homepage content must resolve from collections or validated profile data.
+
+## 2026-08-22 — Baseline and first architecture spike
+
+- Preserved the uncommitted Astro migration at commit `2e7004a`.
+- Created the vNext branch and recorded the first product/design documents.
+- Installed the requested editorial visual skills and created `suxilan-art-direction`.
+- Added a theme manifest and a visitor-switching prototype using the buoy photograph.
+- Browser QA proved the theme state, responsive focal point, and persistence mechanism.
+
+## 2026-08-22 — Direction correction
+
+- The switching prototype exposed a product mistake: theme controls damaged the cover composition, and the second theme copied too much structure from the first.
+- The buoy photograph remains selected as a possible second cover, but its theme design is reset to “not started.”
+- Current priority is a complete re-art-direction of the Dianchi homepage, followed by Archive Core and the professional reading system.
+- Added long-lived roadmap and decision logging so future adjustments remain explicit.
+
+## 2026-08-22 — First-theme homepage rebuild
+
+- Removed the homepage theme switch, runtime theme persistence, and the copied second-theme presentation. Pelagic remains a reference candidate only.
+- Added a dedicated Dianchi Dusk art-direction document and rebuilt the homepage as an editorial archive rather than a card-based landing page.
+- Generated a 3860px-wide WebP cover derivative plus a separate mobile derivative; Photography exposes the public original-image URL.
+- Added `dev.cmd` so the Codex desktop bundled Node runtime can launch Astro even when `npm` is not in PowerShell `PATH`.
+- Added and validated the `suxilan-imagebed` skill. It talks to PicList's local HTTP API and does not require handing GitHub credentials to Codex when PicList is already configured.
+- Static production build passed for 36 routes. Browser QA passed at 1440×900 and 390×844 without horizontal overflow.
+
+## 2026-08-22 — First-theme review correction
+
+- User review rejected explanatory homepage copy that translated the design brief into visitor-facing slogans.
+- Restored the original `记录、思考、探索` subtitle and its historical 500 ms delay / 100 ms-per-character typewriter behavior.
+- Removed the invented hero statement and the invented “three worlds” explanatory section. Art direction must be communicated by composition, not self-description.
+- Corrected the roadmap: the homepage is a draft under review and Phase 1 is not complete. Notes reading, content schemas, individual archive surfaces, Studio, and most operational work remain unfinished.
+- PicList heartbeat is healthy on port 36677. A redacted audit found that the active uploader is still SM.MS; the saved GitHub token belongs to image-bed management, not an active GitHub upload configuration.
+- Added root `AGENTS.md` so future work must preserve user voice, inspect original intent, keep progress reporting honest, and respect theme independence.
+- Corrected an overgeneralization in that rule set and in `suxilan-art-direction`: `My Wilderness`, typewriter motion, and dusk/tide/paper language belong to Dianchi Dusk. The archive-wide invariant is rigorous technical substance held together with warmth, human feeling, and artistic sensitivity—not one fixed visual skin.
+
+## 2026-08-23 — PicList GitHub image-bed operational
+
+- Backed up PicList's existing `data.json` and created three named GitHub upload configurations: `suxilan-covers`, `suxilan-notes`, and `suxilan-photos`.
+- Reused the GitHub token already stored in PicList image-bed management without printing or copying it into the project.
+- Set the active uploader to GitHub and restricted the local upload service to `127.0.0.1:36677`.
+- Uploaded the permanent health marker to `imagebed/notes/operation-check.svg`; PicList returned the expected GitHub Raw URL and an independent HTTP fetch returned status 200 with matching SVG content.
+- Hardened the helper to reject uploads unless the GitHub image bed and one approved named configuration are selected explicitly.
+
+## 2026-08-23 — Dianchi professional surfaces technical baseline
+
+- Rebuilt Dianchi as a typed art-direction package with explicit `immersive`, `archive`, `reader`, and `photography` surfaces; removed the second-theme candidate from the published runtime.
+- Re-curated the homepage around the original Dianchi cover, `My Wilderness`, `记录、思考、探索`, the historical typewriter timing, collection-backed Notes, real series, optional validated timeline entries, and one photography window.
+- Added one schema-validated Profile source shared by the homepage, About, and Timeline. Empty fields are hidden and no biography, employment, education, or project facts were invented.
+- Replaced Starlight's public page shell with a site-owned Notes reader while preserving the existing `/notes/` and `/papers/` paths. The reader now owns metadata, context, table of contents, math, code, tables, figures, notices, and mobile overflow behavior.
+- Corrected five stale internal references: two now resolve to canonical historical pages and three unpublished setup-page links are represented as pending material instead of dead links.
+- Production build generated 37 pages. Internal-link audit passed. Browser checks passed at 390×844, 768×1024, 1440×900, and 2560×1440; the page itself does not scroll horizontally, while wide tables and formulas retain local horizontal scrolling.
+- This is a technically validated joint review baseline, not an approved or completed first-theme design.
+
+## 2026-08-23 — Typography, dark mode, and editorial-meaning correction
+
+- Audited the previous “technically implemented” claim and recorded the remaining typography, color-mode, information-design, accessibility, performance, and visual-approval gaps in the dedicated Dianchi plan.
+- Replaced the approximately 5 MB all-language display-font payload with a self-hosted 58 KB Newsreader Latin variable subset. The theme face is limited to fixed identity/editorial headings and preloaded with non-swapping display behavior.
+- Removed unshipped Inter and JetBrains Mono names from production stacks. Dynamic Chinese and technical titles use the stable UI stack; the Notes title/body/headings use a separate reader stack and no longer inherit theme display typography.
+- Added complete Dianchi dark tokens for archive and reader surfaces. System preference is applied before paint, explicit preference persists, and a keyboard-accessible footer control switches light/dark without placing controls on the immersive cover.
+- Redesigned the three homepage communication surfaces: lead-plus-queue Notes desk, dark research-thread ledger, and a field-record Photography gateway with place, date, archive number, gallery entry, and original access.
+- Rebuilt About as an editorial profile story with current focus, evidence rows, a contextual chronology entry, and icon-led social contacts. Added an explicitly marked content template so layout can be judged without presenting draft facts as confirmed biography.
+- Reframed Timeline as Chronology: a record of stages, roles, problems, and outcomes rather than a generic third navigation door.
+- Production build passed for 37 pages. Browser validation passed in light and dark at the target mobile, tablet, desktop, and wide-screen widths with no page-level horizontal overflow or console errors.
+
+## 2026-08-23 — About, update stream, and photography editorial correction
+
+- Replaced Newsreader with self-hosted Fraunces normal/italic Latin variable subsets for the Dianchi identity and fixed editorial headings. The Notes reader remains on its own restrained reading stack.
+- Made the persisted light/dark control discoverable while keeping it separate from theme selection: it sits at the archive threshold below Home's immersive cover and in global navigation on inner pages. Dianchi continues to own both palettes.
+- Reduced About to identity, two short owner-editable introduction paragraphs, and immediately adjacent branded GitHub, 500px, Email, and Xiaohongshu links. Removed placeholder education, experience, projects, achievements, and chronology navigation.
+- Reinterpreted Homepage Timeline correctly as `Recent Updates`: Notes, paper readings, and photography entries are merged from source data and sorted newest first.
+- Used `photo-abstract-editorial` to create `photography-editorial.webp`, preserving the Dianchi source image and adding a restrained abstract memory panel. The result is now the actual Photography gateway rather than an unused visual experiment.
+- Production build again generated 37 pages. Browser checks confirmed the visible mode control, persisted dark state, simplified About semantics, branded social links, update ordering, 390×844 no-overflow behavior, and complete uncropped poster presentation.
+
+## 2026-08-23 — Typography consolidation and photography candidate review
+
+- Audited every active font variable and usage site together with the preserved Hugo typography module. The visible inconsistency came from using the display serif, native UI sans, and metadata mono across overlapping semantic roles, plus five obsolete alias variables.
+- Replaced Fraunces with self-hosted Instrument Sans variable normal/italic files. One family now owns ordinary Latin identity, display, archive, navigation-adjacent, and interface roles; the liked monospace voice is restricted to technical microcopy, and Notes remains independent.
+- Removed the unused Fraunces files and approximately 10.4 MB of duplicated LXGW Bright assets from the active source tree; historical copies remain in the preserved backup.
+- Removed the theme/location name from the appearance control. Public `Dianchi` references now occur only in the cover's geographic register and the matching photography record.
+- Retained the vertical preserved-photo editorial as candidate C and generated two landscape 5:3 Scene Distillation candidates: A uses a continuous horizon/water rhythm; B uses staggered fragments and observation marks. All three are real local WebP files and remain unselected.
+- No candidate was uploaded to the image bed. Theme runtime derivatives stay local; the truthful public original remains in the PicList-backed image bed.
+
+## 2026-08-23 — Homepage scale, dark-surface hierarchy, and footer cleanup
+
+- Reduced the Dianchi homepage English display scale on desktop and mobile while preserving the two-line `My Wilderness` composition and historical typewriter behavior.
+- Added named theme tokens for the Notes, Research, Updates, Photography, and Footer surface roles. Dark mode now separates these sections by controlled luminance and temperature instead of rendering them as one continuous black field.
+- Removed the legacy page-level footer bridge, the footer's upward white glow, gradient/glass metric pills, and duplicate dark overrides. Rebuilt the footer as an open typographic register with a ruled edge and a dedicated warm terminal surface.
+- Production build generated 37 pages. Browser review passed at the default desktop viewport and 390×844 in Dark mode; the homepage has zero page-level horizontal overflow, and the temporary responsive viewport was reset after testing.
+
+## 2026-08-29 — Dianchi visual-skill comparison set
+
+- Generated five local review samples from the same approved Dianchi cover using `photo-abstract-editorial`, `scenes-gathered-zine-v1-3`, `scene-distillation-zine-v1-3`, `gc-minimal-zine-poster-v0-3`, and `ian-xiaohei-illustrations`.
+- Preserved each skill's native visual grammar and aspect-ratio intent so the comparison exposes real differences rather than five variants of one imposed layout.
+- Stored the outputs and a source-policy matrix in `docs/design-reviews/dianchi-cover-skill-samples/`. They are not selected theme assets, are not referenced by runtime code, and were not uploaded to the image bed.
+
+## 2026-08-30 — Horizontal gathered-scene photography gateway draft
+
+- Used the owner-selected `scenes-gathered-zine-v1-3` direction as the primary image grammar and `gc-minimal-zine-poster-v0-3` only for restrained card/poster hierarchy.
+- Produced a 3:2 landscape composition that preserves the Dianchi photograph, uses one hand-torn transition, and limits the lower field to coral reflection, graphite current lines, and a small internal title.
+- Stored the lossless review PNG beside the skill comparison set and generated a 1536×1024, 240 KB WebP runtime derivative. Neither file was uploaded to the image bed.
+- Rebalanced the homepage Photography surface around a wider editorial image while keeping record metadata, navigation, original access, and alternative text in HTML.
+- Production build generated 37 pages. Browser QA passed at the default desktop viewport and 390×844: the 3:2 artwork remains complete, the page has no horizontal overflow, and the Photography surface retains its intended darkroom contrast in both site modes.
+- Status: technically validated visual draft pending owner approval; not a completed first-theme deliverable.
+
+## 2026-08-30 — Unified Notes reading-system baseline
+
+- Audited eleven real long-form entries and the preserved Hugo implementation. All current bodies are technical notes or paper readings; no essay or photography-journal body was fabricated for visual testing.
+- Rejected a two-template split. Added one optional semantic `kind` field for truthful labels while keeping typography, body measure, figures, technical units, navigation, and responsive behavior identical across content kinds.
+- Rebuilt the reader hierarchy around a stable 46rem measure, smaller mixed-language title scale, stronger text contrast, restrained section rules, and a table of contents limited to the document's major structural depth.
+- Added Markdown compatibility processing for migrated Hugo Notice, sidenote, and relref syntax. Production output now contains no raw Hugo shortcodes, and historical internal references resolve to canonical Notes paths.
+- Restored image width, caption, attribution, and source-link metadata as semantic figures; wide tables are keyboard-focusable local scroll regions. Listing covers are no longer repeated automatically in article headers.
+- Production build generated 37 pages. Browser QA passed at 390×844, 768×1024, 1440×900, and 2560×1440 in Light/Dark across a mathematical derivation, a code/formula-heavy Transformer note, and a paper reading with figures, notices, and wide tables. Page-level horizontal overflow and console warnings/errors are zero.
+- Status: technically validated unified-reader draft pending owner visual approval and later verification with a real essay or photography journal.
+
+## 2026-08-30 — Photography journal recovery and contents navigation
+
+- Recovered the owner-authored `关于旷野` Markdown from the preserved Hugo Photography archive instead of fabricating a journal sample. Added a validated Photography collection, `/photography/background/` detail route, and index entry while preserving the original prose and image-bed source.
+- Extended the legacy Markdown compatibility layer to render Hugo poem blocks semantically in the unified reader. This real Photography journal now validates the reader's non-technical content path, without creating a second reading template.
+- Expanded the desktop contents rail from one structural depth to two. The rail highlights the current section during scrolling, marks it with `aria-current`, and automatically keeps the active link visible.
+- Removed the hardcoded fixed coordinate and vertical field label from the shared plain-page layout. Geographic markers now remain available only as meaningful photography/cover metadata rather than appearing on About, Notes, and Photography indiscriminately.
+- Production build generated 38 pages. Browser verification confirmed the Photography index and detail route, semantic poem and figure output, two-level contents, active-section tracking, and absence of the old coordinate markers.
+- Status: technically validated correction; Photography index/detail art direction and final unified-reader visual approval remain open.
+
+## 2026-08-30 — Professional reading hierarchy and renderer hardening
+
+- Studied the information hierarchy of current Anthropic Research, Hugging Face, PyTorch, and Google DeepMind technical articles. Adopted their shared discipline—clear provenance, restrained contents navigation, explicit evidence units—without copying corporate visual identity.
+- Replaced the overloaded Notes layout with a collection-agnostic `ReadingLayout`, three focused reading components, shared reading semantics, and separate shell/prose/technical-unit style layers. Removed two unused MDX presentation components that duplicated the active Markdown compatibility path.
+- Added explicit H1–H6 hierarchy, semantic header metadata, code-language registers, footnote treatment, stable formula geometry, and refined table/figure/notice behavior.
+- Moved KaTeX CSS from a runtime jsDelivr dependency into the Reading layout's local build, so formulas retain correct typography offline and the rest of the site does not load equation styles.
+- Repaired eight owner-authored inline formulas using unsupported legacy delimiters, one KaTeX-breaking trailing backslash, and one stray backtick. A content diff confirmed that only rendering syntax changed.
+- Added `npm run audit:notes`. The audit now fails on legacy math delimiters, unmatched display delimiters, rendered KaTeX errors, or exposed Hugo shortcodes.
+- Production build generated 38 pages and the rendering audit passed. Browser checks passed at 390×844, 768×1024, 1440×900, and 2560×1440 in Light/Dark with zero page-level horizontal overflow, zero console warnings/errors, and local overflow retained for long formulas, code, and tables.
+- Status: technically validated professional-reader revision pending owner visual approval.
+
+## 2026-08-30 — Notes indentation, contents rail, and cover correction
+
+- Replaced browser-dependent outside ordered-list markers with a controlled number track and normalized first/last paragraph spacing inside list items. Long mixed Chinese/English list entries now keep the number close to the text and align wrapped lines with the text column.
+- Hid the desktop contents-rail scrollbar in Firefox and Chromium while retaining its internal `overflow-y: auto`, programmatic scrolling, active-section tracking, and keyboard-accessible links.
+- A first cover-led grid incorrectly interpreted “do not display a cover for uncovered Notes” as “do not display uncovered Notes.” User review rejected that interpretation and the grid. The archive was restored to its complete chronological single-column register: covered entries receive a restrained right-side image, while uncovered entries occupy the full text width without an image placeholder.
+- Added a dedicated article-threshold cover component. Covered Notes and paper readings show the complete cover without cropping; uncovered articles do not render an empty cover region.
+- Production build generated 38 pages and the Notes rendering audit passed. Browser checks at 1440×900 and 390×844 confirmed zero page-level horizontal overflow, hidden-but-scrollable long contents navigation, one cover on covered articles, and no cover region on uncovered articles.
+- Status: technically validated correction pending owner visual review with normal image-bed connectivity.
+
+## 2026-08-30 — Reference-informed cover plates, shared margins, and image lightbox
+
+- Compared current Anthropic Research, Stripe Engineering, GitHub Engineering, Vercel Blog, Hugging Face Blog, and Linear article surfaces. Adopted their shared separation of stable record hierarchy from optional imagery; did not copy their cards, branding, or page chrome.
+- Kept all eleven Notes in one chronological register. Replaced the rounded, shadowed thumbnail box with a wider flat technical plate that preserves each cover's intrinsic ratio. Uncovered Notes continue as full-width text rows, and failed remote covers now remove their image region instead of leaving a blank or collapsed placeholder.
+- Repositioned article covers as a ruled image band between provenance and prose. Landscape and portrait covers use natural dimensions within width/viewport-height limits and are never stretched, cropped, or background-filled.
+- Implemented an initial site-level native-dialog lightbox for index covers and article images. Owner review rejected its coarse interaction and the way index imagery intercepted route navigation; the later `Notes editorial reconstruction and Reader darkroom` entry records its removal and replacement.
+- Aligned Notes index, Photography index, reader grid, and global navigation to the same 1180px theme wrap. At 1440px their outer edges resolve to the same 130px margins; mobile retains 16px margins without horizontal overflow.
+- Production build generated 38 pages and the Notes rendering audit passed. Browser validation covered 16:9 and 2:3 synthetic image ratios, 390×844 and 1440×900, Light/Dark, modal sizing, keyboard focus restoration, all eleven Notes, and six authored covers.
+- Status: technically validated visual revision pending owner review.
+
+## 2026-08-30 — Notes editorial reconstruction and Reader darkroom
+
+- Reopened the Notes visual baseline after owner review rejected the thumbnail-led listing and coarse site-wide modal behavior. Studied Ge Yao's publication surface together with Distill, Bartosz Ciechanowski, Anthropic, Hugging Face, Stripe, and PhotoSwipe; adopted hierarchy and interaction principles rather than their branding or component shapes.
+- Rebuilt the Notes index as one chronological editorial register. Each row is one article link; optional covers occupy a large, uncropped evidence field inside that link, while uncovered entries keep the same record hierarchy without an empty image region. Index covers no longer intercept article navigation with a viewer.
+- Reworked the Reader threshold into a ruled provenance/header/cover sequence and kept all covers and prose figures at intrinsic ratio. Added a thin reading-progress signal and restrained one-time viewport reveals for major sections and evidence units.
+- Replaced the native-dialog/site-wide lightbox with a Reader-owned PhotoSwipe darkroom. It supports fit/zoom/pan, mouse wheel and touch gestures, a quiet toolbar, caption and original-image access, opaque scroll-locked background, Escape/close dismissal, reduced motion, and focus restoration.
+- Added decoded-image staging for the Dianchi cover while preserving `My Wilderness`, the original `记录、思考、探索` typewriter behavior, and its 500 ms delay / 100 ms character timing. The page never waits behind a splash screen.
+- Production build generated 38 pages and the rendered Notes audit passed. Browser QA covered Light/Dark desktop, 390×844 Notes/Reader/viewer compositions, page-level overflow, viewer role and labels, Escape dismissal, focus restoration, and console warnings/errors. No visual phase is marked complete; owner approval remains open.
+
+## 2026-08-30 — Cover de-framing and interaction correction
+
+- Owner review rejected the remaining technical-plate lines around Notes list covers and the Reader cover. Removed the cover-local top/bottom rules, vertical marker, tinted container, padding frame, and expansion hint; each archive record now has only one quiet separator from the next record.
+- Increased list-cover width and allowed the image itself—not a framed container—to occupy the right evidence field. Covered and uncovered entries still share one chronological hierarchy, and the entire record remains the route link.
+- Enlarged the Reader cover beyond the prose measure while keeping it clear of the desktop context and contents rails. It is now a non-interactive article opening; only prose figures receive PhotoSwipe enhancement.
+- Browser QA confirmed the revised desktop register, a 390×844 Reader cover, zero page-level overflow, no viewer link on article covers, and a working viewer on real prose figures.
+
+## 2026-08-30 — Reader staging, original taxonomy, and figure separation
+
+- Git and preserved-source review confirmed that `category`, `series`, and `tags` are original archive fields, while the public Type label was introduced during the unified-reader migration. Removed Type from the header and context UI; retained content kind only as an internal schema concern.
+- Removed the left metadata rail. Moved clickable category, series, and tag links beneath desktop Contents, with an in-flow mobile rendering when the sidebar is hidden.
+- Rebuilt the Reader grid around a 52rem opening column and a 46rem sustained-reading measure. A cover uses the temporarily free Contents column; the Contents/taxonomy rail fades in only after the cover is passed. Articles without covers show the rail immediately.
+- Removed the Notes index's first-entry enlargement so every chronological record uses the same title and cover scale. Natural image ratios remain intact.
+- Increased vertical separation between prose figures, removed figure-local framing, and verified client enhancement on eight real figures: article covers remain inert while prose figures open in the PhotoSwipe darkroom.
+- Compared the official Hugo Stack demo's featured-image and PhotoSwipe/gallery model. Adopted its separation of opening cover and evidence viewer, not its card shell, rounded styling, or blog-template identity.
+- Production build generated 38 pages and the Notes audit passed. Browser QA covered 2048×1040 and 1440×900 Light/Dark, 390×844 mobile, covered and uncovered readers, deferred Contents, live taxonomy routes, image separation, lightbox activation, and zero page-level overflow.
+## 2026-08-31 — Reader sidebar separation and archive metadata controls
+
+- Replaced the Reader cover width arithmetic with a bounded opening-stage frame and moved the sustained-reading body/rail into its own grid.
+- Split the desktop sidebar into an independently scrollable Contents outline and a persistent taxonomy record; the taxonomy no longer moves inside the outline scroller.
+- Fixed double encoding of already escaped image-bed URLs (`%20` → `%2520`), restoring the original Image Retrieval Tutorials cover without uploading or replacing the asset.
+- Added typed optional article resources and validated Paper/Code rendering with the paper's real arXiv and GitHub sources.
+- Ranked the Technical Archive overview by current content frequency, kept legacy `World Log` as historical data without promoting it to the overview, and made every per-entry tag navigable.
+- Replaced the S favicon declaration with the existing public avatar and a versioned URL to avoid retaining the stale icon cache.
+- Restored cover-aware sidebar staging after owner review: on covered articles, both Contents and the independent taxonomy record remain hidden until the cover has passed the reading threshold; uncovered articles expose the sidebar immediately.
+- Verified and added Paper/Code resources for CricaVPR, NetVLAD, and SuperVLAD using their official arXiv or proceedings records and author repositories. The existing verified Image Retrieval Tutorials resources remain unchanged, so all four paper-reading entries now expose the same resource controls without duplicating links in page data.
+
+## 2026-08-31 — First-theme and Archive Core technical closure
+
+- Opened `docs/plans/FIRST-THEME-ARCHIVE-CLOSURE.md` and kept its completion status distinct from owner visual approval.
+- Rebuilt Photography as an ordered asymmetric archive instead of a masonry feed or `World Sample` display. Recovered `关于旷野` remains a journal in the unified Reader; five owner-supplied photographs use a quiet image-first detail layout with intrinsic ratios and PhotoSwipe viewing.
+- Generated deterministic 2400px WebP derivatives and 4800px public JPEG candidates with metadata stripped. PicList's GitHub uploader, named configurations, and stored token are valid, but the local HTTP service was offline, so no external upload was reported.
+- Added 1280px and 1920px Dianchi cover derivatives to the typed theme manifest beside the 3860px and mobile sources. Browsers now choose an appropriate asset while preserving the near-4K option.
+- Added canonical metadata, seven historical route aliases, static redirects, and a local cross-domain search over Notes, Papers, and Photography. Removed Starlight from the dependency tree and pruned its orphaned lock entries.
+- Reconciled the preserved checkpoint's eleven articles with the current collection. Production audits cover unresolved internal routes, canonical links, legacy shortcode leakage, and formula-render failures.
+- Browser checks passed on Home, About, Notes, Photography, and Search at mobile and desktop widths without page-level horizontal overflow. Covered Readers defer both Contents and taxonomy until the opening image has passed; standalone photographs retain their natural aspect ratios.
+- Status: implementation and technical validation complete for this closure track; first-theme visual completion remains pending owner approval, and five public photography uploads remain pending PicList availability.
+
+## 2026-08-31 — PicList automation and derivative-only photography policy
+
+- Reconfirmed from PicList's official documentation and the installed application that routine uploads do not require UI interaction: both `PicList.exe upload <path>` and the loopback HTTP API are supported. The project continues to use the API because it accepts an explicit GitHub image bed and named configuration and returns structured results.
+- Generated ten metadata-stripped WebP assets for five photographs: a 1280px preview and a 2400px display derivative for each. Uploaded them through `suxilan-photos`, then independently verified every filename and byte size through the public GitHub Contents API.
+- Uploaded the four Dianchi responsive cover derivatives through `suxilan-covers` under the stable `dianchi-dusk-v1-*` naming scheme. The theme manifest and the `关于旷野` Photography record now share those remote cover assets without treating theme-cover and archive membership as mutually exclusive.
+- Replaced the Photography `cover/original` transition model with `preview/display/externalUrl`. Listings load preview assets, detail surfaces and lightboxes load display assets, and the external action opens the owner's 500px work page rather than a raw original file.
+- Matched the supplied public 500px pages to Dianchi, Lijiang, Siguniang Mountain, and Yantian Coast using their public page titles. Red Sail and Pelagic Marker intentionally remain without external links until their 500px pages exist.
+- Removed the five untracked local Photography WebP copies after successful remote verification, reducing the website workspace by roughly 3.94 MB. Private masters and temporary generation batches remain outside the repository.
+- Four generic `imagebed/covers/cover-*.webp` objects were created before the stable naming correction. They are not referenced and remain untouched pending explicit deletion approval.
+## 2026-08-31 — Image-bed information architecture and PicList manager repair
+
+- Audited all 41 public blobs under `Cloud-Image-alpha/imagebed` with paths, byte sizes, and Git blob SHAs.
+- Confirmed five byte-identical duplicate groups: the four generic theme-cover derivatives and the timestamp-only duplicate of the Rope cover.
+- Recorded a role-owned target tree and a machine-readable, proposal-only migration manifest. No remote object was copied, moved, overwritten, or deleted.
+- Changed the derivative preparation contract so future Photography filenames retain the reviewed private-master basename and place scene semantics in the record directory.
+- Diagnosed PicList's upload and cloud-manager configurations separately. Upload configurations were healthy; the GitHub manager's required `githubUsername` field was empty.
+- Backed up `manage.json`, supplied the missing username and page size without printing or altering its token, restarted PicList, and verified the loopback upload service returned `alive` without new authentication or rate-limit errors.
+- Upgraded and validated the installed `suxilan-imagebed` skill with naming, safe-migration, and PicList troubleshooting references. The skill explicitly forbids combined copy/delete operations and secret-bearing configuration output.
+- A GitHub credential was inadvertently exposed in diagnostic tool output before redaction was tightened. Remote mutation is paused; the credential must be revoked and replaced in PicList before any migration batch proceeds.
+
+## 2026-09-01 — Image-bed reference closure and migration preflight
+
+- Audited every current Astro image-bed URL: 32 remote blobs are actively referenced across the theme manifest, eight Notes/Papers, the Dianchi journal, and five standalone Photography records. Nine blobs are unreferenced and explicitly classified.
+- Recorded `DSC_4936_merged`, `DSC_6112`, and `DSC_6199` as the three available private-master identities; recorded Snow Ridge and Rock Water as 500px-derived sources and stored all provenance as validated, non-rendered Photography metadata.
+- Classified the unused MulConv Adapter diagram under CricaVPR and the unused GPT-1 title image under legacy quarantine instead of deleting them.
+- Expanded the migration manifest to account for all 41 public objects: 34 verified copy targets and seven owner-approved cleanup paths. The public preflight found zero missing sources, changed SHAs, or target collisions.
+- Added credential-free URL export, source-reference audit, and a Git-tree migration tool. Copy and cleanup are separate commits; the tool verifies source and target SHAs and refuses remote mutation while the PicList token still matches the exposed backup.
+
+## 2026-09-01 — Canonical image-bed migration execution
+
+- Honored the owner's explicit credential-rotation confirmation without reading or comparing historical tokens. Added a deliberate trust flag that keeps credentials in memory and preserves all object/SHA/deletion safeguards.
+- Copied 34 audited objects into the role-owned `themes`, `photography`, `content`, `shared`, and `legacy/quarantine` tree in remote commit `10a3b21d83069afe6b0d255267088a97e625e3c8`.
+- Verified 34/34 target Git blobs and 34/34 public jsDelivr responses before changing the website.
+- Migrated all active theme, Photography, Notes, and Papers references to canonical URLs. Production build generated 51 pages; built-site, historical-route, Notes rendering, and rendered image-reference audits passed.
+- Removed only seven exact owner-approved redundancies in remote commit `f272626de7ff22c002d50f9ed97935e5b25979c0`. Final verification found all seven absent and all 34 canonical targets intact.
+- Retained the 34 legacy migration sources as a recovery layer. Deleting them remains a distinct, future Phase B batch requiring exact owner approval.
+
+## 2026-09-01 — Image-bed legacy-source cleanup
+
+- Received explicit approval for the previously identified 34-path legacy migration-source batch.
+- Re-ran source and built-output audits; both reported zero references to every legacy path. Revalidated all 34 old-source SHAs, sizes, and corresponding canonical recovery targets before deletion.
+- Removed exactly those 34 legacy paths in remote commit `6a460082facd741b94d71406ee2370c96859b8a6`. No object outside `moves[*].source` in the frozen manifest was included.
+- Post-cleanup verification reports 34/34 legacy sources absent, 34/34 canonical target SHAs intact, and 34/34 public jsDelivr URLs reachable.
+- The canonical image-bed tree now contains 34 classified objects. All removed paths remain recoverable from Git history; history was not rewritten.
+
+## 2026-09-01 — Quarantine cleanup and repository consolidation audit
+
+- Removed the sole unreferenced GPT-1 quarantine object after confirming zero runtime references and its exact blob SHA. Remote commit `7991ed2d1d7f03452f56b0358d1c0bf99abe117d` is the recovery point; the canonical image-bed tree now contains 33 objects.
+- Audited the repository before structural cleanup. The current working tree contains several completed product tracks beyond commit `5226232`, so a verified milestone must precede file movement or broad deletion.
+- Identified stale README/content-operation paths, missing local-cache ignore rules, one-line CSS with 1,851-character lines, ungrouped lifecycle scripts, approximately 11.3 MB of tracked non-runtime cover sources, and approximately 11.5 MB of untracked design-review raster outputs.
+- Corrected documentation facts and extended `.gitignore` for local caches, test/report output, environment examples, logs, and Windows metadata. Asset removal and script relocation remain separate reviewable stages.
+
+## 2026-09-01 — Repository consolidation implementation
+
+- Rebuilt and audited the full 51-page Archive Core, then froze the pre-consolidation state in local commit `6ef7ec4`; no branch was pushed and no deployment was triggered.
+- Separated deployable source from workstation-only recovery material. Approximately 23 MB of redundant theme covers, Pelagic candidates, generated studies, and design-review PNGs now live under ignored `artifacts/`; the only tracked Dianchi raster is the 0.23 MB homepage gateway that the runtime imports.
+- Grouped scripts by lifecycle under `audit/`, `assets/`, `imagebed/`, and `migrations/`. Removed one-time migration commands from the routine npm interface and documented every retained utility in `scripts/README.md`.
+- Added `.gitattributes`, `.editorconfig`, a documentation map, an aggregate `npm run verify` command, and the same build-plus-audits contract to CI and Pages build jobs.
+- Kept the ignored Hugo `backup/`, the migration manifest, compatibility plugins, aliases, and all current public content. This track changes repository ownership and maintenance only; it does not approve the first theme, publish the second theme, alter visitor copy, or deploy vNext.
+
+## 2026-09-01 — Studio-prerequisite architecture and quality hardening
+
+- Added a strict, executable front-end quality contract: Prettier, `astro check`, seven focused Vitest cases, a source-dependency audit, production build, route/canonical audit, Notes-rendering audit, and image-bed reference audit now run through `npm run verify` and CI.
+- Replaced direct collection access in pages and the footer with typed Notes and Photography access modules. Shared route and taxonomy preparation now lives beside the content semantics instead of being repeated across pages.
+- Made the Dianchi package own its CSS and font preload manifest. `SiteLayout` consumes the published theme contract and no longer imports Dianchi implementation files directly.
+- Added explicit component/layout props, removed obsolete presentation props, formatted source/config/scripts, and prevented formatting tools from rewriting authored content or living design documents.
+- Upgraded Astro from 6.4.2 to 7.2.10 and the official Markdown integration to 7.3.0 after following the official v7 migration boundary. The complete 51-page verification contract passes with zero Astro diagnostics and zero known npm vulnerabilities.
+- Audited tracked resources and ignore boundaries. The largest tracked runtime raster is approximately 240 KB; private masters, review studies, caches, build output, and local recovery material remain excluded. No remote image-bed mutation occurred.
+- Applied the owner-confirmed Rock Water 500px destination to Red Sail and Pelagic Marker while preserving their independent derivative URLs and source identities.
+- Jointly reviewed Home, Notes index, covered Reader, Photography index, and standalone details at 1440×900, 2560×1440, 390×844, and 768px, in Light and Dark where applicable. No page-level horizontal overflow or browser console errors were found.
+- Found and fixed a real lightbox regression: the global image max-width rule constrained PhotoSwipe to thumbnail size. The viewer now exempts PhotoSwipe imagery and displays the natural 1169×345 evidence image at its correct fitted size; covers remain non-interactive.
+- Corrected one RoPE emphasis delimiter boundary that was visibly leaking `**` into prose. No wording or technical content changed.
+- Status: implementation and technical validation complete; final visual approval remains open and Authoring Studio has not started.
+
+## 2026-09-01 — Notes Authoring Studio implementation opened
+
+- Accepted Notes v1 as a local browser workstation rather than Electron/Tauri or a public CMS. Its preview must use the production Astro content and Reader pipeline.
+- Limited v1 to Notes and Papers. Photography authoring remains deferred until its model is independently settled.
+- Fixed the workflow boundary: ignored autosave, explicit conflict-checked repository write, controlled publication batch, selected-path local branch/commit, and no push or deployment.
+- Fixed the image boundary: PicList retains credentials; every cover/figure upload requires an exact reviewed plan and independent public verification; remote delete, move and overwrite remain unavailable.
+
+## 2026-09-01 — Notes Authoring Studio v1 implemented and technically validated
+
+- Added a Preact/Vite/CodeMirror workstation with searchable Notes library, structured metadata and resources, 420 ms isolated autosave, Studio-only draft recovery, immutable public identifiers, controlled taxonomy, explicit repository writes, and exact-path multi-note Git batches.
+- Added a loopback-only Fastify service with a per-session token, origin checks, atomic writes, lexical plus real-path containment, symlink avoidance, source-hash conflict blocking and comparison, reference-audited deletion, and local branch/commit support without push or deployment.
+- Connected `.studio/render` to the Astro content collection only under `STUDIO_MODE=1`. Preview revisions wait for Astro acknowledgement, preserve the last successful render on failure, resolve relative links against the future public route, and use the production Reader in 390/768/1440 widths and forced light/dark modes.
+- Added cover/figure selection, drag/drop and clipboard staging, EXIF/XMP warning, canonical destination plans, exact confirmation, PicList configuration selection, returned-object/public-URL validation, and unresolved remote-object records for partial, mismatched, or unverifiable uploads. No remote object was uploaded, moved, overwritten, or deleted during implementation.
+- Added focused content, conflict, PicList containment and temporary-repository Git integration tests; added a Playwright Reader parity test; and added a production-isolation audit. CI installs the matching Chromium and now runs this complete contract through `npm run verify`.
+- Technical validation passes: formatting, Astro diagnostics, Studio TypeScript, public and Studio unit tests, Playwright light/dark Reader smoke test, source architecture, 51-page production build, route/canonical audit, Notes rendering, image references, and production isolation.
+- Status: implementation-complete and technically validated. Owner workflow approval remains open. Routine image upload remains disabled in practice until the two canonical PicList presets receive separately authorized marker uploads and public verification.
+- Added a credential-blind PicList configurator, backed up the active local `data.json`, and created `suxilan-content-notes` (`imagebed/content/notes/`) plus `suxilan-content-papers` (`imagebed/content/papers/`) in PicList's named GitHub configuration list. The active uploader selection and all remote objects were unchanged; Studio continues to report `PicList plan only` until both marker checks are separately authorized and recorded.
+
+## 2026-10-09 — Image-library rules and mapping prepared; execution pending
+
+- The owner approved simplifying the target image bed to `covers/<year>/`, `figures/<year>/`, and `photography/<work>/`, with the same placement rules for manual PicList uploads and agent operations. Image bytes, formats, and the complete existing collection must be preserved.
+- Prepared `docs/plans/IMAGEBED-LIBRARY-RULES.md`, the full human-readable `IMAGEBED-LIBRARY-MAPPING.md`, and `scripts/imagebed/library-migration-plan.json`. The planning-only generator uses public GitHub GETs and never reads credentials or mutates remote state.
+- Froze 34 images totaling 12,383,248 bytes at remote commit `7b036aa9b2a9a296c457b0838131e38f027fe198`: 7 covers, 13 figures, and 14 photography derivatives. Every row includes its blob SHA, byte size, naming evidence, URLs, and current source references. All four dynamically assembled theme references and the new draft cover are included; the unused CricaVPR figure is retained.
+- Independent validation confirmed complete one-to-one coverage, 34 unique targets, unchanged extensions, consistent total size, and unchanged remote inventory. Existing filename timestamps are retained; otherwise the earliest traceable path commit supplies a documented historical timestamp.
+- Computer Use initialization failed with `windows sandbox failed: helper_unknown_error: setup refresh had errors`, including after a session reset. The owner selected preparation of rules and mapping only, with UI work deferred until tool recovery.
+- Status: planning complete, execution not started. No image was downloaded, uploaded, transformed, moved, overwritten or deleted; no PicList settings or site image references were changed. Manual UI workflow verification, migration, site/UI acceptance and final skill authoring remain open. An API upload alone cannot satisfy the required human UI upload acceptance.
+
+## 2026-09-01 — Studio preview compilation separated from autosave
+
+- Owner testing exposed visible preview shaking. Runtime diagnostics traced it to two coupled loops: the 420 ms draft autosave rewrote Astro's active render entry and navigated the iframe through transient revision mismatches, while the preview `ResizeObserver` measured dimensions that its own child sizing could change.
+- Kept fast crash-recovery autosave under `.studio/drafts/`, but removed every renderer and iframe side effect from that path. A dedicated “Compile preview” action now writes an immutable revision-addressed mirror, waits for Astro acknowledgement, and only then swaps the iframe; editing merely marks the current preview as out of date.
+- The last successful preview remains visible during compilation and after compilation failure. The preview stage now observes its content box through one animation-frame update with equality guards and no internal stage scrollbar, removing the size-feedback loop.
+- Clarified the portability contract after owner review: Studio source, tests, launchers, shared schemas and operating documentation are maintained in this GitHub repository; only drafts, compiled revisions, temporary assets and recovery state under `.studio/` remain machine-local. “Local” describes execution and data exposure, not source ownership.
+
+## Image library phase one
+
+34 destinations verified against original blob SHA, size and CDN availability. Website and Studio now use the three-category policy. Separate human UI acceptance, old-path cleanup and deployment are pending. See [execution inventory](./plans/IMAGEBED-LIBRARY-MAPPING.md).
+
+## Seven-work photography refresh
+
+Six records updated from supplied masters and coastal-walk added as No. 07. All 14 new CDN responses verified against local blob SHAs. Verified removal of 24 approved photography paths in image-bed commit dcf2ff965a1748be305d284b28c0b6929ee656d6. Article images and the dedicated homepage cover remain available. Website deployment is separate.
+
+## 2026-12-04 image-library preflight
+
+Updated the compact Dianchi cover to the master-derived 1440px preview. All 22 replacement CDN files matched the Git tree by SHA and size. Local source and build have zero references to the candidate paths. The read-only preflight preserved the live site, all 58 image files and the local PicList presets. See the [review list](plans/IMAGEBED-FINAL-CLEANUP.md).
+
+## 2026-12-05 — Photography chapters, local preview
+
+The homepage chapter index and gallery share the same three opening photographs. Horizons contains nine works, Encounters six and Footprints eight. Each wall opens with the lead print and continues in pairs on desktop or a single column on mobile. The Room and full-screen viewer follow the selected chapter. The earlier Chinese category links resolve to the new chapter URLs.
+
+Chrome checks covered all 23 images at 1440 × 900 and 390 × 844 in both color modes, including row alignment, Room frame changes, full-screen keyboard navigation, focus restoration and the journal link. Seven unit tests, the 74-page build and five audits passed. Astro diagnostics still report three missing Starlight modules in the existing footer component. The sixteen new works use local preview assets. Visual approval and remote publication are pending.
+
+### Homepage triptych and two-column walls
+
+The local preview now shows the three chapter photographs together. At 1440px the prints share a 233.83px height across the 1180px homepage measure. Each chapter wall uses two 571.28px columns. Footprints opens with the Dianchi journal and its reading link, followed by seven prints. The 390px layout presents each work at its natural aspect ratio in a single column.
+
+Chrome loaded all 23 photographs in both viewport sizes and color modes. Checks covered the chapter links, both outer edges, shortest-column placement, Room and PhotoSwipe sequences, Escape focus restoration and the journal route. The unit tests, production build and five audits passed. Publication and owner visual approval remain pending.
+
+### Continuous homepage photography section
+
+The three chapter entrances run down the page within the same measure as Selected Notes. Neighboring photographs overlap with a vertical fade. On desktop each photograph blends into the theme background toward its chapter name. The three names use locally hosted Instrument Serif Italic with the arrows aligned in a separate column. On phones the title sits at the lower edge of the picture. The section uses the same three representative images and chapter URLs. The change is available in the local preview for owner review.
+
+### Homepage triptych restored for review
+
+The homepage again presents the three chapter covers at equal height with Instrument Sans captions below the photographs. Mobile uses a single column with space between prints. The two-column chapter walls and the Footprints journal opening remain available in the local preview.
+
+### Widescreen homepage chapters (Plan C)
+
+The homepage preview now stacks three independently framed panoramic links inside the Notes measure. Each cover uses its own focal point. The narrow layout uses taller crops, and the chapter galleries retain the original aspect ratios. Owner review is pending.

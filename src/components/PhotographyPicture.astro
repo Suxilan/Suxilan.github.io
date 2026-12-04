@@ -1,0 +1,23 @@
+---
+import type { PhotographyEntry } from '../lib/photography';
+import { photographyDisplay, photographyPreview } from '../lib/photography';
+
+interface Props {
+  entry: PhotographyEntry;
+  alt: string;
+  loading?: 'lazy' | 'eager';
+}
+const { entry, alt, loading = 'lazy' } = Astro.props;
+---
+
+<picture>
+  <source media="(max-width: 720px)" srcset={photographyPreview(entry)} />
+  <img
+    src={photographyDisplay(entry)}
+    width={entry.data.imageWidth}
+    height={entry.data.imageHeight}
+    alt={alt}
+    loading={loading}
+    decoding="async"
+  />
+</picture>

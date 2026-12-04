@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-31",
+  "repository": "Suxilan/Cloud-Image-alpha",
+  "branch": "main",
+  "mode": "completed-migration-record",
+  "completedAt": "2026-09-01",
+  "remoteCommits": {
+    "copy": "10a3b21d83069afe6b0d255267088a97e625e3c8",
+    "redundancyCleanup": "f272626de7ff22c002d50f9ed97935e5b25979c0",
+    "legacySourceCleanup": "6a460082facd741b94d71406ee2370c96859b8a6",
+    "quarantineCleanup": "7991ed2d1d7f03452f56b0358d1c0bf99abe117d"
+  },
+  "rules": {
+    "copyBeforeDelete": true,
+    "verifyBlobSha": true,
+    "deleteRequiresSeparateApproval": true,
+    "preserveOriginalPhotoBasename": true
+  },
+  "moves": [
+    {
+      "source": "imagebed/20260203163858897.png",
+      "target": "imagebed/content/papers/cricavpr/cover/20260203163858897.png",
+      "sha": "a1ee37570f06ecab3348a3300b1085ce7be560b4",
+      "size": 98393,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/20260204211105791.png",
+      "target": "imagebed/content/papers/cricavpr/figures/20260204211105791.png",
+      "sha": "dc75e753e0fa983a0ea035bcb0e03d62d723b103",
+      "size": 169968,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/covers/rope_20260304203351425.png",
+      "target": "imagebed/content/notes/rope/cover/rope_20260304203351425.png",
+      "sha": "f6ae0c89fbd768ac93b397b54c5bbe37c1b85eae",
+      "size": 130485,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/covers/netvladlayer.png",
+      "target": "imagebed/content/notes/vlad/cover/netvladlayer.png",
+      "sha": "0d435a6c6396c1b922711fc435170c2e7a457753",
+      "size": 37687,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/covers/netvlad.png",
+      "target": "imagebed/content/papers/netvlad/cover/netvlad.png",
+      "sha": "1063b71fcee43962b8d40ea9e434dbd3c0b0304e",
+      "size": 654491,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/covers/supervlad_20260129172908308.png",
+      "target": "imagebed/content/papers/supervlad/cover/supervlad_20260129172908308.png",
+      "sha": "5fbcc37f48f306c647fe34eb524e243aa1fad7ff",
+      "size": 202081,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/All You Need to Know About Training Image Retrieval Models.png",
+      "target": "imagebed/content/papers/image-retrieval-tutorials/cover/All You Need to Know About Training Image Retrieval Models.png",
+      "sha": "1f406ea3c6f54d9aea9899ab85f4e139f7d9c94c",
+      "size": 462310,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/addnorm.png",
+      "target": "imagebed/content/notes/attention-is-all-you-need/figures/addnorm.png",
+      "sha": "3a7b80bff4bf895f7fa7f8220e741e9f51eec360",
+      "size": 1109897,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/embedding.png",
+      "target": "imagebed/content/notes/attention-is-all-you-need/figures/embedding.png",
+      "sha": "4055cac5a335a95bc161c9f43906f79055ed7f0a",
+      "size": 139353,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/masked_attention.png",
+      "target": "imagebed/content/notes/attention-is-all-you-need/figures/masked_attention.png",
+      "sha": "413477139cbbe353b3e2094c3265cf561601dc68",
+      "size": 265733,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/ori_transformer.png",
+      "target": "imagebed/content/notes/attention-is-all-you-need/figures/ori_transformer.png",
+      "sha": "b3ff285e3a4672895bc1f2fe9582fc4fbe7e0d62",
+      "size": 173948,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/output_logits.png",
+      "target": "imagebed/content/notes/attention-is-all-you-need/figures/output_logits.png",
+      "sha": "96a6f8abc4fe8c2d908694bac181ebbf4c5d5cb2",
+      "size": 214708,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/topp.png",
+      "target": "imagebed/content/notes/attention-is-all-you-need/figures/topp.png",
+      "sha": "abc354d9a90bb191c344c052f50e269baec551c9",
+      "size": 175247,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/compute_attn.png",
+      "target": "imagebed/content/shared/transformer/figures/compute_attn.png",
+      "sha": "8aa17591562b01581f347cab7379e1a4dc737a72",
+      "size": 331717,
+      "state": "ready-for-review",
+      "note": "Referenced by two Notes; keep one shared canonical object."
+    },
+    {
+      "source": "imagebed/notes/projection_qkv.png",
+      "target": "imagebed/content/notes/scaled-dot-product-attention/figures/projection_qkv.png",
+      "sha": "19ad735c29192fa23adcd70d15bd169d9c33a403",
+      "size": 76119,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/netvlad.png",
+      "target": "imagebed/content/papers/netvlad/figures/netvlad.png",
+      "sha": "597c8a9774d80cc194fcf341d40a6bfd2a8e25cb",
+      "size": 56158,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/netvlad_decoupling.png",
+      "target": "imagebed/content/papers/netvlad/figures/netvlad_decoupling.png",
+      "sha": "15627e2991e1ef2da4c125e468c798796e0e49cc",
+      "size": 14780,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/supervlad_vs_netvlad.png",
+      "target": "imagebed/content/papers/supervlad/figures/supervlad_vs_netvlad.png",
+      "sha": "de78d7e3f8aa0414860b921c20f87a7a5d9999a7",
+      "size": 154545,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/notes/mulconvadapter20260204212435336.png",
+      "target": "imagebed/content/papers/cricavpr/figures/mulconvadapter20260204212435336.png",
+      "sha": "fde99cae18cd1f7004128d3ccf018feceafc640e",
+      "size": 164970,
+      "state": "ready-for-review",
+      "note": "Unreferenced but visually and textually attributable to the CricaVPR MulConv Adapter section."
+    },
+    {
+      "source": "imagebed/covers/gpt1-20260128163730335.png",
+      "target": "imagebed/legacy/quarantine/unreferenced-covers/gpt1-20260128163730335.png",
+      "sha": "12c81727738725361fed8e6c023600896e7faa64",
+      "size": 103952,
+      "state": "ready-for-review",
+      "note": "GPT-1 paper title image; no current document references it."
+    },
+    {
+      "source": "imagebed/covers/dianchi-dusk-v1-cover-1280.webp",
+      "target": "imagebed/themes/dianchi-dusk/v1/background--hero--1280.webp",
+      "sha": "5e89e447695dfed6eea6d4f778058ff98e8bcf5e",
+      "size": 78142,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/covers/dianchi-dusk-v1-cover-1920.webp",
+      "target": "imagebed/themes/dianchi-dusk/v1/background--hero--1920.webp",
+      "sha": "2d44e3ed9f0e47037792395d79b3f997236f2c38",
+      "size": 157950,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/covers/dianchi-dusk-v1-cover-4k.webp",
+      "target": "imagebed/themes/dianchi-dusk/v1/background--hero--3860.webp",
+      "sha": "0d3523c1f0456ebb3a7b3a5b1517f8220878e647",
+      "size": 2404628,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/covers/dianchi-dusk-v1-cover-mobile.webp",
+      "target": "imagebed/themes/dianchi-dusk/v1/background--hero-mobile--1440.webp",
+      "sha": "250f45bc8af944880bf3e06eeb0d8765ce4d9308",
+      "size": 197854,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/mountain-city-preview-1280.webp",
+      "target": "imagebed/photography/mountain-city/DSC_4936_merged--preview--1280.webp",
+      "sha": "d153b1516a0415bd30b2e044dbf9595b335bebbd",
+      "size": 80666,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/mountain-city-display-2400.webp",
+      "target": "imagebed/photography/mountain-city/DSC_4936_merged--display--2400.webp",
+      "sha": "35d7f571194cbc581b0935afe92d5847d4dd3377",
+      "size": 300816,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/pelagic-marker-preview-1280.webp",
+      "target": "imagebed/photography/pelagic-marker/DSC_6112--preview--1280.webp",
+      "sha": "f84b9179b51e7e95b37152145a31b5ae326164cb",
+      "size": 255272,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/pelagic-marker-display-2400.webp",
+      "target": "imagebed/photography/pelagic-marker/DSC_6112--display--2400.webp",
+      "sha": "95671cb43a70b699debd046bf48500776fef884e",
+      "size": 1087290,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/red-sail-preview-1280.webp",
+      "target": "imagebed/photography/red-sail/DSC_6199--preview--1280.webp",
+      "sha": "46c75bd215cbb05245e40170a5e0974069735c0e",
+      "size": 112434,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/red-sail-display-2400.webp",
+      "target": "imagebed/photography/red-sail/DSC_6199--display--2400.webp",
+      "sha": "f9171e1706d71e691b01953cf42c69fbed545884",
+      "size": 413126,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/rock-water-preview-1280.webp",
+      "target": "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview--1280.webp",
+      "sha": "cf2bd2c4228a45e05ea58385d230cc11811aaa49",
+      "size": 403312,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/rock-water-display-2400.webp",
+      "target": "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display--2400.webp",
+      "sha": "509e3959710cc9d70f396d71d1158cc4e16d962c",
+      "size": 1575410,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/snow-ridge-preview-1280.webp",
+      "target": "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview--1280.webp",
+      "sha": "1ae66a8bc07978d8118585480595bae8cb7e1840",
+      "size": 99074,
+      "state": "ready-for-review"
+    },
+    {
+      "source": "imagebed/photos/snow-ridge-display-2400.webp",
+      "target": "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display--2400.webp",
+      "sha": "1a58467adbc505a4782df740b9e2ac52868a28ab",
+      "size": 423988,
+      "state": "ready-for-review"
+    }
+  ],
+  "awaitingClassification": [],
+  "awaitingPrivateMasterId": [],
+  "cleanupCandidates": [
+    {
+      "path": "imagebed/20260304203058283.png",
+      "duplicateOf": "imagebed/covers/rope_20260304203351425.png",
+      "sha": "f6ae0c89fbd768ac93b397b54c5bbe37c1b85eae",
+      "ownerApproved": "2026-09-01"
+    },
+    {
+      "path": "imagebed/covers/cover-1280.webp",
+      "duplicateOf": "imagebed/covers/dianchi-dusk-v1-cover-1280.webp",
+      "sha": "5e89e447695dfed6eea6d4f778058ff98e8bcf5e",
+      "ownerApproved": "2026-09-01"
+    },
+    {
+      "path": "imagebed/covers/cover-1920.webp",
+      "duplicateOf": "imagebed/covers/dianchi-dusk-v1-cover-1920.webp",
+      "sha": "2d44e3ed9f0e47037792395d79b3f997236f2c38",
+      "ownerApproved": "2026-09-01"
+    },
+    {
+      "path": "imagebed/covers/cover-4k.webp",
+      "duplicateOf": "imagebed/covers/dianchi-dusk-v1-cover-4k.webp",
+      "sha": "0d3523c1f0456ebb3a7b3a5b1517f8220878e647",
+      "ownerApproved": "2026-09-01"
+    },
+    {
+      "path": "imagebed/covers/cover-mobile.webp",
+      "duplicateOf": "imagebed/covers/dianchi-dusk-v1-cover-mobile.webp",
+      "sha": "250f45bc8af944880bf3e06eeb0d8765ce4d9308",
+      "ownerApproved": "2026-09-01"
+    },
+    {
+      "path": "imagebed/covers/background.jpg",
+      "reason": "Unreferenced superseded Dianchi JPEG derivative.",
+      "sha": "ff7655e378c492e9147bd7e42cd1a7e8bd358936",
+      "ownerApproved": "2026-09-01"
+    },
+    {
+      "path": "imagebed/photos/background.jpg",
+      "reason": "Unreferenced 7.7 MB legacy public JPEG; deletion cannot erase Git history.",
+      "sha": "f34973de23ef6f0b4002674dfe388c40136f861b",
+      "ownerApproved": "2026-09-01"
+    }
+  ],
+  "quarantineCleanupCandidates": [
+    {
+      "path": "imagebed/legacy/quarantine/unreferenced-covers/gpt1-20260128163730335.png",
+      "sha": "12c81727738725361fed8e6c023600896e7faa64",
+      "size": 103952,
+      "reason": "Unreferenced GPT-1 title image; owner prefers re-uploading if it is needed later.",
+      "ownerApproved": "2026-09-01"
+    }
+  ]
+}

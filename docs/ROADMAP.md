@@ -1,0 +1,79 @@
+# vNext Transformation Roadmap
+
+This roadmap is a living plan. Update status and decisions as implementation changes; do not rewrite history to make the project appear linear.
+
+## North star
+
+Build a long-lived personal digital archive in which technical study, photography, and personal trajectory share one identity while preserving distinct reading states. Architecture, visual design, and authoring operations must make continued growth easier.
+
+## Current status
+
+**Foundation and Archive Core are technically complete. The repository-owned Notes Studio has its secure local service, content lifecycle and production Reader review path; its authoring surface now uses CodeMirror source editing and an isolated production Reader preview. Owner workflow review, broader regression coverage and the separately authorized first live upload through its two canonical PicList presets remain open. Dianchi's public surfaces still require owner visual approval. Overall vNext completion is roughly 70%.**
+
+Legend: `[x]` complete, `[>]` in progress, `[ ]` not started.
+
+## Phase 0 — Preserve and align
+
+- [x] Preserve the Astro migration as `codex/astro-migration-checkpoint`.
+- [x] Establish `codex/vnext-archive-core`.
+- [x] Record product vision, information architecture, design system, and content operations.
+- [x] Install visual design skills and create `suxilan-art-direction`.
+- [x] Select a possible second cover without approving a second theme design.
+
+## Phase 1 — Complete the first theme and homepage
+
+- [x] Rebuild the homepage and professional public surfaces under the dedicated [`Dianchi professional surfaces plan`](./plans/DIANCHI-PROFESSIONAL-SURFACES.md); implementation is complete and remains subject to the visual-approval exit criterion.
+- [x] Preserve a near-4K desktop cover derivative and a separate mobile derivative.
+- [x] Keep theme selection off the immersive cover; expose Dianchi's own light/dark pair through a compact global-navigation control.
+- [x] Replace duplicated and invented homepage copy with collection-backed technical evidence, validated profile data, and approved photography.
+- [x] Validate desktop and mobile composition, reduced motion, image focal point, static build, internal links, and horizontal overflow at the four target viewports.
+- [>] Complete owner visual approval and any resulting art-direction corrections. Keyboard semantics, reduced motion, responsive overflow, responsive cover selection, typography payload, and light/dark surface checks pass.
+
+Exit criterion: the homepage feels complete as one independent theme even if no other theme exists.
+
+## Phase 2 — Archive Core
+
+- [x] Remove Starlight as the public site identity, page-layout kernel, and runtime dependency while retaining required reading capabilities.
+- [x] Establish typed content collections for Notes, Profile, and Photography, including journal and standalone-photograph formats, ordered gallery sequencing, public-original metadata, and sanitized web derivatives.
+- [x] Implement canonical routes, seven historical aliases with redirects, generated taxonomy routes, and cross-domain search.
+- [>] Implement the stable professional Notes reader baseline; the unified renderer, technical units, editorial index, restrained page motion, and Reader-only image viewer are technically validated. Owner visual approval is still required, so this deliverable is not complete.
+- [x] Implement distinct Notes index, Reader, taxonomy, About, Photography index, photography-journal, and standalone-photograph surfaces. Visual approval remains a theme-level exit criterion rather than an implementation gap.
+
+## Phase 3 — Content and photography
+
+- [x] Publish the approved 23-work photography collection across Horizons, Encounters and Footprints. The homepage and gallery use reviewed public derivatives, including the Footprints journal.
+- [x] Account for all eleven articles in the preserved Hugo checkpoint and render remaining Hugo syntax through an explicit compatibility layer.
+- [x] Implement figures, captions, source attribution, Notice, sidenotes, poem blocks, math, code, tables, and legacy relref handling with a production-output audit.
+- [x] Build photography journals and standalone samples with derivative viewing and 500px destinations. Six records and both detail modes are implemented; all web derivatives are uploaded, and the owner-confirmed shared 500px work destination is applied to Rock Water, Red Sail, and Pelagic Marker.
+- [x] Apply an explicit metadata allow-list and strip EXIF/GPS from generated web and public derivatives before upload.
+
+## Phase 4 — Authoring and operations
+
+- [>] Image library: 34 verified byte-identical copies in three categories. Runtime references migrated and PicList presets configured. Seven photography works now use fresh master-derived images, including coastal-walk. The 24 approved superseded photography paths were removed. Human UI upload, article-source cleanup and site deployment remain open. See [execution inventory](./plans/IMAGEBED-LIBRARY-MAPPING.md).
+
+- [>] October 6 focused fixes: five semantic Notice variants and compiled-preview fragment navigation/recovery are implemented and regression checked. Owner writing-flow and visual acceptance remain open.
+
+- [>] September 29 workspace refinement: adjustable panes, library/outline sidebar, focus mode, writing status, fit-width Reader preview and collapsed management tools are implemented. See [`Studio workspace UX`](./plans/STUDIO-WORKSPACE-UX.md); owner workflow acceptance remains open.
+- [>] Article-settings refinement: taxonomy creation is available beside the selectors, selected tags remain visible while searching, new drafts begin with metadata, and image-URL insertion is checked in the actual Reader. Next acceptance is the owner's first complete new-article workflow; image management and deployment are not part of this refinement.
+
+- [>] Complete the repository-owned, local-runtime Notes Authoring Studio. The secure service, content lifecycle and manually compiled production Reader review are implemented. The owner-approved source/Reader split replaces both visual engines; format buttons, shortcuts, source-safe saves and manual compilation are implemented. Broader regression coverage, dependency security remediation and owner workflow approval remain open. The track is recorded in [`plans/AUTHORING-STUDIO-NOTES-V1.md`](./plans/AUTHORING-STUDIO-NOTES-V1.md); Photography authoring is explicitly deferred.
+- [x] Add Notes metadata/resources forms, controlled taxonomy, responsive light/dark Reader preview, isolated autosave, explicit project writes, image planning, conflict diffs, audited deletion, and selected-path local Git commits.
+- [>] Complete source-editor writing ergonomics and supported-syntax regression coverage. Source editing plus production Reader preview supersedes the earlier Typora-style engine plan (D-036). Toolbar commands cover common Markdown, formulas, Notice and sidenotes; broader MDX/legacy edge cases and owner acceptance remain open.
+- [>] Complete owner workflow review and separately authorize one harmless PicList marker upload for each canonical Studio preset before enabling routine Studio uploads.
+- [x] Establish, secure, and validate the PicList-backed image-bed workflow with named GitHub configurations for covers, Notes, and Photography; a real upload and public URL verification passed.
+- [x] Reorganize the historical image bed under the source-identity naming contract. All 34 canonical targets are live and publicly verified, every current site reference uses them, seven redundancies and 34 migrated legacy sources were removed in separate approved commits, and Photography source identities are recorded.
+- [x] Establish the canonical `suxilan-content-notes` and `suxilan-content-papers` local PicList presets with fixed content-domain bases. Legacy intake presets remain only for recovery and are no longer accepted by Studio; routine upload activation still waits on the separately authorized marker checks above.
+- [x] Consolidate the repository after the Archive Core build: local commit `6ef7ec4` freezes the pre-cleanup state; runtime/review assets are separated, scripts are lifecycle-grouped, line-ending/editor rules are explicit, and build plus three audits form the CI verification contract.
+- [x] Harden the Studio prerequisite architecture: content access, theme loading, route data preparation, component props, formatting, Astro checks, unit tests, source-boundary audits, and dependency security now pass one `npm run verify` gate. Astro 7.2.10 and its official Markdown integration pass the same 51-page output audits with zero known npm vulnerabilities at that checkpoint. The 2026-09-29 audit now reports six advisories (three high, three moderate); this is an open dependency-maintenance item, not a current clean-audit claim.
+- [ ] Add CI artifacts, Giscus adapter, RSS, sitemap, social cards, and privacy-friendly analytics.
+
+## Phase 5 — Additional themes and cutover
+
+- [ ] Start a second theme only after the first theme and theme contract pass review.
+- [ ] Derive the second theme independently from its selected cover; do not reuse the first theme's layout grammar by default.
+- [ ] Complete production build, historical-link audit, visual regression, accessibility, and performance rehearsal.
+- [ ] Cut over to vNext in one deployment after both themes are independently complete.
+
+## 2026-12-04 image-library preflight
+
+Image library preflight: the [22-path cleanup list](plans/IMAGEBED-FINAL-CLEANUP.md) is ready for review. Current inventory is 58 files; target is 36. Publication, deletion and Studio live upload activation remain pending.

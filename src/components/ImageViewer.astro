@@ -1,0 +1,159 @@
+---
+import 'photoswipe/style.css';
+import '../styles/image-viewer.css';
+---
+
+<script>
+  import { inGalleryOrder } from '../lib/galleryFrameOrder';
+
+  type ViewerTrigger = HTMLAnchorElement & {
+    dataset: DOMStringMap & { imageViewer?: string; externalUrl?: string };
+  };
+
+  const selector = 'a[data-image-viewer]';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document
+    .querySelectorAll<HTMLImageElement>('.note-content .content-figure > img')
+    .forEach((image) => {
+      if (image.parentElement?.matches(selector)) return;
+      const trigger = document.createElement('a');
+      trigger.className = 'content-figure__viewer';
+      trigger.href = image.currentSrc || image.src;
+      trigger.dataset.imageViewer = '';
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.setAttribute('aria-label', image.alt ? `放大查看：${image.alt}` : '放大查看图片');
+      image.before(trigger);
+      trigger.append(image);
+    });
+
+  const imageDimensions = async (image: HTMLImageElement) => {
+    if (!image.complete || !image.naturalWidth) {
+      try {
+        await image.decode();
+      } catch {
+        /* The viewer still falls back to the image link. */
+      }
+    }
+    return {
+      width: image.naturalWidth || Math.max(1, image.clientWidth),
+      height: image.naturalHeight || Math.max(1, image.clientHeight),
+    };
+  };
+
+  document.addEventListener('click', async (event) => {
+    if (event.defaultPrevented) return;
+    if (
+      event instanceof MouseEvent &&
+      (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+    )
+      return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const captionLink = target.closest<HTMLAnchorElement>('a[data-caption-trigger]');
+    const trigger =
+      target.closest<ViewerTrigger>(selector) ||
+      captionLink?.closest('figure')?.querySelector<ViewerTrigger>(selector);
+    if (!trigger) return;
+
+    const image = trigger.querySelector<HTMLImageElement>('img');
+    if (!image) return;
+    event.preventDefault();
+
+    const group = trigger.closest('[data-photo-gallery]');
+    const triggers = group
+      ? inGalleryOrder(group.querySelectorAll<ViewerTrigger>(selector)).filter(
+          (el) => !el.closest('[hidden]'),
+        )
+      : [trigger];
+    const slides = await Promise.all(
+      triggers.map(async (el) => {
+        const img = el.querySelector('img')!;
+        const dimensions =
+          el.dataset.width && el.dataset.height
+            ? { width: Number(el.dataset.width), height: Number(el.dataset.height) }
+            : await imageDimensions(img);
+        return {
+          src: el.dataset.slideSrc || el.href,
+          msrc: img.currentSrc || img.src,
+          alt: img.alt,
+          ...dimensions,
+        };
+      }),
+    );
+    const { default: PhotoSwipe } = await import('photoswipe');
+    if (document.querySelector('.pswp--open')) return;
+    const viewer = new PhotoSwipe({
+      dataSource: slides,
+      index: triggers.indexOf(trigger),
+      bgOpacity: 0.99,
+      showHideAnimationType: reducedMotion.matches ? 'none' : 'zoom',
+      showAnimationDuration: reducedMotion.matches ? 0 : 420,
+      hideAnimationDuration: reducedMotion.matches ? 0 : 320,
+      easing: 'cubic-bezier(.2,.72,.2,1)',
+      initialZoomLevel: 'fit',
+      secondaryZoomLevel: (level) => Math.min(1, level.fit * 2.5),
+      maxZoomLevel: (level) => Math.max(1, level.fit * 4),
+      wheelToZoom: true,
+      allowPanToNext: slides.length > 1,
+      arrowPrev: slides.length > 1,
+      arrowNext: slides.length > 1,
+      counter: false,
+      closeSVG:
+        '<svg class="pswp__icn" viewBox="0 0 32 32"><path d="m9 9 14 14m0-14L9 23" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+      arrowPrevSVG:
+        '<svg class="pswp__icn" viewBox="0 0 32 32"><path d="m20 7-9 9 9 9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+      closeTitle: '关闭图片',
+      zoomTitle: '缩放图片',
+      errorMsg: '图片暂时无法加载',
+      paddingFn: (viewport) =>
+        viewport.x < 720
+          ? { top: 56, bottom: 92, left: 14, right: 14 }
+          : { top: 72, bottom: 104, left: 48, right: 48 },
+    });
+
+    viewer.addFilter(
+      'thumbEl',
+      (_thumb, _data, index) => triggers[index]?.querySelector('img') || image,
+    );
+    viewer.on('destroy', () => (captionLink || trigger).focus({ preventScroll: true }));
+    viewer.on('uiRegister', () => {
+      viewer.ui?.registerElement({
+        name: 'archive-caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+        onInit: (element) => {
+          element.className = 'pswp__archive-caption';
+          const text = document.createElement('span');
+          const link = document.createElement('a');
+          link.className = 'pswp__archive-external';
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = '在 500px 查看 ↗';
+          const hint = document.createElement('small');
+          hint.textContent = slides.length > 1 ? '← / → · Esc' : 'Esc';
+          element.append(text, link, hint);
+          const sync = () => {
+            const el = triggers[viewer.currIndex] || trigger;
+            text.textContent =
+              el.dataset.caption ??
+              (el.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ||
+                el.querySelector('img')?.alt ||
+                '');
+            if (el.dataset.externalUrl) {
+              link.href = el.dataset.externalUrl;
+              link.hidden = false;
+            } else {
+              link.removeAttribute('href');
+              link.hidden = true;
+            }
+          };
+          sync();
+          viewer.on('change', sync);
+        },
+      });
+    });
+    viewer.init();
+  });
+</script>

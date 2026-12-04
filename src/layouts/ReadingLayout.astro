@@ -1,0 +1,63 @@
+---
+import Colophon from '../themes/dianchi-dusk/Colophon.svg';
+import SiteLayout from './SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import ReadingContext from '../components/reading/ReadingContext.astro';
+import ReadingCover from '../components/reading/ReadingCover.astro';
+import ReadingHeader from '../components/reading/ReadingHeader.astro';
+import ReadingTaxonomy from '../components/reading/ReadingTaxonomy.astro';
+import ReadingToc from '../components/reading/ReadingToc.astro';
+import ImageViewer from '../components/ImageViewer.astro';
+import type { ReadingEntry, ReadingHeading } from '../lib/reading';
+import 'katex/dist/katex.min.css';
+import '../styles/reading-shell.css';
+import '../styles/reading-prose.css';
+import '../styles/reading-units.css';
+
+const { entry, headings = [] } = Astro.props as {
+  entry: ReadingEntry;
+  headings: ReadingHeading[];
+  baseHref?: string;
+  forcedMode?: 'light' | 'dark';
+};
+const { baseHref, forcedMode } = Astro.props as {
+  baseHref?: string;
+  forcedMode?: 'light' | 'dark';
+};
+---
+
+<SiteLayout
+  title={`${entry.data.title} | Suxilan`}
+  description={entry.data.summary || entry.data.description || entry.data.title}
+  baseHref={baseHref}
+  forcedMode={forcedMode}
+>
+  <main class="note-reader">
+    <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
+    <SiteNav variant="plain" />
+    <div class="note-reader__frame">
+      <article class="note-article">
+        <div class="note-opening">
+          <ReadingContext entry={entry} />
+          <ReadingHeader entry={entry} />
+          <div class="note-taxonomy-mobile"><ReadingTaxonomy entry={entry} /></div>
+        </div>
+        <ReadingCover entry={entry} />
+        <div class="note-reader__body">
+          <div class="note-content">
+            <slot />
+            {entry.collection === 'docs' && <Colophon class="dianchi-mark dianchi-mark--end" />}
+          </div>
+          <ReadingToc headings={headings} entry={entry} />
+        </div>
+      </article>
+    </div>
+  </main>
+  <ImageViewer />
+</SiteLayout>
+
+<script>
+  import { registerNoteCoverFallback } from '../scripts/note-cover-fallback';
+
+  registerNoteCoverFallback();
+</script>

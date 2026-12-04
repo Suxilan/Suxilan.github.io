@@ -1,0 +1,112 @@
+---
+import { photographyFrameCode } from '../lib/photography';
+interface Props {
+  index: number;
+  total: number;
+  previous?: string;
+  next?: string;
+}
+const { index, total, previous, next } = Astro.props;
+---
+
+<nav class="frame-navigation" aria-label="摄影作品翻页">
+  <span
+    >{
+      previous && (
+        <a href={previous} rel="prev">
+          ← Prev
+        </a>
+      )
+    }</span
+  >
+  <span>{photographyFrameCode(index)} / {photographyFrameCode(total - 1)}</span>
+  <span
+    >{
+      next && (
+        <a href={next} rel="next">
+          Next →
+        </a>
+      )
+    }</span
+  >
+</nav>
+<style>
+  .frame-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--theme-line);
+    padding-block: 1.5rem;
+    margin-top: 2rem;
+    color: var(--theme-muted);
+    font: 0.85rem/1.5 var(--font-metadata);
+  }
+  .frame-navigation a {
+    color: var(--theme-ink);
+    padding-block: 0.7rem;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .frame-navigation a:is(:hover, :focus-visible) {
+    color: var(--theme-dusk);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .frame-navigation a {
+      transition:
+        transform 0.25s var(--theme-ease),
+        color 0.25s var(--theme-ease);
+    }
+    .frame-navigation a[rel='prev']:is(:hover, :focus-visible) {
+      transform: translateX(-2px);
+    }
+    .frame-navigation a[rel='next']:is(:hover, :focus-visible) {
+      transform: translateX(2px);
+    }
+  }
+  :global(.photo-detail) .frame-navigation {
+    width: var(--theme-wrap);
+    margin-inline: auto;
+  }
+</style>
+<script>
+  const root = document.documentElement;
+  if (!root.hasAttribute('data-frame-keys')) {
+    root.setAttribute('data-frame-keys', '');
+    let isNavigating = false;
+    let readyAt = performance.now() + 350;
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      isNavigating = false;
+      readyAt = performance.now() + 350;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (
+        isNavigating ||
+        performance.now() < readyAt ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        document.querySelector('.pswp--open,dialog[open]')
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(
+          'input,textarea,select,button,[contenteditable]:not([contenteditable="false"]),[role="textbox"]',
+        )
+      )
+        return;
+      const rel = event.key === 'ArrowLeft' ? 'prev' : event.key === 'ArrowRight' ? 'next' : null;
+      const link =
+        rel && document.querySelector<HTMLAnchorElement>(`.frame-navigation a[rel="${rel}"]`);
+      if (link) {
+        event.preventDefault();
+        isNavigating = true;
+        location.assign(link.href);
+      }
+    });
+  }
+</script>

@@ -1,0 +1,286 @@
+---
+import PhotographyPicture from '../components/PhotographyPicture.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import { homeCuration } from '../data/homeCuration';
+import { defaultTheme } from '../themes';
+import { getPublishedNotes, getReadingStats, noteHref, taxonomyPath } from '../lib/notes';
+import {
+  getPublishedPhotography,
+  groupPhotographyChapters,
+  photographyAccessibleTitle,
+  photographyHref,
+} from '../lib/photography';
+import { chapterNumerals } from '../data/photographyChapters';
+import '../styles/home.css';
+
+const hero = { title: ['My', 'Wilderness'], subtitle: '记录、思考、探索' };
+const allNotes = await getPublishedNotes();
+const allPhotography = await getPublishedPhotography();
+
+const notesById = new Map(allNotes.map((entry) => [entry.id, entry]));
+const selectedNotes = homeCuration.selectedNotes
+  .map((id) => notesById.get(id))
+  .filter((entry): entry is (typeof allNotes)[number] => Boolean(entry));
+const selectedNoteIds = new Set(selectedNotes.map((entry) => entry.id));
+
+const seriesRows = homeCuration.featuredSeries
+  .map((series) => {
+    const entries = allNotes.filter((entry) => entry.data.series === series);
+    return { series, count: entries.length };
+  })
+  .filter((item) => item.count > 0);
+
+const featuredJournal = allPhotography.find((entry) => entry.id === homeCuration.photography.id);
+const chapters = groupPhotographyChapters(allPhotography);
+
+const formatCompactDate = (date?: Date) => {
+  if (!date) return '';
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${year}.${month}`;
+};
+
+const datedUpdates = [
+  ...allNotes
+    .filter((entry) => entry.data.date && !selectedNoteIds.has(entry.id))
+    .map((entry) => ({
+      type: entry.id.startsWith('papers/') ? 'Paper' : 'Note',
+      title: entry.data.title,
+      date: entry.data.date!,
+      href: noteHref(entry.id),
+    })),
+  ...allPhotography
+    .filter((entry) => entry.data.date)
+    .map((entry) => ({
+      type: 'Photography',
+      title: photographyAccessibleTitle(entry, allPhotography.indexOf(entry)),
+      date: entry.data.date!,
+      href: photographyHref(entry.id),
+    })),
+].sort((a, b) => b.date.getTime() - a.date.getTime());
+const newestByType = datedUpdates.filter(
+  (item, index) => datedUpdates.findIndex((other) => other.type === item.type) === index,
+);
+const recentSelection = new Set([...new Set([...newestByType, ...datedUpdates])].slice(0, 5));
+const recentUpdates = datedUpdates.filter((item) => recentSelection.has(item));
+
+const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--hero-position-mobile:${defaultTheme.cover.focalPoint.mobile}`;
+---
+
+<SiteLayout title="Suxilan — My Wilderness" description={hero.subtitle}>
+  <SiteNav variant="floating" />
+
+  <main class="home-page">
+    <section class="archive-threshold" style={heroStyle} aria-labelledby="home-title" data-hero>
+      <picture class="archive-threshold__media" aria-hidden="true">
+        <source media="(max-width: 680px)" srcset={defaultTheme.cover.mobile.src} />
+        <img
+          src={defaultTheme.cover.standard.src}
+          srcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
+          sizes="100vw"
+          alt=""
+          width={defaultTheme.cover.desktop.width}
+          height={defaultTheme.cover.desktop.height}
+          loading="eager"
+          fetchpriority="high"
+          data-hero-image
+        />
+      </picture>
+      <div class="archive-threshold__shade" aria-hidden="true"></div>
+      <SiteNav variant="hero" />
+
+      <div class="threshold-identity">
+        <h1 id="home-title"><span>{hero.title[0]}</span><em>{hero.title[1]}</em></h1>
+        <span
+          class="threshold-typewriter"
+          data-typewriter
+          data-full-text={hero.subtitle}
+          aria-label={hero.subtitle}>{hero.subtitle}</span
+        >
+      </div>
+
+      <div class="threshold-footer">
+        <div class="threshold-register">
+          {
+            featuredJournal && (
+              <a class="cover-journal" href={photographyHref(featuredJournal.id)}>
+                {featuredJournal.data.title}
+              </a>
+            )
+          }
+          <span>DIANCHI · KUNMING</span>
+          <span class="threshold-register__coords">24.80°N · 102.67°E</span>
+          <a
+            class="cover-credit"
+            href={defaultTheme.cover.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer">500px ↗</a
+          >
+        </div>
+        <div class="cover-actions">
+          <a class="threshold-entry" href="#writing">
+            <span>Explore</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section home-writing" id="writing" aria-labelledby="writing-title">
+      <header class="home-section__header" data-reveal>
+        <div>
+          <p class="home-kicker">01 · Writing</p>
+          <h2 id="writing-title">Selected Notes</h2>
+        </div>
+        <div class="home-writing__controls">
+          <nav class="series-strip" aria-label="Series">
+            {
+              seriesRows.map((item) => (
+                <a href={taxonomyPath('series', item.series)}>
+                  <span>{item.series}</span>
+                  <sup>{item.count}</sup>
+                </a>
+              ))
+            }
+          </nav>
+          <a class="home-more-link" href="/notes/">All notes <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+
+      <div class="writing-ledger">
+        {
+          selectedNotes.map((entry, index) => {
+            const stats = getReadingStats(entry.body);
+            const href = noteHref(entry.id);
+            if (index > 0)
+              return (
+                <article class="writing-brief" data-reveal>
+                  <div>
+                    <>
+                      <h3>
+                        <a href={href}>{entry.data.title}</a>
+                      </h3>
+                      <small class="writing-row__meta">
+                        {[entry.data.category, entry.data.series, stats.minutes + ' min read']
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </small>
+                    </>
+                  </div>
+                  <time datetime={entry.data.date?.toISOString()}>
+                    {formatCompactDate(entry.data.date)}
+                  </time>
+                </article>
+              );
+            return (
+              <article class="writing-row" data-reveal>
+                <div class="writing-row__date-col">
+                  <time datetime={entry.data.date?.toISOString()}>
+                    {formatCompactDate(entry.data.date)}
+                  </time>
+                  <span>{entry.data.series}</span>
+                </div>
+                <div class="writing-row__body">
+                  <p class="writing-row__meta">
+                    {[entry.data.category, stats.minutes + ' min read'].filter(Boolean).join(' · ')}
+                  </p>
+                  <h3>
+                    <a href={href}>{entry.data.title}</a>
+                  </h3>
+                  {(entry.data.summary || entry.data.description) && (
+                    <p class="writing-row__summary">
+                      {entry.data.summary || entry.data.description}
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section class="home-section home-gallery" id="photography" aria-labelledby="photography-title">
+      <header class="home-section__header" data-reveal>
+        <div>
+          <p class="home-kicker">02 · Photography</p>
+          <h2 id="photography-title">Photography</h2>
+        </div>
+        <a class="home-more-link" href="/photography/">
+          Gallery <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <nav class="chapter-index" aria-label="Photography chapters">
+        {
+          chapters.map(({ name, href, lead }) => (
+            <a class="chapter-link" href={href} data-work={lead.id}>
+              <PhotographyPicture entry={lead} alt="" />
+              <span class="chapter-name">
+                <span class="chapter-number" aria-hidden="true">
+                  {chapterNumerals[name]}
+                </span>
+                <span class="chapter-title">{name}</span>
+              </span>
+            </a>
+          ))
+        }
+      </nav>
+    </section>
+
+    {
+      recentUpdates.length > 0 && (
+        <section class="home-section home-recent" id="recent" aria-labelledby="recent-title">
+          <div class="recent-layout">
+            <header class="recent-layout__aside" data-reveal>
+              <p class="home-kicker">03 · Stream</p>
+              <h2 id="recent-title">Recent</h2>
+            </header>
+            <ol class="recent-list">
+              {recentUpdates.map((item, index) => (
+                <li style={`--reveal-delay:${index * 0.05}s`} data-reveal>
+                  <a href={item.href}>
+                    <time datetime={item.date.toISOString()}>{formatCompactDate(item.date)}</time>
+                    <span class="recent-list__title">{item.title}</span>
+                    <span class="recent-list__type">{item.type}</span>
+                    <i aria-hidden="true">↗</i>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )
+    }
+  </main>
+</SiteLayout>
+
+<script>
+  const subtitle = document.querySelector<HTMLElement>('[data-typewriter]');
+  if (subtitle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const text = subtitle.dataset.fullText?.trim() ?? '';
+    subtitle.textContent = '';
+    window.setTimeout(() => {
+      let index = 0;
+      const typeNext = () => {
+        if (index >= text.length) return;
+        subtitle.textContent += text.charAt(index++);
+        window.setTimeout(typeNext, 100);
+      };
+      typeNext();
+    }, 500);
+  }
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const floatingNav = document.querySelector<HTMLElement>('[data-home-floating-nav]');
+  if (hero && floatingNav && 'IntersectionObserver' in window) {
+    const navObserver = new IntersectionObserver(
+      ([entry]) => {
+        floatingNav.classList.toggle('is-visible', !entry.isIntersecting);
+      },
+      { threshold: 0.08 },
+    );
+    navObserver.observe(hero);
+  }
+</script>

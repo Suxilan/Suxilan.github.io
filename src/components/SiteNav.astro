@@ -1,0 +1,299 @@
+---
+import ColorModeToggle from './ColorModeToggle.astro';
+
+interface Props {
+  variant?: 'hero' | 'plain' | 'floating';
+  showModeToggle?: boolean;
+}
+
+const { variant = 'hero', showModeToggle = variant !== 'hero' } = Astro.props as Props;
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/about/', label: 'About' },
+  { href: '/notes/', label: 'Notes' },
+  { href: '/photography/', label: 'Photography' },
+  { href: '/search/', label: 'Search' },
+];
+
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/'
+    ? currentPath === '/'
+    : href === '/notes/'
+      ? currentPath.startsWith('/notes/') ||
+        currentPath.startsWith('/papers/') ||
+        currentPath.startsWith('/categories/') ||
+        currentPath.startsWith('/series/') ||
+        currentPath.startsWith('/tags/')
+      : currentPath === href || currentPath.startsWith(href);
+---
+
+<header
+  class:list={['site-header', `site-header--${variant}`]}
+  data-home-floating-nav={variant === 'floating' ? '' : undefined}
+>
+  <nav class:list={['site-nav', `site-nav--${variant}`]} aria-label="Primary">
+    <a class="site-mark" href="/">Suxilan</a>
+    <div class="site-nav__actions">
+      <div class="site-nav__links">
+        {
+          links.map((link) => (
+            <a
+              href={link.href}
+              class:list={[link.label === 'Search' && 'site-nav__search']}
+              aria-label={link.label === 'Search' ? 'Search' : undefined}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+            >
+              {link.label === 'Search' ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle
+                    cx="10.5"
+                    cy="10.5"
+                    r="5.75"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="m15 15 4.25 4.25"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              ) : (
+                link.label
+              )}
+            </a>
+          ))
+        }
+      </div>
+      {showModeToggle && <ColorModeToggle />}
+    </div>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    width: 100%;
+    z-index: 40;
+  }
+
+  .site-header--hero {
+    position: absolute;
+    inset: 0 0 auto;
+    color: var(--theme-immersive-ink, #faf2ea);
+  }
+
+  .site-header--plain {
+    position: sticky;
+    top: 0;
+    color: var(--theme-ink);
+    background: color-mix(in srgb, var(--theme-archive-bg) 86%, transparent);
+    border-bottom: 1px solid var(--theme-line);
+    backdrop-filter: blur(14px);
+  }
+
+  .site-header--floating {
+    position: fixed;
+    inset: 0 0 auto;
+    color: var(--theme-ink);
+    background: color-mix(in srgb, var(--theme-archive-bg) 88%, transparent);
+    border-bottom: 1px solid var(--theme-line);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    transform: translateY(-100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.45s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.55s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .site-header--floating.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    width: var(--theme-wrap, var(--wrap));
+    margin-inline: auto;
+    padding-block: 1.25rem;
+    font-family: var(--font-metadata);
+    font-size: 0.76rem;
+    letter-spacing: 0.04em;
+  }
+
+  .site-header--plain .site-nav,
+  .site-header--floating .site-nav {
+    padding-block: 1rem;
+  }
+
+  .site-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: inherit;
+    font-family: var(--font-theme-display);
+    font-size: 1.05rem;
+    font-weight: 480;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+  }
+
+  .site-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .site-nav__links {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.4vw, 2rem);
+  }
+
+  .site-nav__links a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0.4rem;
+    color: inherit;
+    opacity: 0.72;
+    text-decoration: none;
+    transition:
+      opacity 0.28s var(--theme-ease, ease),
+      color 0.28s var(--theme-ease, ease);
+  }
+
+  .site-nav__links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--theme-dusk);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition:
+      transform 0.42s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity 0.3s ease;
+  }
+
+  .site-nav__links a:hover,
+  .site-nav__links a:focus-visible {
+    opacity: 1;
+  }
+
+  .site-nav__links a:not([aria-current='page']):not(.site-nav__search):hover::after,
+  .site-nav__links a:not([aria-current='page']):not(.site-nav__search):focus-visible::after {
+    opacity: 0.8;
+    transform: scaleX(1);
+  }
+
+  .site-nav__links a[aria-current='page'] {
+    opacity: 1;
+  }
+
+  .site-nav__links a[aria-current='page']::after {
+    left: 50%;
+    right: auto;
+    bottom: -0.18rem;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--theme-dusk);
+    box-shadow: 0 0 8px var(--theme-glow);
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  .site-nav__search {
+    padding: 0.3rem;
+  }
+
+  .site-nav__search svg {
+    display: block;
+    width: 0.98rem;
+    height: 0.98rem;
+  }
+
+  .site-header--plain .site-nav__links a,
+  .site-header--floating .site-nav__links a {
+    color: var(--theme-muted);
+    opacity: 1;
+  }
+
+  .site-header--plain .site-nav__links a:hover,
+  .site-header--plain .site-nav__links a:focus-visible,
+  .site-header--plain .site-nav__links a[aria-current='page'],
+  .site-header--floating .site-nav__links a:hover,
+  .site-header--floating .site-nav__links a:focus-visible,
+  .site-header--floating .site-nav__links a[aria-current='page'] {
+    color: var(--theme-ink);
+  }
+
+  @media (max-width: 640px) {
+    .site-mark {
+      min-height: 44px;
+    }
+    .site-nav {
+      gap: 0.75rem;
+      padding-block: 0.95rem;
+      font-size: 0.72rem;
+    }
+
+    .site-nav__links {
+      gap: clamp(0rem, 1vw, 0.5rem);
+    }
+
+    .site-nav__links a {
+      min-height: 44px;
+      min-width: 44px;
+      justify-content: center;
+    }
+    .site-nav {
+      gap: 0.25rem;
+    }
+    .site-nav__links a:first-child {
+      display: none;
+    }
+
+    .site-nav__actions {
+      gap: 0.45rem;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .site-nav {
+      flex-wrap: wrap;
+      column-gap: 0;
+    }
+
+    .site-nav__actions {
+      margin-inline-start: auto;
+      max-width: 100%;
+      gap: 0;
+    }
+
+    .site-nav__links {
+      gap: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header--floating,
+    .site-nav__links a,
+    .site-nav__links a::after {
+      transition: none;
+    }
+  }
+</style>

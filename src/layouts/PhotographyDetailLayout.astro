@@ -1,0 +1,80 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import SiteLayout from './SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import ImageViewer from '../components/ImageViewer.astro';
+import { coverSrc } from '../lib/notes';
+import {
+  photographyDisplay,
+  photographyLabel,
+  photographyAccessibleTitle,
+  photographyFrameCode,
+} from '../lib/photography';
+import '../styles/photography.css';
+
+const { entry, index } = Astro.props as { entry: CollectionEntry<'photography'>; index: number };
+const image = coverSrc(photographyDisplay(entry));
+const facts = [entry.data.place, entry.data.camera].filter(Boolean);
+---
+
+<SiteLayout
+  title={`${photographyAccessibleTitle(entry, index)} | Photography | Suxilan`}
+  description={entry.data.description ||
+    entry.data.coverAlt ||
+    photographyAccessibleTitle(entry, index)}
+>
+  <main class="photo-detail">
+    <SiteNav variant="plain" />
+    <article>
+      <header class="photo-detail__header">
+        <a href="/photography/">← Photography</a>
+        <div>
+          <p>{photographyLabel(entry)}</p>
+          <h1>{entry.data.title || `No. ${photographyFrameCode(index)}`}</h1>
+        </div>
+        {
+          facts.length > 0 && (
+            <ul>
+              {facts.map((fact) => (
+                <li>{fact}</li>
+              ))}
+            </ul>
+          )
+        }
+      </header>
+      {
+        image && (
+          <figure class="photo-detail__figure" data-reveal>
+            <a
+              href={image}
+              data-image-viewer
+              data-external-url={entry.data.externalUrl}
+              aria-haspopup="dialog"
+              aria-label={`放大查看：${entry.data.coverAlt || photographyAccessibleTitle(entry, index)}`}
+            >
+              <img
+                src={image}
+                alt={entry.data.coverAlt || photographyAccessibleTitle(entry, index)}
+                width={entry.data.imageWidth}
+                height={entry.data.imageHeight}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </a>
+            <figcaption>
+              <span>{entry.data.title}</span>
+              {entry.data.externalUrl && (
+                <a href={entry.data.externalUrl} target="_blank" rel="noopener noreferrer">
+                  在 500px 查看 ↗
+                </a>
+              )}
+            </figcaption>
+          </figure>
+        )
+      }
+      <slot />
+    </article>
+  </main>
+  <ImageViewer />
+</SiteLayout>

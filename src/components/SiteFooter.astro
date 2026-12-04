@@ -1,0 +1,43 @@
+---
+import '../styles/footer.css';
+import ColorModeToggle from './ColorModeToggle.astro';
+import { getProfile } from '../lib/profile';
+
+const year = new Date().getFullYear();
+const profile = await getProfile();
+const links = profile.data.links;
+---
+
+<footer class="site-footer" aria-label="Site footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <a href="/">{profile.data.name}</a>
+      <span aria-hidden="true">·</span>
+      <span>&copy; {year}</span>
+    </div>
+
+    <nav class="site-footer__links" aria-label="Footer links">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            target={link.href.startsWith('http') ? '_blank' : undefined}
+            rel={link.href.startsWith('http') ? 'me noopener noreferrer' : 'me'}
+          >
+            <span>{link.label}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))
+      }
+      <a href="/about/">About</a>
+    </nav>
+
+    <div class="site-footer__controls">
+      <ColorModeToggle />
+      <a class="site-footer__top" href="#top">
+        <span>Top</span>
+        <span aria-hidden="true">↑</span>
+      </a>
+    </div>
+  </div>
+</footer>

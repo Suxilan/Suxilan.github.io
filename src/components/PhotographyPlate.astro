@@ -1,0 +1,72 @@
+---
+import PhotographyPicture from './PhotographyPicture.astro';
+import {
+  photographyAccessibleTitle,
+  photographyAspect,
+  photographyDisplay,
+  photographyHref,
+  type PhotographyEntry,
+} from '../lib/photography';
+
+interface Props {
+  entry: PhotographyEntry;
+  index: number;
+  column?: number;
+}
+const { entry, index, column } = Astro.props;
+const { title, coverAlt, place, externalUrl, imageWidth, imageHeight, format } = entry.data;
+const journal = format === 'journal';
+const name = coverAlt || photographyAccessibleTitle(entry, index);
+const url = photographyHref(entry.id);
+---
+
+<figure
+  class:list={['plate', { 'journal-opening': journal }]}
+  data-frame={index}
+  data-column={column}
+  style={`--aspect:${photographyAspect(entry)}; --sequence:${index}`}
+>
+  <a
+    class="mount"
+    href={url}
+    aria-label={name}
+    aria-haspopup="dialog"
+    data-image-viewer
+    data-slide-src={photographyDisplay(entry)}
+    data-width={imageWidth}
+    data-height={imageHeight}
+    data-caption={title ?? ''}
+    data-external-url={externalUrl}
+  >
+    <PhotographyPicture
+      entry={entry}
+      alt={name}
+      loading={index < 4 || journal ? 'eager' : 'lazy'}
+    />
+  </a>
+  <figcaption>
+    {
+      journal && (
+        <div class="journal-heading wall-only">
+          <h2>{title}</h2>
+          {place && <p>{place}</p>}
+        </div>
+      )
+    }
+    {
+      format !== 'photograph' && (
+        <a class="journal-link" href={url}>
+          <span class={journal ? 'room-only' : undefined}>{title} · </span>阅读手记 ↗
+        </a>
+      )
+    }
+    <a class="room-only" href={photographyDisplay(entry)} data-caption-trigger>放大</a>
+    {
+      externalUrl && (
+        <a class="room-only" href={externalUrl} target="_blank" rel="noopener noreferrer">
+          500px ↗
+        </a>
+      )
+    }
+  </figcaption>
+</figure>

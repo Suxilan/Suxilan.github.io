@@ -1,0 +1,182 @@
+---
+import PhotographyChapter from '../components/PhotographyChapter.astro';
+import ImageViewer from '../components/ImageViewer.astro';
+import PlainPageLayout from '../layouts/PlainPageLayout.astro';
+import { getPublishedPhotography, groupPhotographyChapters } from '../lib/photography';
+import '../styles/cinema-title.css';
+import '../styles/photography.css';
+
+const chapters = groupPhotographyChapters(await getPublishedPhotography());
+---
+
+<PlainPageLayout title="Photography | Suxilan" description="Suxilan 的摄影记录">
+  <section class="photo-page" data-view="wall">
+    <header class="gallery-head">
+      <h1>Photography</h1>
+      <nav class="chapter-nav" aria-label="Photography chapters">
+        {
+          chapters.map(({ name, href }, i) => (
+            <a href={href} data-chapter={name} aria-current={i === 0 ? 'page' : undefined}>
+              {name}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="view-switch" role="group" aria-label="View" hidden>
+        <button type="button" data-view="wall" aria-pressed="true">Wall</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-view="room" aria-pressed="false">Room</button>
+      </div>
+    </header>
+    {
+      chapters.map(({ name, works }, i) => (
+        <section data-chapter-panel={name} aria-label={name} hidden={i !== 0}>
+          {i === 0 ? (
+            <PhotographyChapter works={works} />
+          ) : (
+            <template>
+              <PhotographyChapter works={works} />
+            </template>
+          )}
+        </section>
+      ))
+    }
+  </section>
+  <ImageViewer />
+</PlainPageLayout>
+
+<script>
+  import { inGalleryOrder } from '../lib/galleryFrameOrder';
+
+  const page = document.querySelector<HTMLElement>('.photo-page')!;
+  const panels = Array.from(page.querySelectorAll<HTMLElement>('[data-chapter-panel]'));
+  const links = page.querySelectorAll<HTMLAnchorElement>('[data-chapter]');
+  const viewSwitch = page.querySelector<HTMLElement>('.view-switch')!;
+  const legacyNames: Record<string, string> = {
+    风光: 'Horizons',
+    人文: 'Encounters',
+    足迹: 'Footprints',
+  };
+  let panel: HTMLElement;
+  let plates: HTMLElement[] = [];
+  let picks: HTMLButtonElement[] = [];
+  let current = 0;
+  let room = false;
+  const singleColumn = matchMedia('(max-width: 720px)');
+
+  function fitWall() {
+    const prints = panel?.querySelector<HTMLElement>('.wall-prints');
+    if (!prints || prints.hasAttribute('data-single-column') === singleColumn.matches) return;
+    const columns = prints.querySelectorAll('.wall-column');
+    const focused = document.activeElement;
+    // Keep touch and keyboard traversal in the same order as the single-column wall.
+    for (const plate of plates) {
+      if (plate.dataset.column === undefined) continue;
+      columns[singleColumn.matches ? 0 : Number(plate.dataset.column)].append(plate);
+    }
+    prints.toggleAttribute('data-single-column', singleColumn.matches);
+    if (focused instanceof HTMLElement && prints.contains(focused))
+      focused.focus({ preventScroll: true });
+  }
+
+  function showFrame(index: number) {
+    current = index;
+    plates.forEach((plate, i) => {
+      plate.inert = room && i !== current;
+      plate.toggleAttribute('data-active', i === current);
+      picks[i].setAttribute('aria-pressed', String(i === current));
+    });
+    if (room) {
+      const pick = picks[current];
+      const rail = pick.parentElement!;
+      rail.scrollLeft +=
+        pick.getBoundingClientRect().left -
+        rail.getBoundingClientRect().left +
+        (pick.offsetWidth - rail.clientWidth) / 2;
+    }
+  }
+
+  function openChapter(name: string | null) {
+    const next = panels.find((p) => p.dataset.chapterPanel === name) ?? panels[0];
+    if (!next || next === panel) return;
+    const template = next.querySelector('template');
+    if (template) template.replaceWith(template.content);
+    panel = next;
+    panels.forEach((p) => (p.hidden = p !== panel));
+    plates = inGalleryOrder(panel.querySelectorAll<HTMLElement>('.plate'));
+    picks = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-pick]'));
+    for (const link of links) {
+      if (link.dataset.chapter === panel.dataset.chapterPanel)
+        link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    fitWall();
+    showFrame(0);
+  }
+
+  function readLocation() {
+    const url = new URL(location.href);
+    const legacy = legacyNames[url.searchParams.get('category') ?? ''];
+    openChapter(url.searchParams.get('chapter') ?? legacy);
+    if (legacy && !url.searchParams.has('chapter') && panel) {
+      url.searchParams.delete('category');
+      url.searchParams.set('chapter', panel.dataset.chapterPanel!);
+      history.replaceState(history.state, '', url);
+    }
+  }
+
+  function step(delta: number) {
+    showFrame((current + delta + plates.length) % plates.length);
+  }
+
+  page.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || event.defaultPrevented) return;
+    const link = event.target.closest<HTMLAnchorElement>('[data-chapter]');
+    if (link) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0)
+        return;
+      event.preventDefault();
+      const url = new URL(location.href);
+      url.searchParams.delete('category');
+      url.searchParams.set('chapter', link.dataset.chapter!);
+      history.replaceState(history.state, '', url);
+      openChapter(link.dataset.chapter!);
+      return;
+    }
+    const button = event.target.closest<HTMLButtonElement>('button');
+    if (!button) return;
+    if (button.dataset.view) {
+      room = button.dataset.view === 'room';
+      page.dataset.view = button.dataset.view;
+      viewSwitch
+        .querySelectorAll('button')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      showFrame(current);
+    } else if (button.dataset.step) step(Number(button.dataset.step));
+    else if (button.dataset.pick !== undefined) showFrame(Number(button.dataset.pick));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (
+      !room ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      document.querySelector('.pswp--open') ||
+      !['ArrowLeft', 'ArrowRight'].includes(event.key) ||
+      (event.target instanceof Element &&
+        event.target.closest('input,textarea,select,[contenteditable=true]'))
+    )
+      return;
+    event.preventDefault();
+    const inStrip = event.target instanceof Element && event.target.closest('.filmstrip');
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+    if (inStrip) picks[current].focus({ preventScroll: true });
+  });
+  readLocation();
+  singleColumn.addEventListener('change', fitWall);
+  window.addEventListener('popstate', readLocation);
+  viewSwitch.hidden = !panels.length;
+</script>

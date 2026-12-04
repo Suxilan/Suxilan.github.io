@@ -1,0 +1,63 @@
+---
+import { formatDate, getReadingStats } from '../../lib/notes';
+import type { ReadingEntry } from '../../lib/reading';
+
+const { entry } = Astro.props as { entry: ReadingEntry };
+const stats = getReadingStats(entry.body);
+const resources = [
+  ...entry.data.resources,
+  ...(entry.collection === 'photography' && entry.data.externalUrl
+    ? [{ label: '500px', href: entry.data.externalUrl, kind: 'website' as const }]
+    : []),
+];
+---
+
+<header class="note-header" data-reveal>
+  <h1>{entry.data.title}</h1>
+  {
+    (entry.data.summary || entry.data.description) && (
+      <div class="note-header__deck">{entry.data.summary || entry.data.description}</div>
+    )
+  }
+  <dl class="note-header__meta" aria-label="Article metadata">
+    {
+      entry.data.date && (
+        <div>
+          <>
+            <dt>Published</dt>
+            <dd>{formatDate(entry.data.date)}</dd>
+          </>
+        </div>
+      )
+    }
+    {
+      entry.data.updated && (
+        <div>
+          <>
+            <dt>Updated</dt>
+            <dd>{formatDate(entry.data.updated)}</dd>
+          </>
+        </div>
+      )
+    }
+    <div><dt>Reading time</dt><dd>{stats.minutes} min</dd></div>
+    <div><dt>Length</dt><dd>{stats.words.toLocaleString()} words</dd></div>
+  </dl>
+  {
+    resources.length > 0 && (
+      <nav class="note-header__resources" aria-label="Article resources">
+        {resources.map((resource) => (
+          <a
+            href={resource.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-resource-kind={resource.kind}
+          >
+            <span>{resource.label}</span>
+            <i aria-hidden="true">↗</i>
+          </a>
+        ))}
+      </nav>
+    )
+  }
+</header>

@@ -1,0 +1,1015 @@
+{
+  "schemaVersion": 1,
+  "status": "planned-ui-verification-pending",
+  "generatedAt": "2026-10-09T09:06:11.384Z",
+  "repository": "Suxilan/Cloud-Image-alpha",
+  "branch": "main",
+  "baselineCommit": "7b036aa9b2a9a296c457b0838131e38f027fe198",
+  "baselineTree": "7b036aa9b2a9a296c457b0838131e38f027fe198",
+  "imageCount": 34,
+  "totalBytes": 12383248,
+  "remoteMutationsPerformed": false,
+  "constraints": {
+    "preserveEveryImage": true,
+    "preserveBlobShaAndSize": true,
+    "changeExtensions": false,
+    "recompress": false,
+    "crop": false,
+    "addTestImages": false,
+    "preserveUnreferenced": true,
+    "deleteUnreferenced": false,
+    "uiVerificationBeforeMigration": true,
+    "humanUiUploadRequiredForAcceptance": true,
+    "oldPathCleanup": "separate step after copies and all references verified; exact batch approval required"
+  },
+  "unaffectedRemoteFiles": [
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97d3b15a058e17bf7de71e880e167156b91abe90",
+      "size": 19,
+      "url": "https://api.github.com/repos/Suxilan/Cloud-Image-alpha/git/blobs/97d3b15a058e17bf7de71e880e167156b91abe90"
+    }
+  ],
+  "moves": [
+    {
+      "source": "imagebed/content/notes/attention-is-all-you-need/figures/addnorm.png",
+      "target": "imagebed/figures/2025/20251119-214641-000.png",
+      "sha": "3a7b80bff4bf895f7fa7f8220e741e9f51eec360",
+      "size": 1109897,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/addnorm.png",
+        "commit": "f34a56d778b22840da910d1ddd94054c9b42db61",
+        "time": "2025-11-19T13:46:41Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "addnorm.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/attention-is-all-you-need/figures/addnorm.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/attention-is-all-you-need/figures/addnorm.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2025/20251119-214641-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2025/20251119-214641-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/attention-is-all-you-need.md",
+          "line": 661,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/notes/attention-is-all-you-need/figures/embedding.png",
+      "target": "imagebed/figures/2025/20251119-001644-000.png",
+      "sha": "4055cac5a335a95bc161c9f43906f79055ed7f0a",
+      "size": 139353,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/embedding.png",
+        "commit": "1311556e17ee0985995817b726f0ca17be465f7f",
+        "time": "2025-11-18T16:16:44Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "embedding.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/attention-is-all-you-need/figures/embedding.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/attention-is-all-you-need/figures/embedding.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2025/20251119-001644-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2025/20251119-001644-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/attention-is-all-you-need.md",
+          "line": 515,
+          "kind": "literal"
+        },
+        {
+          "file": "src/content/docs/notes/attention-is-all-you-need.md",
+          "line": 611,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/notes/attention-is-all-you-need/figures/masked_attention.png",
+      "target": "imagebed/figures/2025/20251119-223300-000.png",
+      "sha": "413477139cbbe353b3e2094c3265cf561601dc68",
+      "size": 265733,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/masked_attention.png",
+        "commit": "f07781264069117ed7306102ffb34bbef23febbe",
+        "time": "2025-11-19T14:33:00Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "masked_attention.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/attention-is-all-you-need/figures/masked_attention.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/attention-is-all-you-need/figures/masked_attention.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2025/20251119-223300-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2025/20251119-223300-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/attention-is-all-you-need.md",
+          "line": 712,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/notes/attention-is-all-you-need/figures/ori_transformer.png",
+      "target": "imagebed/figures/2025/20251117-233223-000.png",
+      "sha": "b3ff285e3a4672895bc1f2fe9582fc4fbe7e0d62",
+      "size": 173948,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/ori_transformer.png",
+        "commit": "df7afb09f952d6231730f58095c672bd3d345615",
+        "time": "2025-11-17T15:32:23Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "ori_transformer.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/attention-is-all-you-need/figures/ori_transformer.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/attention-is-all-you-need/figures/ori_transformer.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2025/20251117-233223-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2025/20251117-233223-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/attention-is-all-you-need.md",
+          "line": 497,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/notes/attention-is-all-you-need/figures/output_logits.png",
+      "target": "imagebed/figures/2025/20251120-152706-000.png",
+      "sha": "96a6f8abc4fe8c2d908694bac181ebbf4c5d5cb2",
+      "size": 214708,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/output_logits.png",
+        "commit": "8c2b48bd3b73d2f2079e6418886a15a294869ff6",
+        "time": "2025-11-20T07:27:06Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "output_logits.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/attention-is-all-you-need/figures/output_logits.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/attention-is-all-you-need/figures/output_logits.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2025/20251120-152706-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2025/20251120-152706-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/attention-is-all-you-need.md",
+          "line": 856,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/notes/attention-is-all-you-need/figures/topp.png",
+      "target": "imagebed/figures/2025/20251120-155342-000.png",
+      "sha": "abc354d9a90bb191c344c052f50e269baec551c9",
+      "size": 175247,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/topp.png",
+        "commit": "969d573149ead091331fde914a290dd0defebf5b",
+        "time": "2025-11-20T07:53:42Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "topp.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/attention-is-all-you-need/figures/topp.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/attention-is-all-you-need/figures/topp.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2025/20251120-155342-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2025/20251120-155342-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/attention-is-all-you-need.md",
+          "line": 864,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/notes/rope/cover/rope_20260304203351425.png",
+      "target": "imagebed/covers/2026/20260304-203351-425.png",
+      "sha": "f6ae0c89fbd768ac93b397b54c5bbe37c1b85eae",
+      "size": 130485,
+      "naming": {
+        "basis": "existing-filename-timestamp",
+        "originalFilename": "rope_20260304203351425.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/rope/cover/rope_20260304203351425.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/rope/cover/rope_20260304203351425.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2026/20260304-203351-425.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/covers/2026/20260304-203351-425.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/rope.md",
+          "line": 12,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/notes/scaled-dot-product-attention/figures/projection_qkv.png",
+      "target": "imagebed/figures/2025/20251108-161206-000.png",
+      "sha": "19ad735c29192fa23adcd70d15bd169d9c33a403",
+      "size": 76119,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/projection_qkv.png",
+        "commit": "c4177355f718a10a9a5e372fd357de1c2b54f28c",
+        "time": "2025-11-08T08:12:06Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "projection_qkv.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/scaled-dot-product-attention/figures/projection_qkv.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/scaled-dot-product-attention/figures/projection_qkv.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2025/20251108-161206-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2025/20251108-161206-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/scaled-dot-product-attention.md",
+          "line": 59,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/notes/vlad/cover/netvladlayer.png",
+      "target": "imagebed/covers/2026/20260126-010017-000.png",
+      "sha": "0d435a6c6396c1b922711fc435170c2e7a457753",
+      "size": 37687,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/covers/netvladlayer.png",
+        "commit": "7d52b205ce286843f0dd835273245eaca91fa78a",
+        "time": "2026-01-25T17:00:17Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "netvladlayer.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/notes/vlad/cover/netvladlayer.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/notes/vlad/cover/netvladlayer.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2026/20260126-010017-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/covers/2026/20260126-010017-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/vlad.md",
+          "line": 12,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/cricavpr/cover/20260203163858897.png",
+      "target": "imagebed/covers/2026/20260203-163858-897.png",
+      "sha": "a1ee37570f06ecab3348a3300b1085ce7be560b4",
+      "size": 98393,
+      "naming": {
+        "basis": "existing-filename-timestamp",
+        "originalFilename": "20260203163858897.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/cricavpr/cover/20260203163858897.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/cricavpr/cover/20260203163858897.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2026/20260203-163858-897.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/covers/2026/20260203-163858-897.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/papers/cricavpr.md",
+          "line": 12,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/cricavpr/figures/20260204211105791.png",
+      "target": "imagebed/figures/2026/20260204-211105-791.png",
+      "sha": "dc75e753e0fa983a0ea035bcb0e03d62d723b103",
+      "size": 169968,
+      "naming": {
+        "basis": "existing-filename-timestamp",
+        "originalFilename": "20260204211105791.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/cricavpr/figures/20260204211105791.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/cricavpr/figures/20260204211105791.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2026/20260204-211105-791.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2026/20260204-211105-791.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/papers/cricavpr.md",
+          "line": 93,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/cricavpr/figures/mulconvadapter20260204212435336.png",
+      "target": "imagebed/figures/2026/20260204-212435-336.png",
+      "sha": "fde99cae18cd1f7004128d3ccf018feceafc640e",
+      "size": 164970,
+      "naming": {
+        "basis": "existing-filename-timestamp",
+        "originalFilename": "mulconvadapter20260204212435336.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/cricavpr/figures/mulconvadapter20260204212435336.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/cricavpr/figures/mulconvadapter20260204212435336.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2026/20260204-212435-336.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2026/20260204-212435-336.png"
+      },
+      "references": [],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/image-retrieval-tutorials/cover/All You Need to Know About Training Image Retrieval Models.png",
+      "target": "imagebed/covers/2025/20251130-165414-000.png",
+      "sha": "1f406ea3c6f54d9aea9899ab85f4e139f7d9c94c",
+      "size": 462310,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/All You Need to Know About Training Image Retrieval Models.png",
+        "commit": "430ab44bef52fc86c9479b17e9c0749a509ec7c8",
+        "time": "2025-11-30T08:54:14Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "All You Need to Know About Training Image Retrieval Models.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/image-retrieval-tutorials/cover/All%20You%20Need%20to%20Know%20About%20Training%20Image%20Retrieval%20Models.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/image-retrieval-tutorials/cover/All%20You%20Need%20to%20Know%20About%20Training%20Image%20Retrieval%20Models.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2025/20251130-165414-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/covers/2025/20251130-165414-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/papers/image-retrieval-tutorials.md",
+          "line": 12,
+          "kind": "literal"
+        },
+        {
+          "file": "src/content/docs/papers/image-retrieval-tutorials.md",
+          "line": 25,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/netvlad/cover/netvlad.png",
+      "target": "imagebed/covers/2026/20260126-151848-000.png",
+      "sha": "1063b71fcee43962b8d40ea9e434dbd3c0b0304e",
+      "size": 654491,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/covers/netvlad.png",
+        "commit": "210312cc7d7defa1caa74917aa89baf1b3de2f53",
+        "time": "2026-01-26T07:18:48Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "netvlad.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/netvlad/cover/netvlad.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/netvlad/cover/netvlad.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2026/20260126-151848-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/covers/2026/20260126-151848-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/papers/netvlad.md",
+          "line": 12,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/netvlad/figures/netvlad_decoupling.png",
+      "target": "imagebed/figures/2026/20260126-214803-000.png",
+      "sha": "15627e2991e1ef2da4c125e468c798796e0e49cc",
+      "size": 14780,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/netvlad_decoupling.png",
+        "commit": "917157efd88a4d2776286f374dc49a86cb30f601",
+        "time": "2026-01-26T13:48:03Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "netvlad_decoupling.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/netvlad/figures/netvlad_decoupling.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/netvlad/figures/netvlad_decoupling.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2026/20260126-214803-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2026/20260126-214803-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/papers/netvlad.md",
+          "line": 133,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/netvlad/figures/netvlad.png",
+      "target": "imagebed/figures/2026/20260126-210158-000.png",
+      "sha": "597c8a9774d80cc194fcf341d40a6bfd2a8e25cb",
+      "size": 56158,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/netvlad.png",
+        "commit": "36a428e25d9bc2fc6aa8b2ccb8168dba8530ca31",
+        "time": "2026-01-26T13:01:58Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "netvlad.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/netvlad/figures/netvlad.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/netvlad/figures/netvlad.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2026/20260126-210158-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2026/20260126-210158-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/papers/netvlad.md",
+          "line": 107,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/supervlad/cover/supervlad_20260129172908308.png",
+      "target": "imagebed/covers/2026/20260129-172908-308.png",
+      "sha": "5fbcc37f48f306c647fe34eb524e243aa1fad7ff",
+      "size": 202081,
+      "naming": {
+        "basis": "existing-filename-timestamp",
+        "originalFilename": "supervlad_20260129172908308.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/supervlad/cover/supervlad_20260129172908308.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/supervlad/cover/supervlad_20260129172908308.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2026/20260129-172908-308.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/covers/2026/20260129-172908-308.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/papers/supervlad.md",
+          "line": 12,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/papers/supervlad/figures/supervlad_vs_netvlad.png",
+      "target": "imagebed/figures/2026/20260129-211731-000.png",
+      "sha": "de78d7e3f8aa0414860b921c20f87a7a5d9999a7",
+      "size": 154545,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/supervlad_vs_netvlad.png",
+        "commit": "ada61ea44f0623a5d3967da09fea580f85b50e5d",
+        "time": "2026-01-29T13:17:31Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "supervlad_vs_netvlad.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/papers/supervlad/figures/supervlad_vs_netvlad.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/papers/supervlad/figures/supervlad_vs_netvlad.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2026/20260129-211731-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2026/20260129-211731-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/papers/supervlad.md",
+          "line": 56,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/content/shared/transformer/figures/compute_attn.png",
+      "target": "imagebed/figures/2025/20251108-162230-000.png",
+      "sha": "8aa17591562b01581f347cab7379e1a4dc737a72",
+      "size": 331717,
+      "naming": {
+        "basis": "earliest-known-path-commit-not-original-upload-time",
+        "historicalPath": "imagebed/notes/compute_attn.png",
+        "commit": "9395e0edb10f30db0148c5313c1828041a6649bb",
+        "time": "2025-11-08T08:22:30Z",
+        "timezone": "Asia/Shanghai",
+        "precision": "second",
+        "originalFilename": "compute_attn.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/content/shared/transformer/figures/compute_attn.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/content/shared/transformer/figures/compute_attn.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2025/20251108-162230-000.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/figures/2025/20251108-162230-000.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/attention-is-all-you-need.md",
+          "line": 344,
+          "kind": "literal"
+        },
+        {
+          "file": "src/content/docs/notes/scaled-dot-product-attention.md",
+          "line": 61,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/covers/20261009163733341.png",
+      "target": "imagebed/covers/2026/20261009-163733-341.png",
+      "sha": "fe2c45b019271f219c512d7a7b959db2b06d5d72",
+      "size": 160696,
+      "naming": {
+        "basis": "existing-filename-timestamp",
+        "originalFilename": "20261009163733341.png"
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/20261009163733341.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/covers/20261009163733341.png"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2026/20261009-163733-341.png",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/covers/2026/20261009-163733-341.png"
+      },
+      "references": [
+        {
+          "file": "src/content/docs/notes/sd.md",
+          "line": 2,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/mountain-city/DSC_4936_merged--display--2400.webp",
+      "target": "imagebed/photography/mountain-city/DSC_4936_merged--display-2400.webp",
+      "sha": "35d7f571194cbc581b0935afe92d5847d4dd3377",
+      "size": 300816,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/mountain-city/DSC_4936_merged--display--2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/mountain-city/DSC_4936_merged--display--2400.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/mountain-city/DSC_4936_merged--display-2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/mountain-city/DSC_4936_merged--display-2400.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/mountain-city.md",
+          "line": 6,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/mountain-city/DSC_4936_merged--preview--1280.webp",
+      "target": "imagebed/photography/mountain-city/DSC_4936_merged--preview-1280.webp",
+      "sha": "d153b1516a0415bd30b2e044dbf9595b335bebbd",
+      "size": 80666,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/mountain-city/DSC_4936_merged--preview--1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/mountain-city/DSC_4936_merged--preview--1280.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/mountain-city/DSC_4936_merged--preview-1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/mountain-city/DSC_4936_merged--preview-1280.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/mountain-city.md",
+          "line": 5,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/pelagic-marker/DSC_6112--display--2400.webp",
+      "target": "imagebed/photography/pelagic-marker/DSC_6112--display-2400.webp",
+      "sha": "95671cb43a70b699debd046bf48500776fef884e",
+      "size": 1087290,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/pelagic-marker/DSC_6112--display--2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/pelagic-marker/DSC_6112--display--2400.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/pelagic-marker/DSC_6112--display-2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/pelagic-marker/DSC_6112--display-2400.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/pelagic-marker.md",
+          "line": 6,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/pelagic-marker/DSC_6112--preview--1280.webp",
+      "target": "imagebed/photography/pelagic-marker/DSC_6112--preview-1280.webp",
+      "sha": "f84b9179b51e7e95b37152145a31b5ae326164cb",
+      "size": 255272,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/pelagic-marker/DSC_6112--preview--1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/pelagic-marker/DSC_6112--preview--1280.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/pelagic-marker/DSC_6112--preview-1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/pelagic-marker/DSC_6112--preview-1280.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/pelagic-marker.md",
+          "line": 5,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/red-sail/DSC_6199--display--2400.webp",
+      "target": "imagebed/photography/red-sail/DSC_6199--display-2400.webp",
+      "sha": "f9171e1706d71e691b01953cf42c69fbed545884",
+      "size": 413126,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/red-sail/DSC_6199--display--2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/red-sail/DSC_6199--display--2400.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/red-sail/DSC_6199--display-2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/red-sail/DSC_6199--display-2400.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/red-sail.md",
+          "line": 6,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/red-sail/DSC_6199--preview--1280.webp",
+      "target": "imagebed/photography/red-sail/DSC_6199--preview-1280.webp",
+      "sha": "46c75bd215cbb05245e40170a5e0974069735c0e",
+      "size": 112434,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/red-sail/DSC_6199--preview--1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/red-sail/DSC_6199--preview--1280.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/red-sail/DSC_6199--preview-1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/red-sail/DSC_6199--preview-1280.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/red-sail.md",
+          "line": 5,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display--2400.webp",
+      "target": "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display-2400.webp",
+      "sha": "509e3959710cc9d70f396d71d1158cc4e16d962c",
+      "size": 1575410,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display--2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display--2400.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display-2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display-2400.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/rock-water.md",
+          "line": 6,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview--1280.webp",
+      "target": "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview-1280.webp",
+      "sha": "cf2bd2c4228a45e05ea58385d230cc11811aaa49",
+      "size": 403312,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview--1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview--1280.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview-1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview-1280.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/rock-water.md",
+          "line": 5,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display--2400.webp",
+      "target": "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display-2400.webp",
+      "sha": "1a58467adbc505a4782df740b9e2ac52868a28ab",
+      "size": 423988,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display--2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display--2400.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display-2400.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display-2400.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/snow-ridge.md",
+          "line": 6,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview--1280.webp",
+      "target": "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview-1280.webp",
+      "sha": "1ae66a8bc07978d8118585480595bae8cb7e1840",
+      "size": 99074,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview--1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview--1280.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview-1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview-1280.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/snow-ridge.md",
+          "line": 5,
+          "kind": "literal"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/themes/dianchi-dusk/v1/background--hero--1280.webp",
+      "target": "imagebed/photography/dianchi-dusk/background--hero-1280.webp",
+      "sha": "5e89e447695dfed6eea6d4f778058ff98e8bcf5e",
+      "size": 78142,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/themes/dianchi-dusk/v1/background--hero--1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/themes/dianchi-dusk/v1/background--hero--1280.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/dianchi-dusk/background--hero-1280.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/dianchi-dusk/background--hero-1280.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/background.md",
+          "line": 9,
+          "kind": "literal"
+        },
+        {
+          "file": "src/themes/dianchi-dusk/index.ts",
+          "line": 15,
+          "kind": "theme-template"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/themes/dianchi-dusk/v1/background--hero--1920.webp",
+      "target": "imagebed/photography/dianchi-dusk/background--hero-1920.webp",
+      "sha": "2d44e3ed9f0e47037792395d79b3f997236f2c38",
+      "size": 157950,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/themes/dianchi-dusk/v1/background--hero--1920.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/themes/dianchi-dusk/v1/background--hero--1920.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/dianchi-dusk/background--hero-1920.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/dianchi-dusk/background--hero-1920.webp"
+      },
+      "references": [
+        {
+          "file": "src/content/photography/background.md",
+          "line": 10,
+          "kind": "literal"
+        },
+        {
+          "file": "src/content/photography/background.md",
+          "line": 27,
+          "kind": "literal"
+        },
+        {
+          "file": "src/themes/dianchi-dusk/index.ts",
+          "line": 16,
+          "kind": "theme-template"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/themes/dianchi-dusk/v1/background--hero--3860.webp",
+      "target": "imagebed/photography/dianchi-dusk/background--hero-3860.webp",
+      "sha": "0d3523c1f0456ebb3a7b3a5b1517f8220878e647",
+      "size": 2404628,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/themes/dianchi-dusk/v1/background--hero--3860.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/themes/dianchi-dusk/v1/background--hero--3860.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/dianchi-dusk/background--hero-3860.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/dianchi-dusk/background--hero-3860.webp"
+      },
+      "references": [
+        {
+          "file": "src/themes/dianchi-dusk/index.ts",
+          "line": 17,
+          "kind": "theme-template"
+        }
+      ],
+      "state": "planned-not-executed"
+    },
+    {
+      "source": "imagebed/themes/dianchi-dusk/v1/background--hero-mobile--1440.webp",
+      "target": "imagebed/photography/dianchi-dusk/background--hero-mobile-1440.webp",
+      "sha": "250f45bc8af944880bf3e06eeb0d8765ce4d9308",
+      "size": 197854,
+      "naming": {
+        "basis": "preserved-source-id-role-and-size",
+        "imageContentChanged": false
+      },
+      "sourceUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/themes/dianchi-dusk/v1/background--hero-mobile--1440.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/themes/dianchi-dusk/v1/background--hero-mobile--1440.webp"
+      },
+      "targetUrls": {
+        "cdn": "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/photography/dianchi-dusk/background--hero-mobile-1440.webp",
+        "raw": "https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/main/imagebed/photography/dianchi-dusk/background--hero-mobile-1440.webp"
+      },
+      "references": [
+        {
+          "file": "src/themes/dianchi-dusk/index.ts",
+          "line": 18,
+          "kind": "theme-template"
+        }
+      ],
+      "state": "planned-not-executed"
+    }
+  ]
+}

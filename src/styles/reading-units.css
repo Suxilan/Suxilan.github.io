@@ -1,0 +1,266 @@
+.note-content :not(pre) > code {
+  padding: 0.12em 0.34em;
+  border: 1px solid var(--theme-line);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--theme-reader-surface) 72%, transparent);
+  color: #8d4e49;
+  font: 0.9em/1.4 var(--font-metadata);
+}
+
+.note-cover {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin-block: clamp(2.2rem, 3vw, 3rem) 0;
+  margin-inline: 0;
+  overflow: clip;
+}
+.note-cover img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: min(80vh, 52rem);
+  object-fit: contain;
+  box-shadow: 0 2rem 6rem rgba(13, 20, 19, 0.1);
+}
+.note-content pre {
+  position: relative;
+  max-width: 100%;
+  overflow: auto;
+  margin: 1.9rem 0;
+  padding: 2.2rem 1.25rem 1.15rem;
+  border: 1px solid rgba(239, 231, 224, 0.12);
+  border-left: 2px solid color-mix(in srgb, var(--theme-dusk) 76%, transparent);
+  border-radius: 3px;
+  background: #16151c;
+  color: #efe7e0;
+  font: 0.86rem/1.7 var(--font-metadata);
+  tab-size: 2;
+  scrollbar-gutter: stable;
+}
+.note-content pre::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 0.58rem;
+  right: 0.8rem;
+  color: rgba(233, 236, 230, 0.5);
+  font: 700 0.6rem/1.2 var(--font-metadata);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.note-content pre[data-language='text'] {
+  padding-top: 1.15rem;
+}
+.note-content pre[data-language='text']::before {
+  content: none;
+}
+.note-content pre code {
+  font: inherit;
+}
+
+.content-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  contain: paint;
+  margin: 2rem 0;
+  border-block: 1px solid var(--theme-line-strong);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+.content-table:focus-visible {
+  outline: 2px solid var(--theme-tide);
+  outline-offset: 3px;
+}
+.note-content table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.note-content th,
+.note-content td {
+  padding: 0.72rem 0.82rem;
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  text-align: left;
+  vertical-align: top;
+}
+.note-content th {
+  color: var(--theme-ink);
+  background: var(--theme-reader-surface);
+  font: 800 0.73rem/1.45 var(--font-metadata);
+  letter-spacing: 0.02em;
+}
+.note-content tr:last-child td {
+  border-bottom: 0;
+}
+
+.note-content img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.content-figure {
+  display: flow-root;
+  width: min(100%, var(--figure-width, 100%));
+  margin: clamp(3.2rem, 6vw, 5rem) auto;
+}
+.content-figure + .content-figure {
+  margin-top: clamp(4.5rem, 8vw, 6.5rem);
+}
+.content-figure__viewer {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.content-figure img {
+  width: auto;
+  max-width: 100%;
+  max-height: min(78vh, 54rem);
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.content-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--theme-line);
+  color: color-mix(in srgb, var(--theme-ink) 62%, transparent);
+  font: 0.7rem/1.6 var(--font-metadata);
+}
+.content-figure cite {
+  font-style: normal;
+}
+.content-figure cite a {
+  color: inherit;
+}
+
+.note-content .katex {
+  font-size: 1.02em;
+}
+.note-content .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  contain: paint;
+  margin: 2rem 0;
+  padding: 1.15rem 0.8rem;
+  border-block: 1px solid var(--theme-line);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+.note-content .katex-display > .katex {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  text-align: center;
+}
+
+.note-content .field-notice {
+  --notice-light: #625774;
+  --notice-dark: #c2b6d2;
+  --notice-accent: var(--notice-light);
+  margin: 2rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 0;
+  border-inline-start: 3px solid var(--notice-accent);
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--notice-accent) 8%, var(--theme-reader-surface));
+  color: var(--theme-ink);
+}
+.note-content .field-notice__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  color: var(--notice-accent);
+  font: 700 0.8rem/1.4 var(--font-metadata);
+}
+.note-content .field-notice__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 1.15rem;
+  height: 1.15rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 700 0.8rem/1 sans-serif;
+}
+.note-content .field-notice__heading + * {
+  margin-top: 0;
+}
+.note-content .field-notice--info {
+  --notice-light: #356883;
+  --notice-dark: #91bfd8;
+}
+.note-content .field-notice--tip {
+  --notice-light: #3d705b;
+  --notice-dark: #98c8aa;
+}
+.note-content .field-notice--warning {
+  --notice-light: #886019;
+  --notice-dark: #e4bf76;
+}
+.note-content .field-notice--danger {
+  --notice-light: #a24542;
+  --notice-dark: #eba5a0;
+}
+html[data-mode='dark'] .note-content .field-notice {
+  --notice-accent: var(--notice-dark);
+}
+.note-content .field-sidenote {
+  display: inline;
+  margin-inline: 0.12em;
+  padding: 0.08em 0.28em;
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-dusk) 65%, transparent);
+  color: color-mix(in srgb, var(--theme-ink) 70%, transparent);
+  background: color-mix(in srgb, var(--theme-reader-surface) 66%, transparent);
+  font-size: 0.86em;
+  font-style: normal;
+}
+.note-content .field-sidenote-block {
+  margin: 1.5rem 0;
+  padding: 0.8rem 1.1rem;
+  border-inline-start: 2px solid var(--theme-dusk);
+  background: color-mix(in srgb, var(--theme-reader-surface) 80%, transparent);
+  color: color-mix(in srgb, var(--theme-ink) 85%, transparent);
+  font-size: 0.92em;
+}
+.note-content .field-sidenote-block > :first-child {
+  margin-top: 0;
+}
+.note-content .field-sidenote-block > :last-child {
+  margin-bottom: 0;
+}
+
+html[data-mode='dark'] .note-content :not(pre) > code {
+  color: #efb3aa;
+}
+
+@media (max-width: 760px) {
+  .note-content pre,
+  .note-content .katex-display,
+  .content-table {
+    margin-inline: -0.35rem;
+  }
+  .content-table {
+    width: calc(100% + 0.7rem);
+    max-width: calc(100% + 0.7rem);
+  }
+  .content-figure {
+    width: 100%;
+  }
+  .content-figure figcaption {
+    display: grid;
+  }
+}

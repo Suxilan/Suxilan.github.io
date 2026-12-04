@@ -1,0 +1,10 @@
+---
+import { getReadingBackLink, type ReadingEntry } from '../../lib/reading';
+
+const { entry } = Astro.props as { entry: ReadingEntry };
+const backLink = getReadingBackLink(entry);
+---
+
+<nav class="note-context" aria-label="Back to archive">
+  <a class="note-context__back" href={backLink.href}>← {backLink.label}</a>
+</nav>

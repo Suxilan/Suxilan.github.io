@@ -1,0 +1,18 @@
+.plain-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--theme-ink);
+  background: var(--archive-page-surface);
+}
+
+.eyebrow.dark {
+  margin: 0 0 clamp(1rem, 2vw, 1.45rem);
+  color: var(--theme-dusk);
+  font-family: var(--font-metadata);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

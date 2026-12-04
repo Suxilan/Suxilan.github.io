@@ -1,0 +1,160 @@
+---
+import fiveHundredPxIcon from '../assets/icons/brand-500px.svg?raw';
+import githubIcon from '../assets/icons/brand-github.svg?raw';
+import messagesIcon from '../assets/icons/messages.svg?raw';
+import rednoteIcon from '../assets/icons/brand-rednote.svg?raw';
+
+type SocialLink =
+  | { label: string; href: string; icon: string; kind?: never }
+  | {
+      label: string;
+      href: string;
+      kind?: 'github' | 'photography' | 'email' | 'social' | 'website';
+      icon?: never;
+    };
+
+interface Props {
+  variant?: 'plain' | 'profile' | 'hero';
+  links?: SocialLink[];
+  showLabels?: boolean;
+}
+
+const defaultLinks = [
+  { label: '500px', href: 'https://500px.com.cn/Asuka0312', icon: fiveHundredPxIcon },
+  { label: 'Email', href: 'mailto:shixulei@whu.edu.cn', icon: messagesIcon },
+  { label: 'GitHub', href: 'https://github.com/Suxilan', icon: githubIcon },
+  {
+    label: '小红书',
+    href: 'https://www.xiaohongshu.com/user/profile/5f51ba2b0000000001004de7',
+    icon: rednoteIcon,
+  },
+];
+
+const { variant = 'plain', links = defaultLinks, showLabels = false } = Astro.props as Props;
+const iconFor = (kind?: string) =>
+  kind === 'github'
+    ? githubIcon
+    : kind === 'photography'
+      ? fiveHundredPxIcon
+      : kind === 'social'
+        ? rednoteIcon
+        : messagesIcon;
+---
+
+<nav class:list={['social-links', `social-links--${variant}`]} aria-label="Social links">
+  {
+    links.map((link) => (
+      <a
+        href={link.href}
+        aria-label={link.label}
+        title={link.label}
+        target={link.href.startsWith('http') ? '_blank' : undefined}
+        rel={link.href.startsWith('http') ? 'me noopener noreferrer' : 'me'}
+      >
+        <span
+          class="social-links__icon"
+          set:html={'icon' in link ? link.icon : iconFor('kind' in link ? link.kind : undefined)}
+        />
+        {showLabels && <span class="social-links__label">{link.label}</span>}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--social-gap, 0.72rem);
+    margin-top: var(--social-margin, 0);
+  }
+
+  .social-links a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--social-size, 2.25rem);
+    height: var(--social-size, 2.25rem);
+    border: 1px solid var(--social-border, rgba(23, 35, 34, 0.12));
+    border-radius: 999px;
+    background: var(--social-bg, rgba(255, 255, 255, 0.58));
+    box-shadow: var(--social-shadow, 0 0.8rem 1.8rem rgba(23, 35, 34, 0.055));
+    color: var(--social-color, var(--color-text, #172322));
+    text-decoration: none;
+    backdrop-filter: blur(12px);
+  }
+
+  .social-links--profile a {
+    width: auto;
+    min-width: 2.5rem;
+    padding-inline: 0.72rem;
+    gap: 0.5rem;
+    border-radius: 2px;
+    box-shadow: none;
+  }
+
+  .social-links__label {
+    font: 700 0.68rem/1 var(--font-metadata);
+    letter-spacing: 0.04em;
+  }
+
+  .social-links a::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--social-ring, transparent);
+    opacity: 0;
+  }
+
+  .social-links__icon,
+  .social-links :global(svg) {
+    display: block;
+    width: 1.12rem;
+    height: 1.12rem;
+  }
+
+  .social-links :global(svg) {
+    color: currentColor;
+  }
+
+  .social-links :global(.icon-fill) {
+    fill: currentColor;
+  }
+
+  .social-links a:hover {
+    border-color: var(
+      --social-hover-border,
+      color-mix(in srgb, var(--color-accent, #164a52) 42%, transparent)
+    );
+    box-shadow: var(--social-hover-shadow, 0 1rem 2.2rem rgba(23, 35, 34, 0.075));
+    color: var(--social-hover-color, var(--color-accent, #164a52));
+    transform: translateY(-2px);
+  }
+
+  .social-links a:hover::before {
+    opacity: var(--social-ring-opacity, 0.72);
+  }
+
+  .social-links--hero {
+    --social-gap: 0.55rem;
+    --social-margin: 1rem;
+    --social-size: 2.45rem;
+    --social-border: rgba(255, 248, 234, 0.28);
+    --social-bg: rgba(9, 15, 14, 0.28);
+    --social-color: rgba(255, 248, 234, 0.9);
+    --social-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    --social-ring: conic-gradient(
+      from 180deg,
+      rgba(159, 201, 196, 0),
+      rgba(159, 201, 196, 0.5),
+      rgba(185, 111, 98, 0.42),
+      rgba(159, 201, 196, 0)
+    );
+    --social-hover-border: rgba(159, 201, 196, 0.7);
+    --social-hover-color: var(--color-accent-cool, #9fc9c4);
+    --social-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 16px 32px rgba(0, 0, 0, 0.22);
+  }
+</style>

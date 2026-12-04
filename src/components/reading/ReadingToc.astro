@@ -1,0 +1,109 @@
+---
+import ReadingTaxonomy from './ReadingTaxonomy.astro';
+import { getReadingToc, type ReadingEntry, type ReadingHeading } from '../../lib/reading';
+
+const { headings = [], entry } = Astro.props as { headings: ReadingHeading[]; entry: ReadingEntry };
+const { baseDepth, items } = getReadingToc(headings);
+const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.data.tags.length);
+const hasCover =
+  entry.collection === 'photography' ? Boolean(entry.data.display) : Boolean(entry.data.cover);
+---
+
+{
+  (items.length > 0 || hasTaxonomy) && (
+    <aside
+      class="note-toc"
+      aria-label="Article navigation and taxonomy"
+      data-deferred={hasCover ? '' : undefined}
+    >
+      {items.length > 0 && (
+        <section class="note-toc__contents">
+          <p>Contents</p>
+          <nav data-toc-scroll>
+            {items.map((heading) => (
+              <a
+                class:list={{ 'is-nested': heading.depth === baseDepth + 1 }}
+                data-toc-link
+                href={`#${heading.slug}`}
+              >
+                {heading.label}
+              </a>
+            ))}
+          </nav>
+        </section>
+      )}
+
+      {hasTaxonomy && (
+        <section class="note-toc__record" aria-label="Article classification">
+          <ReadingTaxonomy entry={entry} />
+        </section>
+      )}
+    </aside>
+  )
+}
+
+<script>
+  const toc = document.querySelector<HTMLElement>('.note-toc');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const targets = links
+    .map((link) => ({
+      link,
+      heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    }))
+    .filter((item): item is { link: HTMLAnchorElement; heading: HTMLElement } =>
+      Boolean(item.heading),
+    );
+
+  if (toc) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const scroller = toc.querySelector<HTMLElement>('[data-toc-scroll]');
+    const cover = document.querySelector<HTMLElement>('.note-cover');
+    let frame = 0;
+    let activeLink: HTMLAnchorElement | undefined;
+
+    const keepLinkVisible = (link: HTMLAnchorElement) => {
+      const linkTop = link.offsetTop;
+      const linkBottom = linkTop + link.offsetHeight;
+      if (!scroller) return;
+      const visibleTop = scroller.scrollTop;
+      const visibleBottom = scroller.scrollTop + scroller.clientHeight;
+      if (linkTop >= visibleTop && linkBottom <= visibleBottom) return;
+      const nextTop =
+        linkTop < visibleTop
+          ? Math.max(0, linkTop - 8)
+          : Math.max(0, linkBottom - scroller.clientHeight + 8);
+      scroller.scrollTo({ top: nextTop, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    };
+
+    const update = () => {
+      frame = 0;
+      const threshold = Math.min(180, window.innerHeight * 0.24);
+      const coverPassed = !cover || cover.getBoundingClientRect().bottom <= threshold;
+      toc.classList.toggle('is-ready', coverPassed);
+
+      if (targets.length > 0) {
+        const active =
+          [...targets]
+            .reverse()
+            .find(({ heading }) => heading.getBoundingClientRect().top <= threshold) ?? targets[0];
+        if (active.link !== activeLink) {
+          activeLink = active.link;
+          targets.forEach(({ link }) => {
+            const current = link === activeLink;
+            link.classList.toggle('is-active', current);
+            if (current) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+          keepLinkVisible(activeLink);
+        }
+      }
+    };
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    update();
+  }
+</script>

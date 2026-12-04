@@ -1,0 +1,31 @@
+---
+import PlainPageLayout from '../../layouts/PlainPageLayout.astro';
+import NoteList from '../../components/NoteList.astro';
+import { getTaxonomyStaticPaths, type NoteEntry } from '../../lib/notes';
+
+export async function getStaticPaths() {
+  return getTaxonomyStaticPaths('tags');
+}
+
+interface Props {
+  label: string;
+  entries: NoteEntry[];
+}
+
+const { label: tag, entries } = Astro.props as Props;
+---
+
+<PlainPageLayout
+  title={`${tag} - Suxilan's Blog`}
+  description={`${tag} 标签下的技术记录。`}
+  class="notes-page"
+>
+  <section class="notes-shell notes-shell--taxonomy">
+    <header class="notes-hero">
+      <p>Tag</p>
+      <h1>{tag}</h1>
+      <span>{entries.length} {entries.length === 1 ? 'record' : 'records'}</span>
+    </header>
+    <NoteList entries={entries} label={`${tag} notes`} />
+  </section>
+</PlainPageLayout>

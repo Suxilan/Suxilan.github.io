@@ -1,0 +1,53 @@
+---
+import PlainPageLayout from '../../layouts/PlainPageLayout.astro';
+import { getProfile, profileTimeline } from '../../lib/profile';
+import '../../styles/profile.css';
+
+const profile = await getProfile();
+const timeline = profileTimeline(profile);
+---
+
+<PlainPageLayout
+  title={`Timeline | ${profile.data.name}`}
+  description={`${profile.data.name} timeline`}
+  class="profile-surface"
+>
+  <article class="timeline-page">
+    <header class="timeline-intro">
+      <p>ABOUT / CHRONOLOGY</p><h1>Chronology</h1><div>
+        这里记录阶段性的学习、研究、工程与个人项目。每条记录应说明问题、角色与结果，而不是只陈列年份。
+      </div><a href="/about/">Back to profile ↙</a>
+    </header>
+    {
+      timeline.length > 0 && (
+        <ol class="timeline-records">
+          {timeline.map((record, index) => (
+            <li>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <div class="timeline-records__date">
+                {record.start}
+                {record.end ? ` — ${record.end}` : ''}
+              </div>
+              <article>
+                <p>
+                  {record.type}
+                  {record.location ? ` · ${record.location}` : ''}
+                </p>
+                <h2>{record.title}</h2>
+                {record.organization && <strong>{record.organization}</strong>}
+                {record.summary && <div>{record.summary}</div>}
+                {record.links.length > 0 && (
+                  <nav>
+                    {record.links.map((link) => (
+                      <a href={link.href}>{link.label} ↗</a>
+                    ))}
+                  </nav>
+                )}
+              </article>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </article>
+</PlainPageLayout>

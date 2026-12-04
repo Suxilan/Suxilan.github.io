@@ -1,0 +1,77 @@
+---
+import PhotographyPlate from './PhotographyPlate.astro';
+import {
+  photographyAccessibleTitle,
+  photographyAspect,
+  photographyPreview,
+  type PhotographyEntry,
+} from '../lib/photography';
+
+interface Props {
+  works: PhotographyEntry[];
+}
+const { works } = Astro.props;
+const frames = works.map((entry, index) => ({ entry, index }));
+const journals = frames.filter(({ entry }) => entry.data.format === 'journal');
+const columns: (typeof frames)[] = [[], []];
+const heights = [0, 0];
+for (const frame of frames) {
+  if (frame.entry.data.format === 'journal') continue;
+  const side = heights[0] <= heights[1] ? 0 : 1;
+  columns[side].push(frame);
+  heights[side] += 1 / photographyAspect(frame.entry);
+}
+---
+
+<div class="room-stage">
+  <button
+    class="step room-only"
+    type="button"
+    data-step="-1"
+    hidden={works.length < 2}
+    aria-label="上一张">←</button
+  >
+  <div class="photo-board" data-photo-gallery>
+    {journals.map((frame) => <PhotographyPlate {...frame} />)}
+    {
+      columns[0].length > 0 && (
+        <div class="wall-prints">
+          {columns.map((frames, column) => (
+            <div class="wall-column">
+              {frames.map((frame) => (
+                <PhotographyPlate {...frame} column={column} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <button
+    class="step room-only"
+    type="button"
+    data-step="1"
+    hidden={works.length < 2}
+    aria-label="下一张">→</button
+  >
+</div>
+<nav class="filmstrip room-only" aria-label="选片">
+  {
+    works.map((entry, index) => (
+      <button
+        type="button"
+        data-pick={index}
+        aria-label={entry.data.coverAlt || photographyAccessibleTitle(entry, index)}
+      >
+        <img
+          src={photographyPreview(entry)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width={entry.data.imageWidth}
+          height={entry.data.imageHeight}
+        />
+      </button>
+    ))
+  }
+</nav>

@@ -1,0 +1,82 @@
+name: Xulei Shi
+handle: Suxilan
+eyebrow: M.E. Student · Wuhan University
+portrait:
+  src: /images/xulei-shi-portrait.webp
+  alt: Xulei Shi holding a camera at his desk
+affiliation: School of Remote Sensing and Information Engineering, Wuhan University
+lab:
+  name: WHU-DPCV
+  href: https://dpcv.whu.edu.cn/
+bio:
+  - I am pursuing an M.E. in Photogrammetry and Remote Sensing at Wuhan University's School of Remote Sensing and Information Engineering (WHU-DPCV). I earned my B.E. in Remote Sensing Science and Technology at Wuhan University in 2024.
+  - My research interests lie at the intersection of photogrammetry, computer vision, 3D reconstruction, and spatial perception.
+location: Wuhan, China
+field: Photogrammetry & Remote Sensing
+beyond: Outside of research, I am an amateur photographer documenting landscapes, streets, and quiet moments.
+interests: [Photogrammetry, Computer Vision, 3D Reconstruction, Spatial Perception]
+links:
+  - { label: Email, href: "mailto:shixulei@whu.edu.cn" }
+  - { label: GitHub, href: "https://github.com/Suxilan" }
+  - { label: 500px, href: "https://500px.com.cn/Asuka0312" }
+news:
+  - margin: '2026.06'
+    title: Joined DeepRoute.ai (End-to-End Team) as a Research Intern working on 4D Occupancy and Occupancy World Models.
+  - margin: '2026'
+    title: Awarded Outstanding Graduate Student and Outstanding Academic Scholarship (Top 5%) at Wuhan University.
+  - margin: '2024.09'
+    title: Started M.E. studies in Photogrammetry and Remote Sensing at WHU-DPCV, Wuhan University.
+  - margin: '2024'
+    title: Won Grand Prize at the National College Student Surveying and Mapping Discipline Innovation and Entrepreneurship Intelligent Competition.
+education:
+  - organization: Wuhan University
+    subtitle: School of Remote Sensing and Information Engineering
+    location: Wuhan, China
+    monogram: WHU
+    # https://www.whu.edu.cn/xxgk/wdbs.htm
+    logo: { src: /images/academic/whu-logo.webp, alt: Wuhan University emblem }
+    degrees:
+      - title: M.E. in Photogrammetry and Remote Sensing
+        lab: WHU-DPCV
+        period: 2024 – 2027 (Expected)
+      - title: B.E. in Remote Sensing Science and Technology
+        period: 2020 – 2024
+experience:
+  - organization: DeepRoute.ai
+    role: Research Intern · End-to-End (E2E) Team
+    period: Jun. 2026 – Dec. 2026
+    # https://mma.prnewswire.com/media/2643560/DeepRoute_ai_Logo.jpg
+    logo: { src: /images/academic/deeproute-logo.webp, alt: DeepRoute.ai logo }
+    monogram: DR
+    bullets:
+      - Research and development on 4D Occupancy (4D Occ) and Occupancy World Models (OccFlow) for end-to-end autonomous driving.
+projects:
+  - title: GeoMetricLab
+    subtitle: Geometric and Geographic Metric Learning
+    description: A modular PyTorch framework for visual geo-localization, place recognition, and image retrieval built on PyTorch Metric Learning, Lightning, and FAISS, decoupling datasets, supervision, multimodal branches, and unified retrieval/reranking workflows.
+    banner: { src: /images/academic/geometriclab-banner.webp, alt: GeoMetricLab — contour lines across a globe and a geometric manifold }
+    tags: [PyTorch, Lightning, FAISS, DINOv2 / DINOv3, PML]
+    links:
+      - { label: GitHub, href: "https://github.com/Suxilan/GeoMetricLab" }
+publications: []
+honors:
+  - year: '2026'
+    title: Outstanding Graduate Student, Wuhan University
+  - year: '2026'
+    title: Outstanding Academic Scholarship, Wuhan University
+    description: Ranked 4th
+    badge: Top 5%
+  - year: '2025'
+    title: Outstanding Academic Scholarship, Wuhan University
+    description: Ranked 6th
+    badge: Top 10%
+  - year: '2024'
+    title: National College Student Surveying and Mapping Discipline Innovation and Entrepreneurship Intelligent Competition
+    badge: Grand Prize
+  - year: '2023'
+    title: The Chinese Mathematics Competitions (CMC)
+    badge: First Prize (Provincial)
+  - year: '2023'
+    title: Mathematical Contest in Modeling (MCM)
+    badge: Honorable Mention
+updated: '2026-12'

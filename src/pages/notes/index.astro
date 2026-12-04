@@ -1,0 +1,56 @@
+---
+import PlainPageLayout from '../../layouts/PlainPageLayout.astro';
+import NoteList from '../../components/NoteList.astro';
+import { collectFrequentTaxonomy, getPublishedNotes, taxonomyPath } from '../../lib/notes';
+
+const entries = await getPublishedNotes();
+const categories = collectFrequentTaxonomy(entries, 'categories', Infinity);
+if (!categories.some((item) => item.label === '随笔')) categories.push({ label: '随笔', count: 0 });
+const series = collectFrequentTaxonomy(entries, 'series', Infinity);
+const tags = collectFrequentTaxonomy(entries, 'tags', Infinity);
+---
+
+<PlainPageLayout title="Notes | Suxilan" description="笔记、论文阅读与随笔。" class="notes-page">
+  <section class="notes-shell">
+    <header class="notes-hero">
+      <h1>Notes</h1>
+    </header>
+
+    <nav class="notes-browse" aria-label="分类索引">
+      <span>按分类</span>{
+        categories.map(({ label, count }) => (
+          <a href={taxonomyPath('categories', label)}>
+            {label}
+            <sup>{count}</sup>
+          </a>
+        ))
+      }
+    </nav>
+    <details class="notes-facets">
+      <summary>系列与标签</summary>
+      <div class="notes-taxonomy">
+        {
+          [
+            { name: '系列', kind: 'series' as const, items: series },
+            { name: '标签', kind: 'tags' as const, items: tags },
+          ].map((group) => (
+            <section>
+              <>
+                <span>{group.name}</span>
+                <div>
+                  {group.items.map(({ label, count }) => (
+                    <a href={taxonomyPath(group.kind, label)}>
+                      {label}
+                      <sup>{count}</sup>
+                    </a>
+                  ))}
+                </div>
+              </>
+            </section>
+          ))
+        }
+      </div>
+    </details>
+    <NoteList entries={entries} label="All notes" />
+  </section>
+</PlainPageLayout>

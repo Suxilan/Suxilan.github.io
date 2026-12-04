@@ -1,0 +1,15 @@
+---
+import { noteHref } from '../lib/notes';
+import type { NoteEntry } from '../lib/notes';
+interface Props {
+  entry: NoteEntry;
+}
+const { entry } = Astro.props;
+const day = entry.data.date?.toISOString().slice(0, 10);
+---
+
+<article class="notes-list__item" data-note-card>
+  {day ? <time datetime={day}>{day.replaceAll('-', '.')}</time> : <span>—</span>}
+  <h2><a href={noteHref(entry.id)}>{entry.data.title}<i aria-hidden="true">↗</i></a></h2>
+  <span>{entry.data.category || (entry.data.kind === 'essay' ? '随笔' : '')}</span>
+</article>

@@ -1,0 +1,66 @@
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='ready'] [data-reveal] {
+    opacity: 0;
+    transform: translateY(1.1rem);
+    transition:
+      opacity 0.82s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)) var(--reveal-delay, 0s),
+      transform 0.9s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)) var(--reveal-delay, 0s);
+  }
+
+  html[data-motion='ready'] [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .archive-threshold__media {
+    opacity: 0.24;
+    transform: scale(1.018);
+    transition:
+      opacity 1.15s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 1.8s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .archive-threshold.is-media-ready .archive-threshold__media {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .archive-threshold .threshold-register,
+  .archive-threshold .threshold-identity,
+  .archive-threshold .threshold-entry {
+    opacity: 0;
+    transform: translateY(0.85rem);
+    transition:
+      opacity 0.86s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.98s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .archive-threshold.is-media-ready .threshold-register,
+  .archive-threshold.is-media-ready .threshold-identity,
+  .archive-threshold.is-media-ready .threshold-entry {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .archive-threshold.is-media-ready .threshold-register {
+    transition-delay: 0.08s;
+  }
+  .archive-threshold.is-media-ready .threshold-identity {
+    transition-delay: 0.16s;
+  }
+  .archive-threshold.is-media-ready .threshold-entry {
+    transition-delay: 0.34s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  .archive-threshold__media,
+  .archive-threshold .threshold-register,
+  .archive-threshold .threshold-identity,
+  .archive-threshold .threshold-entry {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

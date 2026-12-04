@@ -1,14 +1,29 @@
-# Hugo
-/public/
-/resources/
-/.hugo_build.lock
-/backup/
-
-# OS / Editor
+node_modules/
+dist/
+.astro/
+.studio/
+.playwright-cli/
+.npm-cache/
+.uv-cache/
+backup/
+.cache/
+coverage/
+playwright-report/
+test-results/
+artifacts/
+/src/assets/background.jpg
+/pics/
+# Keep this unpublished author's draft local until it is ready for source sync.
+/src/content/docs/notes/sd.md
+/astro-public/images/photography-local-preview/
+output/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+*.log
 .DS_Store
 Thumbs.db
-.vscode/
-
-# Python
-__pycache__/
-*.pyc
+Desktop.ini

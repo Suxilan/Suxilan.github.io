@@ -1,0 +1,23 @@
+import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
+import rehypeKatex from 'rehype-katex';
+import remarkMath from 'remark-math';
+import remarkLegacyHugo from './src/plugins/remark-legacy-hugo.mjs';
+import rehypeReadingAssets from './src/plugins/rehype-reading-assets.mjs';
+import { studioPreviewIntegration } from './studio/astro-integration.mjs';
+
+export default defineConfig({
+  site: 'https://suxilan.github.io',
+  publicDir: './astro-public',
+  // Give each Studio server a separate dependency cache (Astro's .astro store is still shared).
+  ...(process.env.STUDIO_MODE === '1'
+    ? { cacheDir: `./.studio/cache/astro-${Number(process.env.STUDIO_ASTRO_PORT) || 4321}` }
+    : {}),
+  markdown: {
+    processor: unified({
+      remarkPlugins: [remarkLegacyHugo, remarkMath],
+      rehypePlugins: [rehypeKatex, rehypeReadingAssets],
+    }),
+  },
+  integrations: process.env.STUDIO_MODE === '1' ? [studioPreviewIntegration()] : [],
+});

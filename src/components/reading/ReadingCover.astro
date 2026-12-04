@@ -1,0 +1,24 @@
+---
+import { photographySrcset } from '../../lib/photography';
+import { coverSrc } from '../../lib/notes';
+import type { ReadingEntry } from '../../lib/reading';
+
+const { entry } = Astro.props as { entry: ReadingEntry };
+const image = coverSrc(entry.collection === 'photography' ? entry.data.display : entry.data.cover);
+---
+
+{
+  image && (
+    <figure class="note-cover" data-note-cover data-reveal>
+      <img
+        src={image}
+        srcset={entry.collection === 'photography' ? photographySrcset(entry) : undefined}
+        sizes={entry.collection === 'photography' ? '(max-width: 1180px) 100vw, 1180px' : undefined}
+        alt={entry.data.coverAlt || ''}
+        loading="eager"
+        fetchpriority="high"
+        data-note-cover-image
+      />
+    </figure>
+  )
+}

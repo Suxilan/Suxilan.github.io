@@ -1,0 +1,36 @@
+name: Suxilan
+handle: Suxilan
+template: false
+bio:
+  - Hi，我是 Suxilan。
+  - 欢迎来到我的旷野！这里是我的个人档案，平时大多数时间在做实验、写代码、啃论文，有空的时候喜欢背着相机到处走走，找找光线、看看风景，也在慢慢学着拍人文和人像。
+  - 建这个站，最初只是想找一个安静的地方，抵抗外部世界的繁杂、焦虑和快节奏，把容易散落的推导、笔记、零碎想法和满意的快门都收在一起。相比热热闹闹的动态流，我更喜欢这里慢一点——认真记录，偶尔思考，继续探索。
+  - 关于我的学习经历、研究方向与具体项目，可以去完整的个人简介看看，希望能成为你的朋友。
+detailPage:
+  label: 完整的个人简介
+  href: /academic/
+friends:
+  - title: 丘卡饮品店
+    href: https://blog.zerolacqua.top
+    intro: 要来点喝的吗？
+  - title: 栖云牧宇
+    href: https://qiyunmuyv.pages.dev/
+    intro: 捣鼓各种乱七八糟的服务器应用，偶尔记录生活
+current: []
+interests: []
+education: []
+experience: []
+projects: []
+links:
+  - label: GitHub
+    href: https://github.com/Suxilan
+    kind: github
+  - label: 500px
+    href: https://500px.com.cn/Asuka0312
+    kind: photography
+  - label: Email
+    href: mailto:shixulei@whu.edu.cn
+    kind: email
+  - label: 小红书
+    href: https://www.xiaohongshu.com/user/profile/5f51ba2b0000000001004de7
+    kind: social

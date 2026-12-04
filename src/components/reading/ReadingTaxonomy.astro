@@ -1,0 +1,49 @@
+---
+import { taxonomyPath } from '../../lib/notes';
+import type { ReadingEntry } from '../../lib/reading';
+
+const { entry, class: className } = Astro.props as { entry: ReadingEntry; class?: string };
+const isPhotography = entry.collection === 'photography';
+const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.data.tags.length);
+---
+
+{
+  hasTaxonomy && (
+    <dl class:list={['reading-taxonomy', className]}>
+      {entry.data.category && (
+        <div>
+          <dt>Category</dt>
+          <dd>
+            {isPhotography ? (
+              entry.data.category
+            ) : (
+              <a href={taxonomyPath('categories', entry.data.category)}>{entry.data.category}</a>
+            )}
+          </dd>
+        </div>
+      )}
+      {entry.data.series && (
+        <div>
+          <dt>Series</dt>
+          <dd>
+            {isPhotography ? (
+              entry.data.series
+            ) : (
+              <a href={taxonomyPath('series', entry.data.series)}>{entry.data.series}</a>
+            )}
+          </dd>
+        </div>
+      )}
+      {entry.data.tags.length > 0 && (
+        <div>
+          <dt>Tags</dt>
+          <dd>
+            {entry.data.tags.map((tag) =>
+              isPhotography ? <span>{tag}</span> : <a href={taxonomyPath('tags', tag)}>{tag}</a>,
+            )}
+          </dd>
+        </div>
+      )}
+    </dl>
+  )
+}

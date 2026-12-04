@@ -1,0 +1,102 @@
+{
+  "commit": "dcf2ff965a1748be305d284b28c0b6929ee656d6",
+  "recoveryCommit": "7eb9aff5087c0e4e982a9e6a5221aea650bfa2ba",
+  "added": [
+    {
+      "path": "imagebed/photography/coastal-walk/Asuka-5--preview-1440.webp",
+      "sha": "73d2f3b891e491ba63f940d9935a4d959f5b0aff",
+      "size": 217980
+    },
+    {
+      "path": "imagebed/photography/coastal-walk/Asuka-5--display-2560.webp",
+      "sha": "b10684cec6d29a69541831cabc0df419297127e5",
+      "size": 871514
+    },
+    {
+      "path": "imagebed/photography/dianchi-dusk/background--preview-1440.webp",
+      "sha": "238c2c22f515247c1cbce2f360970a40fb4cca0a",
+      "size": 149736
+    },
+    {
+      "path": "imagebed/photography/dianchi-dusk/background--display-2560.webp",
+      "sha": "cf3cb1bcbddfe551c03bda6616436a43f8ef864d",
+      "size": 939430
+    },
+    {
+      "path": "imagebed/photography/mountain-city/DSC_4936_merged--preview-1440.webp",
+      "sha": "190e0e03ed65955b26a510b74df8d48aa951f2df",
+      "size": 166810
+    },
+    {
+      "path": "imagebed/photography/mountain-city/DSC_4936_merged--display-2560.webp",
+      "sha": "d9216ed237bfc3cc2825c655ab1dd8f7597d6d91",
+      "size": 595354
+    },
+    {
+      "path": "imagebed/photography/pelagic-marker/DSC_6112--preview-1440.webp",
+      "sha": "56717f3c08b95d9019d70a82e9833d576ad93a70",
+      "size": 497826
+    },
+    {
+      "path": "imagebed/photography/pelagic-marker/DSC_6112--display-2560.webp",
+      "sha": "ea4716cf0e92947818caff1224348f2c93802bfb",
+      "size": 1929148
+    },
+    {
+      "path": "imagebed/photography/red-sail/DSC_6199--preview-1440.webp",
+      "sha": "4e91ef603270d6c724be6836a38c60342b8fede7",
+      "size": 235628
+    },
+    {
+      "path": "imagebed/photography/red-sail/DSC_6199--display-2560.webp",
+      "sha": "0b2ba9c01f1d3325042f1b5b49651237b9088b41",
+      "size": 784524
+    },
+    {
+      "path": "imagebed/photography/rock-water/DSC_6137--preview-1440.webp",
+      "sha": "37ab5041bddef5b1ca5f28df727df86fe02d402c",
+      "size": 731844
+    },
+    {
+      "path": "imagebed/photography/rock-water/DSC_6137--display-2560.webp",
+      "sha": "66762fa40c0c7a31b0bf66d0b2367ff59e8d1769",
+      "size": 2502512
+    },
+    {
+      "path": "imagebed/photography/snow-ridge/四姑娘山·害羞的幺妹儿-Asuka--preview-1440.webp",
+      "sha": "bf6e2080e32757125d9f7c87dee218245ded53bb",
+      "size": 228322
+    },
+    {
+      "path": "imagebed/photography/snow-ridge/四姑娘山·害羞的幺妹儿-Asuka--display-2560.webp",
+      "sha": "f96861c4f4ec6135ad189d578a26f167dadbaaa2",
+      "size": 885666
+    }
+  ],
+  "removed": [
+    "imagebed/photography/mountain-city/DSC_4936_merged--display--2400.webp",
+    "imagebed/photography/mountain-city/DSC_4936_merged--display-2400.webp",
+    "imagebed/photography/mountain-city/DSC_4936_merged--preview--1280.webp",
+    "imagebed/photography/mountain-city/DSC_4936_merged--preview-1280.webp",
+    "imagebed/photography/pelagic-marker/DSC_6112--display--2400.webp",
+    "imagebed/photography/pelagic-marker/DSC_6112--display-2400.webp",
+    "imagebed/photography/pelagic-marker/DSC_6112--preview--1280.webp",
+    "imagebed/photography/pelagic-marker/DSC_6112--preview-1280.webp",
+    "imagebed/photography/red-sail/DSC_6199--display--2400.webp",
+    "imagebed/photography/red-sail/DSC_6199--display-2400.webp",
+    "imagebed/photography/red-sail/DSC_6199--preview--1280.webp",
+    "imagebed/photography/red-sail/DSC_6199--preview-1280.webp",
+    "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display--2400.webp",
+    "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--display-2400.webp",
+    "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview--1280.webp",
+    "imagebed/photography/rock-water/500px-ba61a82a5d7648e88a808c75d53d9e84--preview-1280.webp",
+    "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display--2400.webp",
+    "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--display-2400.webp",
+    "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview--1280.webp",
+    "imagebed/photography/snow-ridge/500px-5cabdc9ce245436dbff25154d0daa835--preview-1280.webp",
+    "imagebed/themes/dianchi-dusk/v1/background--hero--1280.webp",
+    "imagebed/themes/dianchi-dusk/v1/background--hero--1920.webp",
+    "imagebed/themes/dianchi-dusk/v1/background--hero--3860.webp",
+    "imagebed/themes/dianchi-dusk/v1/background--hero-mobile--1440.webp"
+  ]
+}

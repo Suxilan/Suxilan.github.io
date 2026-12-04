@@ -1,0 +1,7 @@
+interface:
+  display_name: "Suxilan Imagebed"
+  short_description: "Safely upload and reference site images via PicList"
+  brand_color: "#214B50"
+  default_prompt: "Use $suxilan-imagebed to prepare and upload these website images through my local PicList setup."
+policy:
+  allow_implicit_invocation: true

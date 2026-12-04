@@ -1,0 +1,27 @@
+---
+import { getEntry, render } from 'astro:content';
+import ReadingLayout from '../../src/layouts/ReadingLayout.astro';
+
+const slot = Astro.url.searchParams.get('slot')?.replace(/[^a-f0-9]/g, '') || '';
+const entry = slot ? await getEntry('docs', `__studio__/compiled/${slot}`) : undefined;
+const expected = Astro.url.searchParams.get('expected');
+
+if (!entry || (expected && entry.data.studioRevision !== expected)) {
+  return new Response('Studio preview is waiting for a valid draft.', { status: 404 });
+}
+
+const { Content, headings } = await render(entry);
+const target = Astro.url.searchParams.get('target') || '/notes/';
+const baseHref = target.startsWith('/') ? target : '/notes/';
+const forcedMode = Astro.url.searchParams.get('mode') === 'dark' ? 'dark' : 'light';
+---
+
+<ReadingLayout entry={entry} headings={headings} baseHref={baseHref} forcedMode={forcedMode}
+  ><Content /></ReadingLayout
+>
+
+<script>
+  import { bindPreviewFragments } from './navigation';
+
+  bindPreviewFragments(document, window.location.href);
+</script>

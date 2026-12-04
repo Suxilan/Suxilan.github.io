@@ -1,0 +1,105 @@
+---
+import PlainPageLayout from '../layouts/PlainPageLayout.astro';
+import { getPublishedNotes, noteHref } from '../lib/notes';
+import { getPublishedPhotography, photographyHref } from '../lib/photography';
+import '../styles/search.css';
+
+const notes = (await getPublishedNotes()).map((entry) => ({
+  type:
+    entry.data.kind === 'essay' || entry.data.category === '随笔'
+      ? '随笔'
+      : entry.id.startsWith('papers/')
+        ? '论文阅读'
+        : '笔记',
+  title: entry.data.title,
+  summary: entry.data.summary || entry.data.description || '',
+  taxonomy: [entry.data.category, entry.data.series, ...(entry.data.tags ?? [])]
+    .filter(Boolean)
+    .join(' '),
+  href: noteHref(entry.id),
+}));
+const photographs = (await getPublishedPhotography()).flatMap((entry) => {
+  const prose = (entry.body || '')
+    .replace(/!\[[^\]]*\]\([^\n]*\)/g, '')
+    .replace(/\{\{<[^>]*>\}\}/g, '')
+    .replace(/^#+[^\n]*$/gm, '')
+    .trim();
+  if (!prose) return [];
+  const title = entry.data.title || entry.data.description || prose.split('\n')[0].slice(0, 48);
+  return [
+    {
+      type: entry.data.format === 'photograph' ? '拍摄记录' : '摄影手记',
+      title,
+      summary: entry.data.summary || entry.data.description || '',
+      taxonomy: [entry.data.place, entry.data.series, ...(entry.data.tags || []), prose]
+        .filter(Boolean)
+        .join(' '),
+      href: photographyHref(entry.id),
+    },
+  ];
+});
+const records = [...notes, ...photographs];
+---
+
+<PlainPageLayout title="Search | Suxilan" description="搜索笔记、随笔、论文阅读与摄影手记">
+  <section class="archive-search">
+    <header>
+      <p>Archive Search</p>
+      <h1>搜索</h1>
+    </header>
+    <label class="archive-search__field">
+      <span>搜索笔记、随笔、论文阅读与摄影手记</span>
+      <input
+        type="search"
+        placeholder="输入标题、主题或关键词"
+        autocomplete="off"
+        data-archive-search
+      />
+    </label>
+    <p class="archive-search__status" aria-live="polite" data-search-status>
+      共 {records.length} 篇
+    </p>
+    <ol class="archive-search__results" data-search-results>
+      {
+        records.map((record) => (
+          <li
+            data-search-record
+            data-search-text={`${record.type} ${record.title} ${record.summary} ${record.taxonomy}`.toLocaleLowerCase()}
+          >
+            <a href={record.href}>
+              <span>{record.type}</span>
+              <div>
+                <strong>{record.title}</strong>
+                {record.summary && <p>{record.summary}</p>}
+              </div>
+              <i aria-hidden="true">↗</i>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</PlainPageLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-archive-search]');
+  const records = Array.from(document.querySelectorAll<HTMLElement>('[data-search-record]'));
+  const status = document.querySelector<HTMLElement>('[data-search-status]');
+  const update = () => {
+    const terms = (input?.value || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    let visible = 0;
+    records.forEach((record) => {
+      const haystack = record.dataset.searchText || '';
+      const matches = terms.every((term) => haystack.includes(term));
+      record.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (status)
+      status.textContent = terms.length
+        ? visible
+          ? `找到 ${visible} 篇`
+          : '没有找到相关记录，试试更短的关键词。'
+        : `共 ${visible} 篇`;
+  };
+  input?.addEventListener('input', update);
+</script>
