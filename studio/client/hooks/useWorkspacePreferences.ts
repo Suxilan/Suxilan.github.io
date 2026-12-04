@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 
 export type WorkspacePreferences = {
   sidebar: boolean;
@@ -35,14 +35,17 @@ export function useWorkspacePreferences() {
       return defaults;
     }
   });
-  useEffect(() => {
+  const latest = useRef(preferences);
+  function save(next: WorkspacePreferences) {
+    latest.current = next;
     try {
-      localStorage.setItem(key, JSON.stringify(preferences));
+      localStorage.setItem(key, JSON.stringify(next));
     } catch {
       /* Storage may be unavailable in private sessions. */
     }
-  }, [preferences]);
+    setPreferences(next);
+  }
   const update = (patch: Partial<WorkspacePreferences>) =>
-    setPreferences((current) => normalizeWorkspace({ ...current, ...patch }));
-  return { preferences, update, reset: () => setPreferences(defaults) };
+    save(normalizeWorkspace({ ...latest.current, ...patch }));
+  return { preferences, update, reset: () => save(defaults) };
 }
