@@ -81,7 +81,7 @@
 }
 
 .profile-intro h1 {
-  font: 500 clamp(2rem, 3.6vw, 3.1rem)/1.12 var(--font-theme-text);
+  font: 500 clamp(2rem, 3.6vw, 3.1rem)/1.12 var(--font-theme-brand);
   letter-spacing: -0.02em;
 }
 .profile-role {

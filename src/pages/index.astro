@@ -13,7 +13,7 @@ import {
 } from '../lib/photography';
 import { chapterNumerals } from '../data/photographyChapters';
 
-const hero = { title: ['My', 'Wilderness'], subtitle: '记录、思考、探索' };
+const hero = { title: 'My Wilderness', subtitle: '记录、思考、探索' };
 const allNotes = await getPublishedNotes();
 const allPhotography = await getPublishedPhotography();
 
@@ -91,7 +91,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
       <SiteNav variant="hero" />
 
       <div class="threshold-identity">
-        <h1 id="home-title"><span>{hero.title[0]}</span>{' '}<em>{hero.title[1]}</em></h1>
+        <h1 id="home-title">{hero.title}</h1>
         <span
           class="threshold-typewriter"
           data-typewriter

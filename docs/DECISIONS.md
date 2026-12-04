@@ -52,7 +52,7 @@ Homepage curation stores references and order rather than duplicate titles or su
 
 Every theme owns its identity/display typography, interface text role, metadata role, and both light and dark palettes. A font name may enter a production stack only when the project ships it or intentionally relies on an identified native fallback. Theme fonts must not leak into Notes reading headings or body text.
 
-The active theme owns the homepage stylesheet and typography roles. Dianchi pairs a mixed-case serif cover with a native Chinese caption, Cinzel chapter titles and imprints, and Instrument Sans signatures and interface text. Technical microcopy retains the existing monospace role; dynamic Chinese falls through to the stable UI stack. Notes keeps its separate restrained reading stack. Light/dark preference is independent of theme choice. The control stays off the immersive cover: Home exposes it at the archive threshold, while inner pages keep it in global navigation.
+The active theme owns the homepage stylesheet and typography roles. Dianchi uses Instrument Sans for the mixed-case cover title, section headings and signatures, native sans serif for the Chinese caption, and Cinzel for the homepage photography chapter titles. Technical microcopy retains the existing monospace role; dynamic Chinese falls through to the stable UI stack. Notes keeps its separate restrained reading stack. Light/dark preference is independent of theme choice. The control stays off the immersive cover: Home exposes it at the archive threshold, while inner pages keep it in global navigation.
 
 ## D-013 — About and chronology are editorial records
 

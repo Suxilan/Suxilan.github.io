@@ -29,7 +29,7 @@
   color: var(--theme-ink);
 
   text-decoration: none;
-  font: 500 0.92rem/1.15 var(--font-theme-text);
+  font: 500 0.92rem/1.15 var(--font-theme-brand);
   letter-spacing: -0.02em;
 }
 

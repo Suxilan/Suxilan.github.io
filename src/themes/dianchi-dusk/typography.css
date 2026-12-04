@@ -7,13 +7,15 @@
 }
 
 html[data-theme='dianchi-dusk'] {
-  --font-theme-identity: Georgia, 'Times New Roman', serif;
-  --font-theme-display: 'Cinema Title', Georgia, serif;
+  --font-theme-identity: var(--font-theme-text);
+  --font-theme-brand: var(--font-theme-text);
+  --font-theme-display: var(--font-theme-text);
+  --font-theme-cinema: 'Cinema Title', Georgia, serif;
   --font-theme-text: 'Instrument Sans Theme', var(--font-ui);
-  --font-theme-caption: 'Songti SC', STSong, SimSun, serif;
-  --font-theme-imprint: var(--font-theme-display);
+  --font-theme-caption: var(--font-ui);
+  --font-theme-imprint: var(--font-metadata);
   --font-metadata: var(--font-code);
-  --theme-heading-tracking: 0.1em;
-  --theme-heading-case: uppercase;
+  --theme-heading-tracking: -0.025em;
+  --theme-heading-case: none;
   --theme-imprint-tracking: 0.14em;
 }
