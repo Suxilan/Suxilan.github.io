@@ -35,7 +35,13 @@ const isActive = (href: string) =>
   <nav class:list={['site-nav', `site-nav--${variant}`]} aria-label="Primary">
     <a class="site-mark" href="/">Suxilan</a>
     <div class="site-nav__actions">
-      <div class="site-nav__links">
+      <button
+        class="site-nav__menu"
+        type="button"
+        aria-expanded="false"
+        aria-controls={`primary-links-${variant}`}>Menu <span aria-hidden="true">＋</span></button
+      >
+      <div class="site-nav__links" id={`primary-links-${variant}`}>
         {
           links.map((link) => (
             <a
@@ -44,6 +50,7 @@ const isActive = (href: string) =>
               aria-label={link.label === 'Search' ? 'Search' : undefined}
               aria-current={isActive(link.href) ? 'page' : undefined}
             >
+              {link.label === 'Search' && <span class="site-nav__search-label">Search</span>}
               {link.label === 'Search' ? (
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle
@@ -74,8 +81,41 @@ const isActive = (href: string) =>
   </nav>
 </header>
 
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.site-nav__menu').forEach((button) => {
+    const nav = button.closest('nav')!;
+    const close = () => {
+      button.setAttribute('aria-expanded', 'false');
+      button.querySelector('span')!.textContent = '＋';
+    };
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      button.querySelector('span')!.textContent = open ? '−' : '＋';
+    });
+    nav.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        close();
+        button.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (!nav.contains(event.target as Node)) close();
+    });
+    nav.addEventListener('focusout', (event) => {
+      if (!nav.contains(event.relatedTarget as Node)) close();
+    });
+    window.addEventListener('scroll', close, { passive: true });
+    matchMedia('(max-width: 680px)').addEventListener('change', close);
+  });
+</script>
+
 <style>
   .site-header {
+    display: grid;
+    align-items: center;
+    min-height: var(--site-nav-height);
+    box-sizing: border-box;
     width: 100%;
     z-index: 40;
   }
@@ -83,6 +123,7 @@ const isActive = (href: string) =>
   .site-header--hero {
     position: absolute;
     inset: 0 0 auto;
+    border-bottom: 1px solid transparent;
     color: var(--theme-immersive-ink, #faf2ea);
   }
 
@@ -125,15 +166,20 @@ const isActive = (href: string) =>
     gap: 1.5rem;
     width: var(--theme-wrap, var(--wrap));
     margin-inline: auto;
-    padding-block: 1.25rem;
+    --appearance-slot: 2rem;
+    padding-block: 0.65rem;
+    line-height: 1.25;
     font-family: var(--font-metadata);
     font-size: 0.76rem;
     letter-spacing: 0.04em;
   }
 
-  .site-header--plain .site-nav,
-  .site-header--floating .site-nav {
-    padding-block: 1rem;
+  /* Reserve the appearance control's footprint on the immersive cover. */
+  .site-nav--hero .site-nav__actions::after {
+    content: '';
+    width: var(--appearance-slot);
+    height: var(--appearance-slot);
+    flex: none;
   }
 
   .site-mark {
@@ -241,51 +287,72 @@ const isActive = (href: string) =>
     color: var(--theme-ink);
   }
 
-  @media (max-width: 640px) {
+  .site-nav__menu,
+  .site-nav__search-label {
+    display: none;
+  }
+  @media (max-width: 680px) {
+    .site-nav {
+      position: relative;
+      padding-block: 0;
+      min-height: 55px;
+      gap: 1rem;
+    }
     .site-mark {
       min-height: 44px;
     }
-    .site-nav {
+    .site-nav__actions {
       gap: 0.75rem;
-      padding-block: 0.95rem;
-      font-size: 0.72rem;
     }
-
-    .site-nav__links {
-      gap: clamp(0rem, 1vw, 0.5rem);
-    }
-
-    .site-nav__links a {
-      min-height: 44px;
-      min-width: 44px;
-      justify-content: center;
-    }
-    .site-nav {
-      gap: 0.25rem;
-    }
-    .site-nav__links a:first-child {
+    .site-nav--hero .site-nav__actions::after {
       display: none;
     }
-
-    .site-nav__actions {
-      gap: 0.45rem;
+    .site-nav__menu {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-height: 44px;
+      padding: 0 0.25rem;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
     }
-  }
-
-  @media (max-width: 420px) {
-    .site-nav {
-      flex-wrap: wrap;
-      column-gap: 0;
+    .site-nav__menu span {
+      font-size: 1.2rem;
     }
-
-    .site-nav__actions {
-      margin-inline-start: auto;
-      max-width: 100%;
-      gap: 0;
-    }
-
     .site-nav__links {
-      gap: 0;
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      padding: 0.75rem 1.25rem 1.25rem;
+      background: var(--theme-archive-bg);
+      color: var(--theme-ink);
+      border: 1px solid var(--theme-line);
+    }
+    .site-nav--hero .site-nav__links {
+      background: #0a0a0e;
+      color: #faf2ea;
+    }
+    .site-nav__menu[aria-expanded='true'] + .site-nav__links {
+      display: grid;
+      gap: 0.25rem;
+    }
+    .site-nav__links a {
+      min-height: 44px;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+    }
+    .site-nav__links a[aria-current='page']::after {
+      left: auto;
+      right: 0;
+      top: 50%;
+    }
+    .site-nav__search-label {
+      display: inline;
     }
   }
   @media (prefers-reduced-motion: reduce) {

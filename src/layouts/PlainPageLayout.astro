@@ -17,8 +17,8 @@ const {
 ---
 
 <SiteLayout title={title} description={description}>
+  <SiteNav variant="plain" />
   <main class:list={['plain-page', className]}>
-    <SiteNav variant="plain" />
     <slot />
   </main>
 </SiteLayout>

@@ -73,33 +73,32 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
 
   <main class="home-page">
     <section class="archive-threshold" style={heroStyle} aria-labelledby="home-title" data-hero>
-      <picture class="archive-threshold__media" aria-hidden="true">
-        <source media="(max-width: 680px)" srcset={defaultTheme.cover.mobile.src} />
-        <img
-          src={defaultTheme.cover.standard.src}
-          srcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
-          sizes="100vw"
-          alt=""
-          width={defaultTheme.cover.desktop.width}
-          height={defaultTheme.cover.desktop.height}
-          loading="eager"
-          fetchpriority="high"
-          data-hero-image
-        />
-      </picture>
-      <div class="archive-threshold__shade" aria-hidden="true"></div>
       <SiteNav variant="hero" />
+      <div class="threshold-screen">
+        <picture class="archive-threshold__media" aria-hidden="true">
+          <img
+            src={defaultTheme.cover.standard.src}
+            srcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
+            sizes="max(100vw, 160svh)"
+            alt=""
+            width={defaultTheme.cover.desktop.width}
+            height={defaultTheme.cover.desktop.height}
+            loading="eager"
+            fetchpriority="high"
+            data-hero-image
+          />
+        </picture>
 
-      <div class="threshold-identity">
-        <h1 id="home-title">{hero.title}</h1>
-        <span
-          class="threshold-typewriter"
-          data-typewriter
-          data-full-text={hero.subtitle}
-          aria-label={hero.subtitle}>{hero.subtitle}</span
-        >
+        <div class="threshold-identity">
+          <h1 id="home-title">{hero.title}</h1>
+          <span
+            class="threshold-typewriter"
+            data-typewriter
+            data-full-text={hero.subtitle}
+            aria-label={hero.subtitle}>{hero.subtitle}</span
+          >
+        </div>
       </div>
-
       <div class="threshold-footer">
         <div class="threshold-register">
           {
