@@ -1,0 +1,150 @@
+---
+import { comments, discussionNumbers } from '../data/comments';
+import darkTheme from '../themes/dianchi-dusk/comments-dark.css?url';
+import lightTheme from '../themes/dianchi-dusk/comments-light.css?url';
+const path = Astro.url.pathname;
+const number = discussionNumbers[path];
+const discussionUrl = number
+  ? `https://github.com/${comments.repo}/discussions/${number}`
+  : `https://github.com/${comments.repo}/discussions`;
+---
+
+<section
+  class="comments"
+  aria-labelledby="comments-title"
+  data-comments
+  data-number={number}
+  data-term={path.slice(1)}
+  data-dark={darkTheme}
+  data-light={lightTheme}
+  data-config={JSON.stringify(comments)}
+>
+  <header>
+    <h2 id="comments-title">讨论</h2><a
+      href={discussionUrl}
+      target="_blank"
+      rel="noopener noreferrer">GitHub ↗</a
+    >
+  </header>
+  <div class="giscus"></div>
+  <p data-comment-status role="status">评论加载中…</p>
+  <noscript><p>请通过上方 GitHub 链接查看和参与讨论。</p></noscript>
+</section>
+<style>
+  .comments {
+    width: min(100%, var(--theme-reading-width));
+    margin: 3.5rem auto 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--theme-line);
+    font: 0.85rem/1.6 var(--font-ui);
+    color: var(--theme-muted);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  h2 {
+    margin: 0;
+    font: 500 1rem/1.5 var(--font-ui);
+    color: var(--theme-ink);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.75rem;
+  }
+  a:hover {
+    color: var(--theme-dusk);
+  }
+  p {
+    font-size: 0.8rem;
+  }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-comments]');
+  if (root) {
+    const status = root.querySelector<HTMLElement>('[data-comment-status]')!;
+    const config = JSON.parse(root.dataset.config!);
+    const theme = () =>
+      new URL(
+        document.documentElement.dataset.mode === 'dark' ? root.dataset.dark! : root.dataset.light!,
+        location.href,
+      ).href;
+    let started = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const sync = () =>
+      root
+        .querySelector<HTMLIFrameElement>('iframe')
+        ?.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: theme() } } },
+          'https://giscus.app',
+        );
+    window.addEventListener('message', (event) => {
+      const frame = root.querySelector<HTMLIFrameElement>('iframe');
+      if (
+        event.origin !== 'https://giscus.app' ||
+        event.source !== frame?.contentWindow ||
+        !event.data?.giscus
+      )
+        return;
+      const data = event.data.giscus;
+      if (data.resizeHeight || data.discussion) {
+        clearTimeout(timer);
+        status.hidden = true;
+      }
+      if (data.error && !String(data.error).includes('Discussion not found')) {
+        clearTimeout(timer);
+        status.hidden = false;
+        status.textContent = '评论暂时无法加载，可通过 GitHub 参与讨论。';
+      }
+    });
+    const start = () => {
+      if (started) return;
+      started = true;
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      Object.assign(script.dataset, {
+        repo: config.repo,
+        repoId: config.repoId,
+        category: config.category,
+        categoryId: config.categoryId,
+        mapping: root.dataset.number ? 'number' : 'specific',
+        term: root.dataset.number || root.dataset.term,
+        strict: '0',
+        reactionsEnabled: '0',
+        emitMetadata: '1',
+        inputPosition: 'bottom',
+        theme: theme(),
+        lang: 'zh-CN',
+      });
+      script.onerror = () => {
+        status.textContent = '评论暂时无法加载，可通过 GitHub 参与讨论。';
+      };
+      timer = setTimeout(() => {
+        status.textContent = '评论加载较慢，也可以通过 GitHub 查看。';
+      }, 15000);
+      root.querySelector('.giscus')!.append(script);
+      new MutationObserver(sync).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-mode'],
+      });
+    };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            observer.disconnect();
+            start();
+          }
+        },
+        { rootMargin: '240px' },
+      );
+      observer.observe(root);
+    } else start();
+  }
+</script>

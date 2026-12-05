@@ -452,3 +452,9 @@ The homepage preview now stacks three independently framed panoramic links insid
 - Published all 23 photography records. Verified the 32 new web derivatives against their CDN bytes and checked the three chapters, Room navigation and journal on the live site.
 - Fixed Studio pane preferences reverting on immediate reload. Eight local repetitions passed, followed by successful remote Build check and Pages runs on `78db1d8`.
 - Removed the retired photography gateway asset, unused visitor counter and MDX wrappers, stale gallery and Notes selectors, and the duplicate Hugo importer. The migration tool remains under `scripts/migrations/`; the Markdown pipeline continues to render notices and sidenotes.
+
+## 2026-12-05 — Notes summaries and themed comments
+
+- Restored authored cover images and summaries to Notes lists, with responsive image/text layouts.
+- Restored Giscus for published Notes/Papers and About only, with verified legacy discussion mappings and separate Dianchi light/dark styles.
+- Kept comments outside article content and excluded them from Studio previews. Owner approved the local result for publication; deployment verification follows the release.

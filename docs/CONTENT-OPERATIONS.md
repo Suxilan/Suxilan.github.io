@@ -49,3 +49,9 @@ Photography 使用两种稳定格式，而不是为每张图临时写页面：
 草稿使用独立分支。本地 Studio 完成实时预览，CI 构建可下载静态产物；正式站继续部署至 GitHub Pages。旧文逐篇复核，两套主题完成后执行完整生产构建、链接清单和视觉回归预演，再一次性切换。
 
 评论通过可替换适配层接入，首个提供方为 Giscus。统计只采集隐私友好的聚合访问数据，并与核心功能解耦。
+
+### Comments integration
+
+The local Giscus implementation is limited to published Notes/Papers articles and About. Drafts, Studio previews, indexes and Photography are excluded. Existing About, Hugo setup, attention and matrix-calculus discussions bind to verified discussion numbers in src/data/comments.ts. New articles use the canonical pathname without its leading slash, matching the previous Hugo convention.
+
+Comments load near the end of the page. Dianchi owns separate light/dark iframe stylesheets and appearance changes synchronize through the documented Giscus message API. Stylesheets must be served with Access-Control-Allow-Origin so the cross-origin iframe can load them; GitHub Pages supports this, and local static previews need the same header. Local browser checks restored the real About comments and verified both modes at 390px and 1440px. The owner approved the local result for publication on 2026-12-05. Comments are outside the article content container so Studio preview and public article content remain identical.

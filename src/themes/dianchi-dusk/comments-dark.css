@@ -1,0 +1,25 @@
+@import url('https://giscus.app/themes/transparent_dark.css');
+@import './comments-layout.css';
+main {
+  --color-fg-default: #efe7e0;
+  --color-fg-muted: #93868d;
+  --color-fg-subtle: #93868d;
+  --color-canvas-default: transparent;
+  --color-canvas-overlay: #17161e;
+  --color-canvas-subtle: #17161e;
+  --color-border-default: #353039;
+  --color-border-muted: #353039;
+  --color-accent-fg: #e49578;
+  --color-accent-emphasis: #e49578;
+  --color-btn-text: #efe7e0;
+  --color-btn-bg: #17161e;
+  --color-btn-border: #353039;
+  --color-btn-hover-bg: #17161e;
+  --color-btn-hover-border: #e49578;
+  --color-btn-primary-bg: #17161e;
+  --color-btn-primary-text: #efe7e0;
+  --color-btn-primary-border: #353039;
+  --color-btn-primary-hover-bg: #17161e;
+  --color-btn-primary-hover-border: #e49578;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+}

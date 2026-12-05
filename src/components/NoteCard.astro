@@ -1,15 +1,29 @@
 ---
-import { noteHref } from '../lib/notes';
+import { noteHref, coverSrc } from '../lib/notes';
 import type { NoteEntry } from '../lib/notes';
 interface Props {
   entry: NoteEntry;
 }
 const { entry } = Astro.props;
 const day = entry.data.date?.toISOString().slice(0, 10);
+const image = coverSrc(entry.data.cover);
+const summary = entry.data.summary || entry.data.description;
 ---
 
-<article class="notes-list__item" data-note-card>
-  {day ? <time datetime={day}>{day.replaceAll('-', '.')}</time> : <span>—</span>}
-  <h2><a href={noteHref(entry.id)}>{entry.data.title}<i aria-hidden="true">↗</i></a></h2>
-  <span>{entry.data.category || (entry.data.kind === 'essay' ? '随笔' : '')}</span>
+<article class:list={['notes-list__item', image && 'notes-list__item--illustrated']} data-note-card>
+  <div class="notes-list__copy">
+    <div class="notes-list__meta">
+      {day && <time datetime={day}>{day.replaceAll('-', '.')}</time>}
+      <span>{entry.data.category || (entry.data.kind === 'essay' ? '随笔' : '')}</span>
+    </div>
+    <h2><a href={noteHref(entry.id)}>{entry.data.title}<i aria-hidden="true">↗</i></a></h2>
+    {summary && <p class="notes-list__summary">{summary}</p>}
+  </div>
+  {
+    image && (
+      <a class="notes-list__cover" href={noteHref(entry.id)} tabindex="-1" aria-hidden="true">
+        <img src={image} alt="" loading="lazy" decoding="async" />
+      </a>
+    )
+  }
 </article>

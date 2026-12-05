@@ -1,4 +1,5 @@
 ---
+import Comments from '../components/Comments.astro';
 import Colophon from '../themes/dianchi-dusk/Colophon.svg';
 import SiteLayout from './SiteLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
@@ -44,9 +45,17 @@ const { baseHref, forcedMode } = Astro.props as {
         </div>
         <ReadingCover entry={entry} />
         <div class="note-reader__body">
-          <div class="note-content">
-            <slot />
-            {entry.collection === 'docs' && <Colophon class="dianchi-mark dianchi-mark--end" />}
+          <div class="note-reader__main">
+            <div class="note-content">
+              <slot />
+              {entry.collection === 'docs' && <Colophon class="dianchi-mark dianchi-mark--end" />}
+            </div>
+            {
+              entry.collection === 'docs' &&
+                !entry.data.draft &&
+                !baseHref &&
+                !Astro.url.pathname.includes('__studio__') && <Comments />
+            }
           </div>
           <ReadingToc headings={headings} entry={entry} />
         </div>
