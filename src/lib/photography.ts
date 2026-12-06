@@ -13,6 +13,16 @@ export const photographyPreview = (entry: PhotographyEntry) => {
   return asset ? `/images/gallery/${asset.file}` : source;
 };
 
+const derivative = (entry: PhotographyEntry, tier: 'mobile' | 'thumb') => {
+  const source = entry.data.preview || entry.data.display;
+  const asset = source && delivery[source as keyof typeof delivery];
+  if (!asset) throw new Error(`Missing gallery delivery source: ${entry.id}`);
+  const suffix = tier === 'mobile' ? 'q64.avif' : 'h160-q76.webp';
+  return `/images/gallery/${tier}/${asset.file.replace('.webp', '')}-${suffix}`;
+};
+export const photographyMobile = (entry: PhotographyEntry) => derivative(entry, 'mobile');
+export const photographyThumb = (entry: PhotographyEntry) => derivative(entry, 'thumb');
+
 export const photographyDisplay = (entry: PhotographyEntry) =>
   entry.data.display || entry.data.preview;
 

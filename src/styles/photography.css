@@ -391,10 +391,10 @@
   color: var(--theme-muted);
   font-size: 1.45rem;
 }
-.step:first-child {
+.step[data-step='-1'] {
   left: 0;
 }
-.step:last-child {
+.step[data-step='1'] {
   right: 0;
 }
 .filmstrip {
@@ -494,10 +494,10 @@
     position: static;
     grid-row: 2;
   }
-  .step:first-child {
+  .step[data-step='-1'] {
     grid-column: 2;
   }
-  .step:last-child {
+  .step[data-step='1'] {
     grid-column: 3;
   }
 }
@@ -514,4 +514,23 @@
   width: min(42rem, var(--theme-wrap));
   margin: 2rem auto;
   line-height: 1.8;
+}
+
+/* Reserve the real photograph ratio while its delivery image downloads. */
+.mount {
+  aspect-ratio: var(--aspect);
+  background: var(--theme-archive-surface);
+}
+@media (max-width: 720px) {
+  .photo-page[data-view='room'] .plate {
+    transition: none;
+  }
+  .photo-page[data-view='room'] .mount {
+    background: #1a1a20;
+  }
+  .room-stage > .gallery-status {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
 }

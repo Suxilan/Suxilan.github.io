@@ -1,5 +1,6 @@
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import sharp from 'sharp';
 
 // Deploy copies only previously published, checksum-approved preview bytes.
 // Full-resolution images and private masters never enter this cache.
@@ -47,3 +48,30 @@ async function prepare(url) {
 const urls = [...required];
 for (let i = 0; i < urls.length; i += 4) await Promise.all(urls.slice(i, i + 4).map(prepare));
 console.log(`Verified same-origin gallery delivery: ${required.size} published previews.`);
+
+// Public delivery derivatives; verified WebP fallback stays byte-identical.
+for (const tier of ['mobile', 'thumb']) await mkdir(`${directory}/${tier}`, { recursive: true });
+const stats = { avif: [], webp: [], thumb: [] };
+for (const url of urls) {
+  const asset = manifest[url];
+  const input = await readFile(`${directory}/${asset.file}`);
+  if (digest(input) !== asset.sha256) throw new Error('Derivative source checksum mismatch');
+  const stem = asset.file.replace('.webp', '');
+  const avif = await sharp(input).rotate().avif({ quality: 64, effort: 5 }).toBuffer();
+  const thumb = await sharp(input)
+    .rotate()
+    .resize({ height: 160, withoutEnlargement: true })
+    .webp({ quality: 76, smartSubsample: true, effort: 6 })
+    .toBuffer();
+  await writeFile(`${directory}/mobile/${stem}-q64.avif`, avif);
+  await writeFile(`${directory}/thumb/${stem}-h160-q76.webp`, thumb);
+  stats.avif.push(avif.length);
+  stats.webp.push(input.length);
+  stats.thumb.push(thumb.length);
+}
+for (const [tier, sizes] of Object.entries(stats)) {
+  const total = sizes.reduce((a, b) => a + b, 0);
+  console.log(
+    `${tier}: count=${sizes.length}, max=${Math.max(...sizes)}, mean=${Math.round(total / sizes.length)}, total=${total} bytes`,
+  );
+}

@@ -501,3 +501,11 @@ The owner approved the combined cover-opening and darkroom-exposure revision for
 - Mobile preview delivery now uses checksum-verified, already-published WebP bytes in the Pages deployment. Wall and Room no longer depend on the external image CDN for mobile previews; original display URLs remain unchanged.
 - Mobile layout no longer relies on nested `display: contents`, and Room does not wait on explicit `decode()` for already-loaded mobile pixels. Viewport-based guards also cover embedded browsers that report unusual pointer capabilities.
 - Regression command: `node scripts/audit/audit-mobile-gallery.mjs --webkit` against the local built preview (or set `GALLERY_TEST_URL`). Both Chromium and WebKit verified all 23 Wall images and 23 Room selections with jsDelivr blocked and `decode()` deliberately never resolving. Await owner verification in WeChat after release.
+
+## 2026-12-07 — 高清手机摄影交付与即时选片
+
+- 手机采用公开 preview 原尺寸 AVIF q64/effort5；原字节 WebP 兜底，胶片条独立 160px 高 q76 WebP；未操作远端图床，未提交私有原片。
+- 23 张 AVIF：总 3,818,968 B、平均 166,042 B、最大 447,187 B；WebP：总 5,866,884 B、平均 255,082 B、最大 731,844 B；缩略图：总 138,132 B、平均 6,006 B、最大 15,096 B。AVIF 实际节省约 35%，非固定 40–55%。
+- 手机选片立即更新目标帧与高亮；150ms 延迟加载提示、请求序号保护、真实比例占位、相邻帧预载；单列重排批量写入。
+- 完整 verify 通过；Chromium/WebKit 390×844、CDN 禁用、decode 悬挂下，23 张 Wall/Room 均通过。Fast/Slow 3G 下未下载图片快速选片即时响应，最后目标帧完成约 1.6/6.2 秒（本地节流测试，含页面进入与人为图片门控，不是线上首帧 SLA）。
+- 待用户微信真机验收；模拟浏览器验证不等于真实微信内核验证。

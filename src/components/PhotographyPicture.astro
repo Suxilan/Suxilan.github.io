@@ -1,23 +1,26 @@
 ---
 import type { PhotographyEntry } from '../lib/photography';
-import { photographyDisplay, photographyPreview } from '../lib/photography';
+import { photographyDisplay, photographyMobile, photographyPreview } from '../lib/photography';
 
 interface Props {
   entry: PhotographyEntry;
   alt: string;
   loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'auto' | 'low';
 }
-const { entry, alt, loading = 'lazy' } = Astro.props;
+const { entry, alt, loading = 'lazy', fetchpriority = 'auto' } = Astro.props;
 ---
 
 <picture>
-  <source media="(max-width: 720px)" srcset={photographyPreview(entry)} />
+  <source media="(max-width: 720px)" type="image/avif" srcset={photographyMobile(entry)} />
+  <source media="(max-width: 720px)" type="image/webp" srcset={photographyPreview(entry)} />
   <img
     src={photographyDisplay(entry)}
     width={entry.data.imageWidth}
     height={entry.data.imageHeight}
     alt={alt}
     loading={loading}
+    fetchpriority={fetchpriority}
     decoding="async"
   />
 </picture>

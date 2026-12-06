@@ -75,10 +75,12 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     const columns = prints.querySelectorAll('.wall-column');
     const focused = document.activeElement;
     // Keep touch and keyboard traversal in the same order as the single-column wall.
+    const fragments = [document.createDocumentFragment(), document.createDocumentFragment()];
     for (const plate of plates) {
       if (plate.dataset.column === undefined) continue;
-      columns[singleColumn.matches ? 0 : Number(plate.dataset.column)].append(plate);
+      fragments[singleColumn.matches ? 0 : Number(plate.dataset.column)].append(plate);
     }
+    columns.forEach((column, i) => column.append(fragments[i]));
     prints.toggleAttribute('data-single-column', singleColumn.matches);
     if (focused instanceof HTMLElement && prints.contains(focused))
       focused.focus({ preventScroll: true });
@@ -90,22 +92,44 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
   let frameRequest = 0;
   let requested = 0;
   let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
+  function activateFrame(index: number) {
+    current = index;
+    plates.forEach((plate, i) => {
+      plate.inert = room && i !== current;
+      plate.toggleAttribute('data-active', i === current);
+      picks[i].setAttribute('aria-pressed', String(i === current));
+    });
+    if (room) {
+      const pick = picks[current];
+      const rail = pick.parentElement!;
+      rail.scrollLeft +=
+        pick.getBoundingClientRect().left -
+        rail.getBoundingClientRect().left +
+        (pick.offsetWidth - rail.clientWidth) / 2;
+    }
+  }
   async function showFrame(index: number) {
     requested = index;
     const request = ++frameRequest;
     clearTimeout(feedbackTimer);
     status.hidden = true;
     retry.hidden = true;
+    const previous = current;
     const target = plates[index];
+    if (room && singleColumn.matches) activateFrame(index);
     const image = target?.querySelector<HTMLImageElement>('.mount img');
     if (room && image) {
       image.loading = 'eager';
+      if (singleColumn.matches) panel.querySelector('.room-stage')?.append(status);
       panel.setAttribute('aria-busy', 'true');
-      feedbackTimer = setTimeout(() => {
-        if (request !== frameRequest) return;
-        statusText.textContent = '照片加载中…';
-        status.hidden = false;
-      }, 400);
+      feedbackTimer = setTimeout(
+        () => {
+          if (request !== frameRequest) return;
+          statusText.textContent = '照片加载中…';
+          status.hidden = false;
+        },
+        singleColumn.matches ? 150 : 400,
+      );
       const ready = await imageReady(image, 12000);
       if (request !== frameRequest) return;
       clearTimeout(feedbackTimer);
@@ -119,13 +143,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     }
     panel.removeAttribute('aria-busy');
     status.hidden = true;
-    const previous = current;
-    current = index;
-    plates.forEach((plate, i) => {
-      plate.inert = room && i !== current;
-      plate.toggleAttribute('data-active', i === current);
-      picks[i].setAttribute('aria-pressed', String(i === current));
-    });
+    activateFrame(index);
     if (room) {
       if (
         previous !== index &&
@@ -141,19 +159,20 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
           .querySelector('figcaption')
           ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
       }
-      const nextImage =
-        plates[(current + 1) % plates.length]?.querySelector<HTMLImageElement>('.mount img');
       if (
-        nextImage &&
         !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-      )
-        nextImage.loading = 'eager';
-      const pick = picks[current];
-      const rail = pick.parentElement!;
-      rail.scrollLeft +=
-        pick.getBoundingClientRect().left -
-        rail.getBoundingClientRect().left +
-        (pick.offsetWidth - rail.clientWidth) / 2;
+      ) {
+        for (const delta of singleColumn.matches ? [-1, 1] : [1]) {
+          const adjacent =
+            plates[
+              (current + delta + plates.length) % plates.length
+            ]?.querySelector<HTMLImageElement>('.mount img');
+          if (adjacent) {
+            adjacent.fetchPriority = 'low';
+            adjacent.loading = 'eager';
+          }
+        }
+      }
     }
   }
 

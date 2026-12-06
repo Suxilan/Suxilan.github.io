@@ -20,7 +20,7 @@
 
 | 档位 | 新导出长边上限 | WebP 质量 | 使用位置 |
 | --- | ---: | ---: | --- |
-| preview | 1440 | 86 | 手机精选、展厅及胶片条 |
+| preview | 1440 | 86 | 公开派生源；不直接用于手机 Wall/Room 或胶片条 |
 | display | 2560 | 91 | 桌面精选、Room、Wall、详情与灯箱 |
 | hero | 2560、3860 | 90 | 首页桌面封面 |
 | hero-mobile | 1440 | 88 | 首页手机封面，使用单独审核的构图 |
@@ -49,4 +49,15 @@ The Dianchi theme includes one bounded same-origin cover derivative, `src/themes
 
 The previous restriction against gallery deployment copies is superseded for published **preview** variants only. The 23 existing, already-public 1440px WebP previews (5,866,884 bytes total) now ship as generated Pages assets under `/images/gallery/<content-hash>.webp`. This removes the separate CDN connection from mobile Wall/Room and filmstrips; display/full-size URLs and private masters remain unchanged.
 
-`src/data/photography-delivery.json` records the exact approved source URL, SHA-256 and byte count. `npm run assets:gallery` verifies or downloads only those bytes; clean builds fail if a required preview is missing or mismatched. Generated copies are ignored by Git, never recompressed, and can be rebuilt from public sources. New or changed works require updating the manifest from their already-reviewed published previews. No remote image upload, replacement or deletion is part of this process.
+`src/data/photography-delivery.json` records the exact approved source URL, SHA-256 and byte count. `npm run assets:gallery` verifies or downloads only those bytes; clean builds fail if a required preview is missing or mismatched. Verified source copies remain byte-identical. Generated source copies and delivery derivatives are ignored by Git and can be rebuilt from public sources. New or changed works require updating the manifest from their already-reviewed published previews. No remote image upload, replacement or deletion is part of this process.
+
+### 手机与胶片条交付规范（2026-12-07 修订）
+
+远端摄影 preview（1440px/q86）与 display（2560px/q91）保持不变；本轮不操作远端图床。构建脚本先校验公开 preview 的 SHA-256，再从公开字节派生去元数据的同源 WebP：
+
+- `mobile/`：从校验过的公开 preview 导出 AVIF，q64、effort 5，保持来源完整尺寸、不放大。现有 preview 是长边 1440px，竖图不保证宽 1440px。
+- `thumb/`：高度上限 160px、q76、smartSubsample、effort 6，保持比例、不放大。
+- AVIF 节省比例和缩略图大小按实际测量汇报，不保证固定压缩率或弱网秒开。原 preview WebP 保留原字节作为旧内核兜底，避免再次有损压缩。
+- 手机（<=720px）Wall/Room 优先 mobile AVIF，WebP 同源兜底；胶片条只用 thumb；灯箱按需请求 display。私有母本不进入交付目录。
+- 首帧（或手记）eager/high、第二帧 eager，其余 lazy。手机切帧立即更新选中态与画面占位，150ms 后才显示加载提示；过期请求不得覆盖当前选择。
+- 图片使用真实比例占位，预取相邻帧；单列重排仅在断点改变时批量执行。弱网验收须报告真实耗时，不承诺首帧秒开，也不以模拟浏览器替代微信真机验收。
