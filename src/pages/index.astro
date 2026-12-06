@@ -1,5 +1,6 @@
 ---
 import { coverPreview } from '../themes/dianchi-dusk/cover-preview';
+import coverFont from '../themes/dianchi-dusk/Marcellus-Regular.woff2?url';
 import PhotographyPicture from '../components/PhotographyPicture.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
@@ -69,6 +70,14 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
 ---
 
 <SiteLayout title="Suxilan — My Wilderness" description={hero.subtitle}>
+  <link
+    slot="head"
+    rel="preload"
+    href={coverFont}
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
   <script slot="head" is:inline>
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       document.documentElement.dataset.coverPending = '';

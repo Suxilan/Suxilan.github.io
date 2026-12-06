@@ -487,3 +487,10 @@ The homepage preview now stacks three independently framed panoramic links insid
 ### Owner approval for publication
 
 The owner approved the combined cover-opening and darkroom-exposure revision for publication on 2026-12-06. The release is subject to full local verification and the Pages deployment checks.
+
+### Post-release report reconciliation (local follow-up)
+
+- Reproduced mobile chapter navigation overflow (404px content in a 358px container). Responsive label sizing/tracking now fits at 320px and 390px without reducing the 44px link height.
+- Added the actual Marcellus font URL to homepage-only preloads. This reduces late font discovery; it does not guarantee zero fallback paint on every network.
+- The reported light-mode white text was not reproduced: real toggle and reload checks at 390/1440 resolve floating navigation, Recent links and footer brand to #1e1a1d. No speculative color overrides were added.
+- Corrected the roadmap to reflect the already published motion release and owner approval; Reader and Studio acceptance remain distinct. The owner approved these follow-up fixes for publication on 2026-12-06; the release is gated by full verification and Pages deployment checks.

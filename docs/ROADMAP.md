@@ -8,7 +8,7 @@ Build a long-lived personal digital archive in which technical study, photograph
 
 ## Current status
 
-The Dianchi site is live on GitHub Pages with 23 photographs across three chapters. The Studio and Reader have automated coverage. Owner writing-flow review and the two Studio PicList preset upload checks remain open.
+The Dianchi site is live on GitHub Pages with 23 photographs across three chapters. Notes covers/summaries and themed Giscus comments shipped in `eaa1661`; the owner-approved cinematic opening and gallery exposures shipped in `ec1d742` on 2026-12-06. Both remote workflows and live smoke checks passed. Mobile chapter-label and cover-font preload follow-ups are locally verified and owner-approved for publication on 2026-12-06. The Studio and Reader have automated coverage. Owner writing-flow review and the two Studio PicList preset upload checks remain open.
 
 Legend: `[x]` complete, `[>]` in progress, `[ ]` not started.
 
@@ -27,7 +27,7 @@ Legend: `[x]` complete, `[>]` in progress, `[ ]` not started.
 - [x] Keep theme selection off the immersive cover; expose Dianchi's own light/dark pair through a compact global-navigation control.
 - [x] Replace duplicated and invented homepage copy with collection-backed technical evidence, validated profile data, and approved photography.
 - [x] Validate desktop and mobile composition, reduced motion, image focal point, static build, internal links, and horizontal overflow at the four target viewports.
-- [>] Complete owner visual approval and any resulting art-direction corrections. Keyboard semantics, reduced motion, responsive overflow, responsive cover selection, typography payload, and light/dark surface checks pass.
+- [x] Owner approved the current homepage and cinematic presentation for publication (`ec1d742`, 2026-12-06). Subsequent defect fixes remain tracked separately; this approval does not close Studio workflow acceptance or every Reader content case.
 
 Exit criterion: the homepage feels complete as one independent theme even if no other theme exists.
 

@@ -420,6 +420,14 @@
     justify-content: space-between;
     gap: 0.35rem;
   }
+  .chapter-nav a {
+    font-size: clamp(0.62rem, 2.8vw, 0.78rem);
+    letter-spacing: 0.045em;
+    gap: 0.25em;
+  }
+  .chapter-nav a span {
+    letter-spacing: 0.04em;
+  }
   .photo-board {
     --wall-gap: 2rem;
   }
