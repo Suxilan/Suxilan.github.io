@@ -16,6 +16,7 @@ artifacts/
 # Keep this unpublished author's draft local until it is ready for source sync.
 /src/content/docs/notes/sd.md
 /astro-public/images/photography-local-preview/
+/astro-public/images/gallery/
 output/
 .env
 .env.*

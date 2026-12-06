@@ -494,3 +494,10 @@ The owner approved the combined cover-opening and darkroom-exposure revision for
 - Added the actual Marcellus font URL to homepage-only preloads. This reduces late font discovery; it does not guarantee zero fallback paint on every network.
 - The reported light-mode white text was not reproduced: real toggle and reload checks at 390/1440 resolve floating navigation, Recent links and footer brand to #1e1a1d. No speculative color overrides were added.
 - Corrected the roadmap to reflect the already published motion release and owner approval; Reader and Studio acceptance remain distinct. The owner approved these follow-up fixes for publication on 2026-12-06; the release is gated by full verification and Pages deployment checks.
+
+### Mobile embedded-browser gallery recovery — 2026-12-07
+
+- The owner reports WeChat mobile Wall and Room staying on the first photograph. Current Chromium/WebKit normal-network simulation did not reproduce that exact device failure; blocking later CDN requests reproduced the visible symptom. No WeChat physical-device pass is claimed.
+- Mobile preview delivery now uses checksum-verified, already-published WebP bytes in the Pages deployment. Wall and Room no longer depend on the external image CDN for mobile previews; original display URLs remain unchanged.
+- Mobile layout no longer relies on nested `display: contents`, and Room does not wait on explicit `decode()` for already-loaded mobile pixels. Viewport-based guards also cover embedded browsers that report unusual pointer capabilities.
+- Regression command: `node scripts/audit/audit-mobile-gallery.mjs --webkit` against the local built preview (or set `GALLERY_TEST_URL`). Both Chromium and WebKit verified all 23 Wall images and 23 Room selections with jsDelivr blocked and `decode()` deliberately never resolving. Await owner verification in WeChat after release.

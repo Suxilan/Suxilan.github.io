@@ -13,6 +13,9 @@ export function imageReady(image: HTMLImageElement, timeout = 12000): Promise<bo
     const failed = () => finish(false);
     const loaded = async () => {
       if (!image.naturalWidth) return finish(false);
+      // Embedded mobile browsers can stall decode() for a hidden Room frame.
+      // load + naturalWidth already makes the frame safe to display.
+      if (matchMedia('(max-width: 720px)').matches) return finish(true);
       try {
         await image.decode();
       } catch {
@@ -41,7 +44,7 @@ export function revealImages(root: ParentNode = document, newChapter = false) {
   if (!('IntersectionObserver' in window)) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   // Touch browsing must never hide navigation or downloaded pixels while awaiting CDN images.
-  if (reduced.matches || matchMedia('(hover: none)').matches) {
+  if (reduced.matches || matchMedia('(max-width: 720px), (hover: none)').matches) {
     finishExposures(root);
     return;
   }

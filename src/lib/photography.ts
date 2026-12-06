@@ -1,13 +1,17 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { photographyChapters } from '../data/photographyChapters';
 import { homeCuration } from '../data/homeCuration';
+import delivery from '../data/photography-delivery.json';
 
 export type PhotographyEntry = CollectionEntry<'photography'>;
 
 export const photographyHref = (id: string) => `/photography/${id.replace(/\/index$/, '')}/`;
 
-export const photographyPreview = (entry: PhotographyEntry) =>
-  entry.data.preview || entry.data.display;
+export const photographyPreview = (entry: PhotographyEntry) => {
+  const source = entry.data.preview || entry.data.display;
+  const asset = source && delivery[source as keyof typeof delivery];
+  return asset ? `/images/gallery/${asset.file}` : source;
+};
 
 export const photographyDisplay = (entry: PhotographyEntry) =>
   entry.data.display || entry.data.preview;
