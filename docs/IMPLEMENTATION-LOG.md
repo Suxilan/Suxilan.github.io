@@ -458,3 +458,32 @@ The homepage preview now stacks three independently framed panoramic links insid
 - Restored authored cover images and summaries to Notes lists, with responsive image/text layouts.
 - Restored Giscus for published Notes/Papers and About only, with verified legacy discussion mappings and separate Dianchi light/dark styles.
 - Kept comments outside article content and excluded them from Studio previews. Owner approved the local result for publication; deployment verification follows the release.
+
+## 2026-12-06 — Dianchi cover opening (local review)
+
+- Added a 48px, 180-byte inline WebP placeholder from the approved cover, matching the desktop/mobile focal points. Preconnect and responsive image preload match the visible hero request.
+- Moved cover readiness out of shared PageMotion. Loaded and decoded images fade in with a single desktop settling movement; the placeholder is removed after completion. Title tracking and the center rule animate independently of network waiting. The existing subtitle timing is preserved.
+- Local checks: delayed image requests at 390/1440, reduced motion, repeat navigation, and failed image requests; typecheck, seven unit tests, 74-page build and architecture/site/Notes audits passed. Visual draft awaits owner review; not published. Real network latency improvement has not been benchmarked.
+
+### Opening timeline refinement (local review)
+
+- Reloads play the full 2.1-second aperture/dawn sequence even when the image is cached. Same-session internal returns use a 450ms fade. Title and rule enter at 420ms/720ms; the approved full-opening subtitle delay is now 1050ms, retaining 100ms per character.
+- The shared photo scene keeps placeholder and full-resolution framing synchronized; slow downloads retain the placeholder until the decoded image completes its 550ms takeover. Completed opening animations release clipping, scaling and brightness.
+- Verified cached reload, internal return, delayed image delivery and mobile overflow. This remains a local visual draft, not a published change.
+
+### Image presentation and Room loading (local review)
+
+- Added decoded, in-view image fades for homepage chapter photographs, gallery prints, Notes covers and article figures. Reduced-motion preferences bypass these fades; text and formulas are unchanged.
+- Room retains the current frame until the requested image loads and decodes, ignores stale navigation completions, and warms the next image unless data saving is requested. Failed image requests preserve the current frame with a status message.
+- Chapter changes use a short fade. Desktop/mobile rapid navigation and delayed-frame handoff passed; typecheck, build, seven unit tests and architecture/site/Notes audits passed. Local draft awaits visual approval.
+
+### Darkroom exposure revision (local review)
+
+- Replaced the visible-image dimming effect with offscreen-only pending exposures; initial visible images remain static. Explicit chapter changes prepare their new images before paint. Error/reduced-motion/slow-network paths release hidden states.
+- Homepage chapter entrances combine aperture, exposure and delayed title reveal, releasing all temporary animation properties afterward. Gallery images stagger; Room uses a 650ms dissolve and subtle settling movement, while view changes use 320ms fades.
+- Removed automatic reader-body reveal attributes; Notes/Papers body, formulas and code remain static. Theme skyline and About signature have independent quiet entrances.
+- Local 390/1440 checks passed for pending-to-done states, initial visible images, rapid Room navigation, view switching, reduced motion, reader isolation and overflow. Typecheck, build, seven unit tests and architecture/site/Notes audits passed. Owner visual review remains pending.
+
+### Owner approval for publication
+
+The owner approved the combined cover-opening and darkroom-exposure revision for publication on 2026-12-06. The release is subject to full local verification and the Pages deployment checks.

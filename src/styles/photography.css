@@ -350,8 +350,8 @@
   visibility: hidden;
   opacity: 0;
   transition:
-    opacity 0.35s var(--theme-ease),
-    visibility 0.35s;
+    opacity 0.65s var(--theme-ease),
+    visibility 0.65s;
 }
 [data-view='room'] .plate[data-active] {
   visibility: visible;

@@ -103,3 +103,23 @@ html[data-theme='dianchi-dusk'] :is(.notes-shell, .archive-search)::before {
 html[data-theme='dianchi-dusk'][data-mode='dark'] :is(.notes-shell, .archive-search)::before {
   opacity: 0.4;
 }
+
+/* Theme-only quiet entrances; body typography and the academic site remain static. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='dianchi-dusk'] :is(.notes-shell, .archive-search)::before {
+    animation: dianchi-sky-arrival 1000ms ease-out;
+  }
+  html[data-theme='dianchi-dusk'] .dianchi-mark--signature {
+    animation: dianchi-signature-arrival 850ms ease-out;
+  }
+}
+@keyframes dianchi-sky-arrival {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dianchi-signature-arrival {
+  from {
+    opacity: 0;
+  }
+}

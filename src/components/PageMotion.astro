@@ -3,42 +3,17 @@ import '../styles/motion.css';
 ---
 
 <script>
+  import { revealImages } from '../scripts/image-presentation';
+  revealImages();
+  document
+    .querySelectorAll('.note-reader [data-reveal]')
+    .forEach((element) => element.removeAttribute('data-reveal'));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
-  if (!reducedMotion.matches) {
-    document
-      .querySelectorAll<HTMLImageElement>('.gallery-card img,.photo-detail__figure img')
-      .forEach((img) => {
-        if (img.complete) return;
-        img.style.opacity = '0';
-        const reveal = () => {
-          img.style.removeProperty('opacity');
-          img.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 400,
-            easing: 'cubic-bezier(.22,1,.36,1)',
-          });
-        };
-        img.addEventListener('load', () => img.decode().then(reveal, reveal), { once: true });
-        img.addEventListener('error', () => img.style.removeProperty('opacity'), { once: true });
-      });
-  }
 
-  document
-    .querySelectorAll<HTMLElement>(
-      [
-        '.note-content > h2',
-        '.note-content > h3',
-        '.note-content > .content-figure',
-        '.note-content > .content-table',
-        '.note-content > pre',
-        '.note-content > .field-notice',
-      ].join(','),
-    )
-    .forEach((target) => {
-      target.dataset.reveal = '';
-    });
-
-  const revealTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  const revealTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).filter(
+    (element) => !element.closest('.note-reader, .academic-page'),
+  );
   if (!reducedMotion.matches && 'IntersectionObserver' in window && revealTargets.length > 0) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -57,17 +32,6 @@ import '../styles/motion.css';
     });
   } else {
     revealTargets.forEach((target) => target.classList.add('is-revealed'));
-  }
-
-  const heroImage = document.querySelector<HTMLImageElement>('[data-hero-image]');
-  const hero = heroImage?.closest<HTMLElement>('[data-hero]');
-  if (heroImage && hero) {
-    const ready = () => hero.classList.add('is-media-ready');
-    if (heroImage.complete && heroImage.naturalWidth) ready();
-    else {
-      heroImage.decode().then(ready).catch(ready);
-      window.setTimeout(ready, 1200);
-    }
   }
 
   const progress = document.querySelector<HTMLElement>('[data-reading-progress]');

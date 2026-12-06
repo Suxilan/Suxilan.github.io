@@ -1,4 +1,5 @@
 ---
+import { coverPreview } from '../themes/dianchi-dusk/cover-preview';
 import PhotographyPicture from '../components/PhotographyPicture.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
@@ -68,6 +69,19 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
 ---
 
 <SiteLayout title="Suxilan — My Wilderness" description={hero.subtitle}>
+  <script slot="head" is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      document.documentElement.dataset.coverPending = '';
+  </script>
+  <link slot="head" rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    imagesrcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
+    imagesizes="max(100vw, 160svh)"
+    fetchpriority="high"
+  />
   <link slot="head" rel="stylesheet" href={defaultTheme.homepageStylesheet} />
   <SiteNav variant="floating" />
 
@@ -75,19 +89,22 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
     <section class="archive-threshold" style={heroStyle} aria-labelledby="home-title" data-hero>
       <SiteNav variant="hero" />
       <div class="threshold-screen">
-        <picture class="archive-threshold__media" aria-hidden="true">
-          <img
-            src={defaultTheme.cover.standard.src}
-            srcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
-            sizes="max(100vw, 160svh)"
-            alt=""
-            width={defaultTheme.cover.desktop.width}
-            height={defaultTheme.cover.desktop.height}
-            loading="eager"
-            fetchpriority="high"
-            data-hero-image
-          />
-        </picture>
+        <div class="threshold-scene">
+          <img class="threshold-preview" src={coverPreview} alt="" aria-hidden="true" />
+          <picture class="archive-threshold__media" aria-hidden="true">
+            <img
+              src={defaultTheme.cover.standard.src}
+              srcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
+              sizes="max(100vw, 160svh)"
+              alt=""
+              width={defaultTheme.cover.desktop.width}
+              height={defaultTheme.cover.desktop.height}
+              loading="eager"
+              fetchpriority="high"
+              data-hero-image
+            />
+          </picture>
+        </div>
 
         <div class="threshold-identity">
           <h1 id="home-title">{hero.title}</h1>
@@ -256,6 +273,8 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
 </SiteLayout>
 
 <script>
+  import { startCover } from '../themes/dianchi-dusk/cover-motion';
+  const subtitleDelay = startCover();
   const subtitle = document.querySelector<HTMLElement>('[data-typewriter]');
   if (subtitle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const text = subtitle.dataset.fullText?.trim() ?? '';
@@ -268,7 +287,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
         window.setTimeout(typeNext, 100);
       };
       typeNext();
-    }, 500);
+    }, subtitleDelay);
   }
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');

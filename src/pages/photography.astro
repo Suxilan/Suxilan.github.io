@@ -28,6 +28,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
         <button type="button" data-view="room" aria-pressed="false">Room</button>
       </div>
     </header>
+    <p class="gallery-status" role="status" hidden></p>
     {
       chapters.map(({ name, works }, i) => (
         <section data-chapter-panel={name} aria-label={name} hidden={i !== 0}>
@@ -46,6 +47,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
 </PlainPageLayout>
 
 <script>
+  import { imageReady, revealImages, finishExposures } from '../scripts/image-presentation';
   import { inGalleryOrder } from '../lib/galleryFrameOrder';
 
   const page = document.querySelector<HTMLElement>('.photo-page')!;
@@ -79,7 +81,29 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       focused.focus({ preventScroll: true });
   }
 
-  function showFrame(index: number) {
+  const status = page.querySelector<HTMLElement>('.gallery-status')!;
+  let frameRequest = 0;
+  let requested = 0;
+  async function showFrame(index: number) {
+    requested = index;
+    const request = ++frameRequest;
+    const target = plates[index];
+    const image = target?.querySelector<HTMLImageElement>('.mount img');
+    if (room && image) {
+      image.loading = 'eager';
+      panel.setAttribute('aria-busy', 'true');
+      const ready = await imageReady(image);
+      if (request !== frameRequest) return;
+      if (!ready) {
+        panel.removeAttribute('aria-busy');
+        status.hidden = false;
+        status.textContent = '这张照片暂时无法加载，请选择其他照片。';
+        return;
+      }
+    }
+    panel.removeAttribute('aria-busy');
+    status.hidden = true;
+    const previous = current;
     current = index;
     plates.forEach((plate, i) => {
       plate.inert = room && i !== current;
@@ -87,6 +111,24 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       picks[i].setAttribute('aria-pressed', String(i === current));
     });
     if (room) {
+      if (previous !== index && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const mount = target.querySelector<HTMLElement>('.mount');
+        mount?.getAnimations().forEach((animation) => animation.cancel());
+        mount?.animate([{ transform: 'scale(1.018)' }, { transform: 'none' }], {
+          duration: 650,
+          easing: 'ease-out',
+        });
+        target
+          .querySelector('figcaption')
+          ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
+      }
+      const nextImage =
+        plates[(current + 1) % plates.length]?.querySelector<HTMLImageElement>('.mount img');
+      if (
+        nextImage &&
+        !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+      )
+        nextImage.loading = 'eager';
       const pick = picks[current];
       const rail = pick.parentElement!;
       rail.scrollLeft +=
@@ -101,6 +143,9 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     if (!next || next === panel) return;
     const template = next.querySelector('template');
     if (template) template.replaceWith(template.content);
+    panel?.removeAttribute('aria-busy');
+    const changing = Boolean(panel);
+    if (panel) finishExposures(panel);
     panel = next;
     panels.forEach((p) => (p.hidden = p !== panel));
     plates = inGalleryOrder(panel.querySelectorAll<HTMLElement>('.plate'));
@@ -111,6 +156,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       else link.removeAttribute('aria-current');
     }
     fitWall();
+    revealImages(panel, changing && !room);
     showFrame(0);
   }
 
@@ -126,7 +172,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
   }
 
   function step(delta: number) {
-    showFrame((current + delta + plates.length) % plates.length);
+    void showFrame((requested + delta + plates.length) % plates.length);
   }
 
   page.addEventListener('click', (event) => {
@@ -146,11 +192,17 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     const button = event.target.closest<HTMLButtonElement>('button');
     if (!button) return;
     if (button.dataset.view) {
+      if (page.dataset.view === button.dataset.view) return;
+      finishExposures(panel);
       room = button.dataset.view === 'room';
       page.dataset.view = button.dataset.view;
       viewSwitch
         .querySelectorAll('button')
         .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        panel.getAnimations().forEach((animation) => animation.cancel());
+        panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+      }
       showFrame(current);
     } else if (button.dataset.step) step(Number(button.dataset.step));
     else if (button.dataset.pick !== undefined) showFrame(Number(button.dataset.pick));

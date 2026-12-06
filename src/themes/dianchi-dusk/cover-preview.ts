@@ -1,0 +1,3 @@
+// Generated from the approved cover; 48px WebP, metadata stripped.
+export const coverPreview =
+  'data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAABwBQCdASowACAAPv1spk6rJiMiMAqpYB+JQBhmiUXLuJRWn2SQ3U8ubNMrJtnqTWTw1uu4AP1+90A4WUoAQ3r6ayr65w03MgMi81cP1YeJFHajn+6AR7HbDauLefogP7JJTWQaG+Jm1r1AOQraNYAD/nmnic2VlNdDr+zbiOD7Wqcvq0oy9F3moOWoAombmbbD4ZLb3IDUMDd3gUR4AAAA';
