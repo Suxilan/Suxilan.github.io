@@ -884,7 +884,11 @@
   }
 }
 @media (max-width: 680px) {
-  .threshold-scene {
-    --cover-opening-scale: 1.025;
+  .cover-opening .threshold-screen {
+    animation: none;
+  }
+  .cover-opening .threshold-scene {
+    animation-name: cover-return;
+    animation-duration: 850ms;
   }
 }

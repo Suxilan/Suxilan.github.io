@@ -28,7 +28,10 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
         <button type="button" data-view="room" aria-pressed="false">Room</button>
       </div>
     </header>
-    <p class="gallery-status" role="status" hidden></p>
+    <div class="gallery-status" role="status" hidden>
+      <span></span>
+      <button type="button" data-retry hidden>重试</button>
+    </div>
     {
       chapters.map(({ name, works }, i) => (
         <section data-chapter-panel={name} aria-label={name} hidden={i !== 0}>
@@ -82,22 +85,35 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
   }
 
   const status = page.querySelector<HTMLElement>('.gallery-status')!;
+  const statusText = status.querySelector('span')!;
+  const retry = status.querySelector<HTMLButtonElement>('[data-retry]')!;
   let frameRequest = 0;
   let requested = 0;
+  let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
   async function showFrame(index: number) {
     requested = index;
     const request = ++frameRequest;
+    clearTimeout(feedbackTimer);
+    status.hidden = true;
+    retry.hidden = true;
     const target = plates[index];
     const image = target?.querySelector<HTMLImageElement>('.mount img');
     if (room && image) {
       image.loading = 'eager';
       panel.setAttribute('aria-busy', 'true');
-      const ready = await imageReady(image);
+      feedbackTimer = setTimeout(() => {
+        if (request !== frameRequest) return;
+        statusText.textContent = '照片加载中…';
+        status.hidden = false;
+      }, 400);
+      const ready = await imageReady(image, 12000);
       if (request !== frameRequest) return;
+      clearTimeout(feedbackTimer);
       if (!ready) {
         panel.removeAttribute('aria-busy');
         status.hidden = false;
-        status.textContent = '这张照片暂时无法加载，请选择其他照片。';
+        statusText.textContent = '照片暂时无法加载，可重试或选择其他照片。';
+        retry.hidden = false;
         return;
       }
     }
@@ -111,7 +127,10 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       picks[i].setAttribute('aria-pressed', String(i === current));
     });
     if (room) {
-      if (previous !== index && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (
+        previous !== index &&
+        matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches
+      ) {
         const mount = target.querySelector<HTMLElement>('.mount');
         mount?.getAnimations().forEach((animation) => animation.cancel());
         mount?.animate([{ transform: 'scale(1.018)' }, { transform: 'none' }], {
@@ -150,6 +169,13 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     panels.forEach((p) => (p.hidden = p !== panel));
     plates = inGalleryOrder(panel.querySelectorAll<HTMLElement>('.plate'));
     picks = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-pick]'));
+    current = 0;
+    // A new chapter has no previous frame: expose its first frame immediately.
+    plates.forEach((plate, i) => {
+      plate.toggleAttribute('data-active', i === 0);
+      plate.inert = room && i !== 0;
+      picks[i].setAttribute('aria-pressed', String(i === 0));
+    });
     for (const link of links) {
       if (link.dataset.chapter === panel.dataset.chapterPanel)
         link.setAttribute('aria-current', 'page');
@@ -191,7 +217,15 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     }
     const button = event.target.closest<HTMLButtonElement>('button');
     if (!button) return;
-    if (button.dataset.view) {
+    if (button.hasAttribute('data-retry')) {
+      const image = plates[requested]?.querySelector<HTMLImageElement>('.mount img');
+      if (image?.complete && !image.naturalWidth) {
+        const source = image.closest('picture')?.querySelector('source');
+        if (source) source.srcset = source.srcset;
+        image.src = image.src;
+      }
+      void showFrame(requested);
+    } else if (button.dataset.view) {
       if (page.dataset.view === button.dataset.view) return;
       finishExposures(panel);
       room = button.dataset.view === 'room';

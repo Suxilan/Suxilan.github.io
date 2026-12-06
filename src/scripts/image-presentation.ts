@@ -1,22 +1,30 @@
 /** Wait for image pixels, not an arbitrary animation timer. */
-export async function imageReady(image: HTMLImageElement): Promise<boolean> {
-  if (!image.complete)
-    await new Promise<void>((resolve) => {
-      const done = () => {
-        image.removeEventListener('load', done);
-        image.removeEventListener('error', done);
-        resolve();
-      };
-      image.addEventListener('load', done);
-      image.addEventListener('error', done);
-    });
-  if (!image.naturalWidth) return false;
-  try {
-    await image.decode();
-  } catch {
-    return image.naturalWidth > 0;
-  }
-  return true;
+export function imageReady(image: HTMLImageElement, timeout = 12000): Promise<boolean> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ready: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      image.removeEventListener('load', loaded);
+      image.removeEventListener('error', failed);
+      resolve(ready);
+    };
+    const failed = () => finish(false);
+    const loaded = async () => {
+      if (!image.naturalWidth) return finish(false);
+      try {
+        await image.decode();
+      } catch {
+        // A loaded image may still be renderable when explicit decode rejects.
+      }
+      finish(image.naturalWidth > 0);
+    };
+    const timer = setTimeout(failed, timeout);
+    image.addEventListener('load', loaded, { once: true });
+    image.addEventListener('error', failed, { once: true });
+    if (image.complete) void loaded();
+  });
 }
 
 const jobs = new Map<HTMLElement, () => void>();
@@ -32,7 +40,8 @@ export function finishExposures(root: ParentNode) {
 export function revealImages(root: ParentNode = document, newChapter = false) {
   if (!('IntersectionObserver' in window)) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduced.matches) {
+  // Touch browsing must never hide navigation or downloaded pixels while awaiting CDN images.
+  if (reduced.matches || matchMedia('(hover: none)').matches) {
     finishExposures(root);
     return;
   }

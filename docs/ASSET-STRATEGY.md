@@ -40,3 +40,7 @@ Studio 文章上传先按上海年份与毫秒时间戳暂存，再核验具名�
 Studio 使用具名预设，真实上传需通过预设实测门禁。人工上传后在云端管理刷新目录，并核对路径、Blob SHA、大小与公网链接。旧路径清理需要单独审批，按精确清单执行。[冻结映射](plans/IMAGEBED-LIBRARY-MAPPING.md) · [细则与验收](plans/IMAGEBED-LIBRARY-RULES.md)
 
 2026-12-05 新增 16 幅摄影作品的 32 个公开 WebP。本站对应记录固定到图床提交 `abae0e55344a4a56ebbfe4059a21b801f1cad9f8`，三个摄影卷共 23 幅。
+
+### Mobile opening delivery correction (2026-12-07)
+
+The Dianchi theme includes one bounded same-origin cover derivative, `src/themes/dianchi-dusk/cover-mobile.webp` (1920 × 1282, 459640 bytes). It is generated from the existing private `src/assets/background.jpg` with Sharp auto-rotation, width 1920 without enlargement, WebP quality 90 and smartSubsample; metadata is stripped. No new crop or colour treatment is applied. This deliberate theme-asset exception prevents the mobile opening from depending on a separate CDN connection and a 3860px download. Desktop photography and gallery masters remain in the image bed. Do not generalize this exception into mirroring the gallery.
