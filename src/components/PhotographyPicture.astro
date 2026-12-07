@@ -17,42 +17,57 @@ interface Props {
 const { entry, alt, loading = 'lazy', fetchpriority = 'auto', progressive = false } = Astro.props;
 ---
 
-<span
-  class="photo-presentation"
-  data-progressive={progressive || undefined}
-  data-hd={progressive ? photographyHd(entry) : undefined}
-  data-backup={progressive ? entry.data.preview : undefined}
-  style={`--photo-ratio:${entry.data.imageWidth! / entry.data.imageHeight!}; --photo-lqip:url("${photographyLqip(entry)}")`}
->
-  <picture>
-    <source
-      media="(max-width: 720px)"
-      type="image/webp"
-      srcset={progressive ? photographyMobile(entry) : photographyPreview(entry)}
-    />
-    <img
-      class="photo-base"
-      src={photographyDisplay(entry)}
-      width={entry.data.imageWidth}
-      height={entry.data.imageHeight}
-      alt={alt}
-      loading={loading}
-      fetchpriority={fetchpriority}
-      decoding="async"
-    />
-  </picture>
-  {
-    progressive && (
+{
+  progressive ? (
+    <span
+      class="photo-presentation"
+      data-progressive={progressive || undefined}
+      data-hd={progressive ? photographyHd(entry) : undefined}
+      data-backup={progressive ? entry.data.preview : undefined}
+      style={`--photo-ratio:${entry.data.imageWidth! / entry.data.imageHeight!}; --photo-lqip:url("${photographyLqip(entry)}")`}
+    >
+      <picture>
+        <source
+          media="(max-width: 720px)"
+          type="image/webp"
+          srcset={progressive ? photographyMobile(entry) : photographyPreview(entry)}
+        />
+        <img
+          class="photo-base"
+          src={photographyDisplay(entry)}
+          width={entry.data.imageWidth}
+          height={entry.data.imageHeight}
+          alt={alt}
+          loading={loading}
+          fetchpriority={fetchpriority}
+          decoding="async"
+        />
+      </picture>
+      {progressive && (
+        <img
+          class="photo-hd"
+          alt=""
+          aria-hidden="true"
+          width={entry.data.imageWidth}
+          height={entry.data.imageHeight}
+        />
+      )}
+    </span>
+  ) : (
+    <picture>
+      <source media="(max-width: 720px)" type="image/webp" srcset={photographyPreview(entry)} />
       <img
-        class="photo-hd"
-        alt=""
-        aria-hidden="true"
+        src={photographyDisplay(entry)}
         width={entry.data.imageWidth}
         height={entry.data.imageHeight}
+        alt={alt}
+        loading={loading}
+        fetchpriority={fetchpriority}
+        decoding="async"
       />
-    )
-  }
-</span>
+    </picture>
+  )
+}
 <style>
   .photo-presentation {
     display: block;

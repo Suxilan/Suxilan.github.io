@@ -517,3 +517,7 @@ The owner approved the combined cover-opening and darkroom-exposure revision for
 - 23 张实际总量：LQIP 原字节 5,068 B、内联 data URI 7,309 B；fast 583,628 B；hd 5,104,716 B；thumb 138,132 B。未承诺固定秒开或所有屏幕点对点锐度。
 - Chromium/WebKit：23 张全图片阻断底图、23 张高清失败/超时备用源、正常三层接力与 Room 连续切换通过；Chromium Slow 3G（50 KB/s、400ms）显示过渡图并允许部分帧升级，最大高清请求并发 2；重试恢复通过。
 - 模拟缺少 IntersectionObserver/AbortController 时 23 张 fast 展示与 Room 可用；桌面确认仍选 display-2560。完整 verify 已通过；等待作者本地视觉审阅与微信真机验收，不代表已上线。
+
+## 2026-12-07 — 首页共享图片组件回归修复（本地）
+
+摄影馆新增渐进包装层误伤首页电影横幅：原图已加载，但原有负 z-index 图片被 LQIP 覆盖，新容器还改变了网格排版。非渐进用途恢复原生 picture 结构，渐进包装只在摄影馆启用。补入首页 1440/390 深浅模式回归检查，验证真实加载、图片与横幅同高、标题居中且无渐进包装残留。Chromium/WebKit 通过；尚未发布。
