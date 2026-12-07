@@ -77,3 +77,7 @@ Exit criterion: the homepage feels complete as one independent theme even if no 
 ## 2026-12-04 image-library preflight
 
 Image library preflight: the [22-path cleanup list](plans/IMAGEBED-FINAL-CLEANUP.md) is ready for review. Current inventory is 58 files; target is 36. Publication, deletion and Studio live upload activation remain pending.
+
+### 2026-12-07 移动摄影加载增量
+
+渐进交付（内联底图 / fast / hd）、限流、超时回退与局部重试已本地实现并进行故障模拟验证。尚未发布，待作者视觉审阅与微信真机复测；不据此关闭第一主题或移动端体验的整体验收。

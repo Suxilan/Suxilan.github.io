@@ -49,7 +49,7 @@ export function revealImages(root: ParentNode = document, newChapter = false) {
     return;
   }
   const candidates = root.querySelectorAll<HTMLElement>(
-    '.chapter-link,.mount img,.photo-detail__figure img,.notes-list__cover img',
+    '.chapter-link,.mount img:not(.photo-hd),.photo-detail__figure img,.notes-list__cover img',
   );
   const owned = new Set<HTMLElement>();
   const observer = new IntersectionObserver(

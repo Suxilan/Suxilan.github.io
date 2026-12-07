@@ -51,13 +51,19 @@ The previous restriction against gallery deployment copies is superseded for pub
 
 `src/data/photography-delivery.json` records the exact approved source URL, SHA-256 and byte count. `npm run assets:gallery` verifies or downloads only those bytes; clean builds fail if a required preview is missing or mismatched. Verified source copies remain byte-identical. Generated source copies and delivery derivatives are ignored by Git and can be rebuilt from public sources. New or changed works require updating the manifest from their already-reviewed published previews. No remote image upload, replacement or deletion is part of this process.
 
-### 手机与胶片条交付规范（2026-12-07 修订）
+### 手机渐进交付规范（2026-12-07 修订，替代 AVIF 主图方案）
 
-远端摄影 preview（1440px/q86）与 display（2560px/q91）保持不变；本轮不操作远端图床。构建脚本先校验公开 preview 的 SHA-256，再从公开字节派生去元数据的同源 WebP：
+远端 preview/display 与私有母本边界不变。构建期只读取 SHA-256 校验过的公开 preview，不操作远端图床；派生目录与 `.cache/gallery-lqip.json` 均被 Git 忽略、可重建。
 
-- `mobile/`：从校验过的公开 preview 导出 AVIF，q64、effort 5，保持来源完整尺寸、不放大。现有 preview 是长边 1440px，竖图不保证宽 1440px。
-- `thumb/`：高度上限 160px、q76、smartSubsample、effort 6，保持比例、不放大。
-- AVIF 节省比例和缩略图大小按实际测量汇报，不保证固定压缩率或弱网秒开。原 preview WebP 保留原字节作为旧内核兜底，避免再次有损压缩。
-- 手机（<=720px）Wall/Room 优先 mobile AVIF，WebP 同源兜底；胶片条只用 thumb；灯箱按需请求 display。私有母本不进入交付目录。
-- 首帧（或手记）eager/high、第二帧 eager，其余 lazy。手机切帧立即更新选中态与画面占位，150ms 后才显示加载提示；过期请求不得覆盖当前选择。
-- 图片使用真实比例占位，预取相邻帧；单列重排仅在断点改变时批量执行。弱网验收须报告真实耗时，不承诺首帧秒开，也不以模拟浏览器替代微信真机验收。
+| 层级 | 参数 | 用途 |
+| --- | --- | --- |
+| LQIP | 宽 32px，WebP q45 | 构建映射中的 data URI，内联主画面和胶片底图，无额外图片请求 |
+| fast | 长边 540px，WebP q72 | 手机首先加载的完整构图 |
+| hd | 保留 preview 实际尺寸，WebP q82 | 视口内或当前 Room 帧后台升级，最多 2 个并发任务 |
+| thumb | 高 160px，WebP q76 | 胶片条专用 |
+
+所有派生均旋正、去元数据、保持比例、不放大；WebP smartSubsample/effort6。来源是长边 1440px，不保证竖图宽 1440px，也不能从已压缩预览恢复母本细节。质量/体积与解码速度需要实测，不承诺固定 0.3 秒、硬件解码或点对点覆盖所有手机。
+
+手机第一帧（或手记）eager/high、第二帧 eager、其余 lazy。点击立即切换当前帧和胶片选中态，不等待高清。过渡图就绪后排队升级；过渡图 6 秒未就绪也允许高清补救。高清同源请求 5 秒失败/超时后，使用已发布 CDN preview 再试一次；离开视口或切帧取消不再需要的任务。高清失败保留过渡图；两级都失败才显示帧内克制重试。高清成功 300ms 淡入，reduced-motion 直接呈现，高清接管后隐藏 LQIP 模糊层。
+
+桌面仍用 display（2560px），享有 LQIP 兜底；灯箱继续按需使用远端 display。本轮待本地故障测试和作者视觉验收，不代表已发布或微信真机验收完成。

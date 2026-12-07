@@ -509,3 +509,11 @@ The owner approved the combined cover-opening and darkroom-exposure revision for
 - 手机选片立即更新目标帧与高亮；150ms 延迟加载提示、请求序号保护、真实比例占位、相邻帧预载；单列重排批量写入。
 - 完整 verify 通过；Chromium/WebKit 390×844、CDN 禁用、decode 悬挂下，23 张 Wall/Room 均通过。Fast/Slow 3G 下未下载图片快速选片即时响应，最后目标帧完成约 1.6/6.2 秒（本地节流测试，含页面进入与人为图片门控，不是线上首帧 SLA）。
 - 待用户微信真机验收；模拟浏览器验证不等于真实微信内核验证。
+
+## 2026-12-07 — 摄影馆渐进交付（本地实现，未发布）
+
+- 用内联 LQIP → 540px fast WebP → 原 preview 尺寸 q82 WebP 替代移动 AVIF。高清任务限 2 个，并支持 5 秒超时后一次 CDN preview 回退；切帧取消不再需要的高清任务。原图床与母本未改动。
+- Room 先切换选中态/画面，不等待任一图片；Wall/Room 双级失败后提供局部重试；胶片条也有内联底图，断网不显示破图图标。
+- 23 张实际总量：LQIP 原字节 5,068 B、内联 data URI 7,309 B；fast 583,628 B；hd 5,104,716 B；thumb 138,132 B。未承诺固定秒开或所有屏幕点对点锐度。
+- Chromium/WebKit：23 张全图片阻断底图、23 张高清失败/超时备用源、正常三层接力与 Room 连续切换通过；Chromium Slow 3G（50 KB/s、400ms）显示过渡图并允许部分帧升级，最大高清请求并发 2；重试恢复通过。
+- 模拟缺少 IntersectionObserver/AbortController 时 23 张 fast 展示与 Room 可用；桌面确认仍选 display-2560。完整 verify 已通过；等待作者本地视觉审阅与微信真机验收，不代表已上线。

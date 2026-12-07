@@ -534,3 +534,27 @@
     transform: translate(-50%, -50%);
   }
 }
+
+[data-view='wall'] .plate[data-photo-error] {
+  position: relative;
+}
+.photo-page[data-view='wall'] .plate[data-photo-error] figcaption {
+  display: flex;
+}
+.photo-retry {
+  padding: 0.4rem 0.6rem;
+  color: var(--theme-muted);
+  font-size: 0.78rem;
+}
+.photo-page[data-view='room'] .photo-retry {
+  color: var(--theme-field-muted);
+}
+
+.filmstrip-preview {
+  display: block;
+  background-position: center;
+  background-size: cover;
+}
+.filmstrip img[data-failed] {
+  opacity: 0;
+}

@@ -12,14 +12,11 @@ for (const [name, engine] of process.argv.includes('--webkit')
   const c = await b.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 } });
   const p = await c.newPage();
   await p.route('**/cdn.jsdelivr.net/**', (r) => r.abort());
-  if (process.argv.includes('--webp')) {
-    await p.route('**/photography/**', async (route) => {
-      if (route.request().resourceType() !== 'document') return route.continue();
-      const response = await route.fetch();
-      const body = (await response.text()).replaceAll('image/avif', 'image/x-unsupported-test');
-      await route.fulfill({ response, body });
+  if (process.argv.includes('--legacy'))
+    await p.addInitScript(() => {
+      window.IntersectionObserver = undefined;
+      window.AbortController = undefined;
     });
-  }
   await p.addInitScript(() => {
     HTMLImageElement.prototype.decode = function () {
       return new Promise(() => {});
@@ -43,18 +40,17 @@ for (const [name, engine] of process.argv.includes('--webkit')
     );
     const count = await panel.locator('.plate').count();
     for (let i = 0; i < count; i++) {
-      const image = panel.locator(`[data-frame="${i}"] .mount img`);
+      const image = panel.locator(`[data-frame="${i}"] .photo-base`);
       await image.scrollIntoViewIfNeeded();
       await p.waitForFunction(
         ({ chapter, i }) =>
-          document.querySelector(`[data-chapter-panel="${chapter}"] [data-frame="${i}"] .mount img`)
-            ?.naturalWidth > 0,
+          document.querySelector(
+            `[data-chapter-panel="${chapter}"] [data-frame="${i}"] .photo-base`,
+          )?.naturalWidth > 0,
         { chapter, i },
       );
       assert.ok(await image.evaluate((img) => img.currentSrc.includes('/images/gallery/')));
       assert.ok(await image.evaluate((img) => !img.currentSrc.includes('960-q78')));
-      if (process.argv.includes('--webp'))
-        assert.ok(await image.evaluate((img) => img.currentSrc.endsWith('.webp')));
     }
     await p.getByRole('button', { name: 'Room', exact: true }).click();
     for (let i = 0; i < count; i++) {

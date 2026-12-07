@@ -4,6 +4,7 @@ import {
   photographyAccessibleTitle,
   photographyAspect,
   photographyThumb,
+  photographyLqip,
   type PhotographyEntry,
 } from '../lib/photography';
 
@@ -63,14 +64,16 @@ for (const frame of frames) {
         data-pick={index}
         aria-label={entry.data.coverAlt || photographyAccessibleTitle(entry, index)}
       >
-        <img
-          src={photographyThumb(entry)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width={entry.data.imageWidth}
-          height={entry.data.imageHeight}
-        />
+        <span class="filmstrip-preview" style={`background-image:url("${photographyLqip(entry)}")`}>
+          <img
+            src={photographyThumb(entry)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width={entry.data.imageWidth}
+            height={entry.data.imageHeight}
+          />
+        </span>
       </button>
     ))
   }

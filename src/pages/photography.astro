@@ -51,6 +51,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
 
 <script>
   import { imageReady, revealImages, finishExposures } from '../scripts/image-presentation';
+  import { progressiveGallery } from '../scripts/progressive-gallery';
   import { inGalleryOrder } from '../lib/galleryFrameOrder';
 
   const page = document.querySelector<HTMLElement>('.photo-page')!;
@@ -68,6 +69,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
   let current = 0;
   let room = false;
   const singleColumn = matchMedia('(max-width: 720px)');
+  const progressive = progressiveGallery(page);
 
   function fitWall() {
     const prints = panel?.querySelector<HTMLElement>('.wall-prints');
@@ -117,19 +119,31 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     const previous = current;
     const target = plates[index];
     if (room && singleColumn.matches) activateFrame(index);
-    const image = target?.querySelector<HTMLImageElement>('.mount img');
+    const image = target?.querySelector<HTMLImageElement>('.photo-base');
+    progressive.refresh();
+    if (room && singleColumn.matches) {
+      panel.removeAttribute('aria-busy');
+      if (image) image.loading = 'eager';
+      for (const delta of [-1, 1]) {
+        const adjacent =
+          plates[(index + delta + plates.length) % plates.length]?.querySelector<HTMLImageElement>(
+            '.photo-base',
+          );
+        if (adjacent) {
+          adjacent.fetchPriority = 'low';
+          adjacent.loading = 'eager';
+        }
+      }
+      return;
+    }
     if (room && image) {
       image.loading = 'eager';
-      if (singleColumn.matches) panel.querySelector('.room-stage')?.append(status);
       panel.setAttribute('aria-busy', 'true');
-      feedbackTimer = setTimeout(
-        () => {
-          if (request !== frameRequest) return;
-          statusText.textContent = '照片加载中…';
-          status.hidden = false;
-        },
-        singleColumn.matches ? 150 : 400,
-      );
+      feedbackTimer = setTimeout(() => {
+        if (request !== frameRequest) return;
+        statusText.textContent = '照片加载中…';
+        status.hidden = false;
+      }, 400);
       const ready = await imageReady(image, 12000);
       if (request !== frameRequest) return;
       clearTimeout(feedbackTimer);
@@ -281,7 +295,8 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     if (inStrip) picks[current].focus({ preventScroll: true });
   });
   readLocation();
-  singleColumn.addEventListener('change', fitWall);
+  if (singleColumn.addEventListener) singleColumn.addEventListener('change', fitWall);
+  else singleColumn.addListener(fitWall);
   window.addEventListener('popstate', readLocation);
   viewSwitch.hidden = !panels.length;
 </script>

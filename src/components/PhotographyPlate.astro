@@ -39,6 +39,7 @@ const url = photographyHref(entry.id);
     data-external-url={externalUrl}
   >
     <PhotographyPicture
+      progressive
       entry={entry}
       alt={name}
       loading={index < 2 || journal ? 'eager' : 'lazy'}
@@ -69,5 +70,8 @@ const url = photographyHref(entry.id);
         </a>
       )
     }
+    <button type="button" class="photo-retry" data-photo-retry hidden aria-label={`重试加载${name}`}
+      >重试</button
+    >
   </figcaption>
 </figure>

@@ -49,29 +49,41 @@ const urls = [...required];
 for (let i = 0; i < urls.length; i += 4) await Promise.all(urls.slice(i, i + 4).map(prepare));
 console.log(`Verified same-origin gallery delivery: ${required.size} published previews.`);
 
-// Public delivery derivatives; verified WebP fallback stays byte-identical.
-for (const tier of ['mobile', 'thumb']) await mkdir(`${directory}/${tier}`, { recursive: true });
-const stats = { avif: [], webp: [], thumb: [] };
+// Three public delivery tiers. Original verified source bytes remain unchanged.
+for (const tier of ['fast', 'hd', 'thumb'])
+  await mkdir(`${directory}/${tier}`, { recursive: true });
+await mkdir('.cache', { recursive: true });
+const lqip = {};
+const stats = { lqip: [], fast: [], hd: [], thumb: [] };
 for (const url of urls) {
   const asset = manifest[url];
   const input = await readFile(`${directory}/${asset.file}`);
   if (digest(input) !== asset.sha256) throw new Error('Derivative source checksum mismatch');
   const stem = asset.file.replace('.webp', '');
-  const avif = await sharp(input).rotate().avif({ quality: 64, effort: 5 }).toBuffer();
-  const thumb = await sharp(input)
-    .rotate()
-    .resize({ height: 160, withoutEnlargement: true })
-    .webp({ quality: 76, smartSubsample: true, effort: 6 })
-    .toBuffer();
-  await writeFile(`${directory}/mobile/${stem}-q64.avif`, avif);
-  await writeFile(`${directory}/thumb/${stem}-h160-q76.webp`, thumb);
-  stats.avif.push(avif.length);
-  stats.webp.push(input.length);
-  stats.thumb.push(thumb.length);
+  for (const [tier, quality, suffix] of [
+    ['lqip', 45, ''],
+    ['fast', 72, '540-q72'],
+    ['hd', 82, 'q82'],
+    ['thumb', 76, 'h160-q76'],
+  ]) {
+    const pipeline = sharp(input).rotate();
+    if (tier === 'lqip') pipeline.resize({ width: 32, withoutEnlargement: true });
+    if (tier === 'fast')
+      pipeline.resize({ width: 540, height: 540, fit: 'inside', withoutEnlargement: true });
+    if (tier === 'thumb') pipeline.resize({ height: 160, withoutEnlargement: true });
+    const bytes = await pipeline.webp({ quality, smartSubsample: true, effort: 6 }).toBuffer();
+    if (tier === 'lqip') lqip[url] = `data:image/webp;base64,${bytes.toString('base64')}`;
+    else await writeFile(`${directory}/${tier}/${stem}-${suffix}.webp`, bytes);
+    stats[tier].push(bytes.length);
+  }
 }
+await writeFile('.cache/gallery-lqip.json', JSON.stringify(lqip));
 for (const [tier, sizes] of Object.entries(stats)) {
   const total = sizes.reduce((a, b) => a + b, 0);
   console.log(
     `${tier}: count=${sizes.length}, max=${Math.max(...sizes)}, mean=${Math.round(total / sizes.length)}, total=${total} bytes`,
   );
 }
+console.log(
+  `LQIP data URI payload: ${Object.values(lqip).reduce((sum, value) => sum + Buffer.byteLength(value), 0)} bytes`,
+);

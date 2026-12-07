@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { photographyChapters } from '../data/photographyChapters';
 import { homeCuration } from '../data/homeCuration';
 import delivery from '../data/photography-delivery.json';
+import lqip from '../../.cache/gallery-lqip.json';
 
 export type PhotographyEntry = CollectionEntry<'photography'>;
 
@@ -13,15 +14,20 @@ export const photographyPreview = (entry: PhotographyEntry) => {
   return asset ? `/images/gallery/${asset.file}` : source;
 };
 
-const derivative = (entry: PhotographyEntry, tier: 'mobile' | 'thumb') => {
+const derivative = (entry: PhotographyEntry, tier: 'fast' | 'hd' | 'thumb') => {
   const source = entry.data.preview || entry.data.display;
   const asset = source && delivery[source as keyof typeof delivery];
   if (!asset) throw new Error(`Missing gallery delivery source: ${entry.id}`);
-  const suffix = tier === 'mobile' ? 'q64.avif' : 'h160-q76.webp';
-  return `/images/gallery/${tier}/${asset.file.replace('.webp', '')}-${suffix}`;
+  const suffix = { fast: '540-q72', hd: 'q82', thumb: 'h160-q76' }[tier];
+  return `/images/gallery/${tier}/${asset.file.replace('.webp', '')}-${suffix}.webp`;
 };
-export const photographyMobile = (entry: PhotographyEntry) => derivative(entry, 'mobile');
+export const photographyMobile = (entry: PhotographyEntry) => derivative(entry, 'fast');
+export const photographyHd = (entry: PhotographyEntry) => derivative(entry, 'hd');
 export const photographyThumb = (entry: PhotographyEntry) => derivative(entry, 'thumb');
+export const photographyLqip = (entry: PhotographyEntry) => {
+  const source = entry.data.preview || entry.data.display;
+  return lqip[source as keyof typeof lqip];
+};
 
 export const photographyDisplay = (entry: PhotographyEntry) =>
   entry.data.display || entry.data.preview;
