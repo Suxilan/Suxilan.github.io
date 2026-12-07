@@ -47,11 +47,9 @@ try {
         document.documentElement.dataset.mode = mode;
       }, mode);
       await page.waitForTimeout(300);
-      await page
-        .locator('#photography')
-        .screenshot({
-          path: `artifacts/home-photography-fix/${process.argv.includes('--webkit') ? 'webkit' : 'chromium'}-${width}-${mode}.png`,
-        });
+      await page.locator('#photography').screenshot({
+        path: `artifacts/home-photography-fix/${process.argv.includes('--webkit') ? 'webkit' : 'chromium'}-${width}-${mode}.png`,
+      });
     }
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
