@@ -7,8 +7,8 @@ main {
   border: 0;
   border-bottom: 1px solid var(--color-border-muted);
   border-radius: 0;
-  padding-bottom: 1.5rem;
-  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
   background: transparent;
 }
 .gsc-comment-header {
@@ -36,17 +36,84 @@ main {
   font-size: 14px;
   line-height: 1.75;
 }
-.gsc-replies {
+main .gsc-replies {
+  background: transparent;
+  border: 0;
   border-left: 1px solid var(--color-border-muted);
-  padding-left: 1rem;
-  margin-left: 0.75rem;
+  border-radius: 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  margin: 0.5rem 0 0 0.875rem;
+}
+main .gsc-reply {
+  padding-block: 0.75rem;
+}
+.gsc-replies .gsc-tl-line {
+  display: none;
+}
+.gsc-reply-author-avatar img {
+  width: 28px;
+  height: 28px;
+}
+.gsc-comment-author > a.link-secondary,
+.gsc-reply-author > a.link-secondary {
+  color: var(--color-fg-muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+  text-decoration: none;
+}
+.gsc-comment-author > a.link-secondary:is(:hover, :focus-visible),
+.gsc-reply-author > a.link-secondary:is(:hover, :focus-visible) {
+  color: var(--color-accent-fg);
+  text-decoration: underline;
+}
+.gsc-comment-author .color-box-border-info,
+.gsc-reply-author .color-box-border-info {
+  color: var(--color-fg-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+main .markdown pre {
+  background: var(--color-canvas-subtle);
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+.gsc-comment-footer,
+.gsc-reply-footer {
+  font-size: 0.78rem;
+}
+main .gsc-social-reaction-summary-item,
+main .gsc-comment-replies-count > span {
+  color: var(--color-fg-muted);
+}
+main .gsc-social-reaction-summary-item:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--color-accent-fg);
+}
+main :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-accent-fg);
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  main .gsc-replies {
+    margin-left: 0.5rem;
+    padding-left: 0.75rem;
+  }
+  main .markdown pre {
+    padding: 0.65rem 0.75rem;
+  }
 }
 .gsc-comment-footer {
   padding-inline: 0;
   color: var(--color-fg-muted);
 }
 .gsc-header {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.25rem;
   font-weight: 400;
   color: var(--color-fg-muted);
 }

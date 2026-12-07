@@ -5,6 +5,7 @@ main {
   --color-fg-muted: #71666c;
   --color-fg-subtle: #71666c;
   --color-canvas-default: transparent;
+  --color-canvas-inset: transparent;
   --color-canvas-overlay: #efe8e0;
   --color-canvas-subtle: #efe8e0;
   --color-border-default: #ded5ce;
