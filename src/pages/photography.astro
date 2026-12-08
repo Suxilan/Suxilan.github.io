@@ -28,10 +28,6 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
         <button type="button" data-view="room" aria-pressed="false">Room</button>
       </div>
     </header>
-    <div class="gallery-status" role="status" hidden>
-      <span></span>
-      <button type="button" data-retry hidden>重试</button>
-    </div>
     {
       chapters.map(({ name, works }, i) => (
         <section data-chapter-panel={name} aria-label={name} hidden={i !== 0}>
@@ -50,7 +46,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
 </PlainPageLayout>
 
 <script>
-  import { imageReady, revealImages, finishExposures } from '../scripts/image-presentation';
+  import { revealImages, finishExposures } from '../scripts/image-presentation';
   import { progressiveGallery } from '../scripts/progressive-gallery';
   import { inGalleryOrder } from '../lib/galleryFrameOrder';
 
@@ -88,12 +84,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       focused.focus({ preventScroll: true });
   }
 
-  const status = page.querySelector<HTMLElement>('.gallery-status')!;
-  const statusText = status.querySelector('span')!;
-  const retry = status.querySelector<HTMLButtonElement>('[data-retry]')!;
-  let frameRequest = 0;
   let requested = 0;
-  let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
   function activateFrame(index: number) {
     current = index;
     plates.forEach((plate, i) => {
@@ -110,15 +101,11 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
         (pick.offsetWidth - rail.clientWidth) / 2;
     }
   }
-  async function showFrame(index: number) {
+  function showFrame(index: number) {
     requested = index;
-    const request = ++frameRequest;
-    clearTimeout(feedbackTimer);
-    status.hidden = true;
-    retry.hidden = true;
     const previous = current;
     const target = plates[index];
-    if (room && singleColumn.matches) activateFrame(index);
+    activateFrame(index);
     const image = target?.querySelector<HTMLImageElement>('.photo-base');
     progressive.refresh();
     if (room && singleColumn.matches) {
@@ -136,28 +123,8 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       }
       return;
     }
-    if (room && image) {
-      image.loading = 'eager';
-      panel.setAttribute('aria-busy', 'true');
-      feedbackTimer = setTimeout(() => {
-        if (request !== frameRequest) return;
-        statusText.textContent = '照片加载中…';
-        status.hidden = false;
-      }, 400);
-      const ready = await imageReady(image, 12000);
-      if (request !== frameRequest) return;
-      clearTimeout(feedbackTimer);
-      if (!ready) {
-        panel.removeAttribute('aria-busy');
-        status.hidden = false;
-        statusText.textContent = '照片暂时无法加载，可重试或选择其他照片。';
-        retry.hidden = false;
-        return;
-      }
-    }
+    if (image) image.loading = 'eager';
     panel.removeAttribute('aria-busy');
-    status.hidden = true;
-    activateFrame(index);
     if (room) {
       if (
         previous !== index &&
@@ -250,15 +217,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     }
     const button = event.target.closest<HTMLButtonElement>('button');
     if (!button) return;
-    if (button.hasAttribute('data-retry')) {
-      const image = plates[requested]?.querySelector<HTMLImageElement>('.mount img');
-      if (image?.complete && !image.naturalWidth) {
-        const source = image.closest('picture')?.querySelector('source');
-        if (source) source.srcset = source.srcset;
-        image.src = image.src;
-      }
-      void showFrame(requested);
-    } else if (button.dataset.view) {
+    if (button.dataset.view) {
       if (page.dataset.view === button.dataset.view) return;
       finishExposures(panel);
       room = button.dataset.view === 'room';

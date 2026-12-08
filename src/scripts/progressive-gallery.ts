@@ -2,10 +2,9 @@ type Photo = {
   element: HTMLElement;
   base: HTMLImageElement;
   hd: HTMLImageElement;
-  retry: HTMLButtonElement;
+  retry: HTMLButtonElement | null;
   fastFailed: boolean;
   hdFailed: boolean;
-  timer?: ReturnType<typeof setTimeout>;
   blob?: string;
 };
 
@@ -19,25 +18,43 @@ export function progressiveGallery(page: HTMLElement) {
   const active = new Map<Photo, AbortController>();
   const nearby = new Set<HTMLElement>();
   const eligible = (photo: Photo) => {
-    if (paused || !mobile.matches || photo.element.closest('[hidden]')) return false;
-    if (page.dataset.view === 'room')
-      return photo.element.closest('.plate')?.hasAttribute('data-active');
+    if (paused || photo.element.closest('[hidden]')) return false;
+    if (page.dataset.view === 'room') {
+      const frame = photo.element.closest<HTMLElement>('.plate');
+      const panel = frame?.closest('[data-chapter-panel]');
+      const current = panel?.querySelector<HTMLElement>('.plate[data-active]');
+      const count = panel?.querySelectorAll('.plate').length || 1;
+      return Boolean(
+        frame &&
+        current &&
+        (frame === current ||
+          Number(frame.dataset.frame) === (Number(current.dataset.frame) + 1) % count),
+      );
+    }
     return nearby.has(photo.element);
   };
   const updateRetry = (photo: Photo) => {
-    photo.retry.hidden = !(photo.fastFailed && (photo.hdFailed || !mobile.matches));
+    if (!photo.retry) return;
+    photo.retry.hidden = !(photo.fastFailed && photo.hdFailed);
     photo.element.closest('.plate')?.toggleAttribute('data-photo-error', !photo.retry.hidden);
   };
   async function upgrade(photo: Photo, controller: AbortController) {
-    for (const url of [photo.element.dataset.hd, photo.element.dataset.backup]) {
+    const urls = mobile.matches
+      ? [photo.element.dataset.hd, photo.element.dataset.backup]
+      : [photo.element.dataset.desktopHd, photo.element.dataset.desktopBackup];
+    for (const url of urls) {
       if (!url || controller.signal.aborted) break;
       const attempt = new AbortController();
       const abort = () => attempt.abort();
       controller.signal.addEventListener('abort', abort, { once: true });
-      const timeout = setTimeout(abort, 5000);
+      const timeout = setTimeout(abort, 30000);
       let objectUrl: string | undefined;
       try {
-        const response = await fetch(url, { signal: attempt.signal, credentials: 'omit' });
+        const response = await fetch(url, {
+          signal: attempt.signal,
+          credentials: 'omit',
+          priority: 'low',
+        } as RequestInit);
         if (!response.ok) throw new Error('Image delivery failed');
         objectUrl = URL.createObjectURL(await response.blob());
         // load is sufficient on mobile; explicit decode() may hang in embedded browsers.
@@ -85,7 +102,12 @@ export function progressiveGallery(page: HTMLElement) {
     }
   }
   function drain() {
-    for (const photo of queued) {
+    const ordered = [...queued].sort(
+      (a, b) =>
+        Number(Boolean(b.element.closest('.plate[data-active]'))) -
+        Number(Boolean(a.element.closest('.plate[data-active]'))),
+    );
+    for (const photo of ordered) {
       if (active.size >= 2) break;
       queued.delete(photo);
       if (!eligible(photo)) continue;
@@ -100,14 +122,8 @@ export function progressiveGallery(page: HTMLElement) {
   }
   function consider(photo: Photo) {
     if (!eligible(photo)) return;
-    if (!photo.base.complete && !photo.timer && !photo.fastFailed) {
-      photo.timer = setTimeout(() => {
-        photo.timer = undefined;
-        photo.fastFailed = true;
-        consider(photo);
-      }, 6000);
-    }
-    if (!(photo.base.complete && photo.base.naturalWidth) && !photo.fastFailed) return;
+    // Start after the native base request is dispatched; do not serialize both downloads.
+    if (photo.base.loading === 'lazy') photo.base.loading = 'eager';
     if (!photo.element.hasAttribute('data-hd-ready') && !photo.hdFailed && !active.has(photo)) {
       queued.add(photo);
       drain();
@@ -123,7 +139,7 @@ export function progressiveGallery(page: HTMLElement) {
             }
             schedule();
           },
-          { rootMargin: '300px 0px' },
+          { rootMargin: '400px 0px' },
         )
       : null;
   // Legacy engines batch geometry reads once per frame, before DOM writes.
@@ -147,7 +163,6 @@ export function progressiveGallery(page: HTMLElement) {
       // Switching chapters or Room frames still releases obsolete requests.
       if (
         paused ||
-        !mobile.matches ||
         photo.element.closest('[hidden]') ||
         (page.dataset.view === 'room' && !eligible(photo))
       )
@@ -169,15 +184,15 @@ export function progressiveGallery(page: HTMLElement) {
         element,
         base: element.querySelector('.photo-base')!,
         hd: element.querySelector('.photo-hd')!,
-        retry: element.closest('.plate')!.querySelector('[data-photo-retry]')!,
+        retry: element.closest('.plate')?.querySelector('[data-photo-retry]') ?? null,
         fastFailed: false,
         hdFailed: false,
       };
       photos.set(element, photo);
+      if (!photo.base.complete) element.setAttribute('data-loading', '');
       const loaded = () => {
-        clearTimeout(photo.timer);
-        photo.timer = undefined;
         photo.fastFailed = !photo.base.naturalWidth;
+        element.removeAttribute('data-loading');
         element.toggleAttribute('data-base-ready', !photo.fastFailed);
         element.toggleAttribute('data-base-failed', photo.fastFailed);
         updateRetry(photo);
@@ -185,12 +200,13 @@ export function progressiveGallery(page: HTMLElement) {
       };
       photo.base.addEventListener('load', loaded);
       photo.base.addEventListener('error', loaded);
-      photo.retry.addEventListener('click', () => {
+      photo.retry?.addEventListener('click', () => {
         photo.fastFailed = photo.hdFailed = false;
         updateRetry(photo);
         element.removeAttribute('data-base-failed');
         const source = element.querySelector('source')!;
-        if (mobile.matches) source.srcset = source.srcset.split('?')[0] + '?retry=' + Date.now();
+        if (mobile.matches && source)
+          source.srcset = source.srcset.split('?')[0] + '?retry=' + Date.now();
         else photo.base.src = photo.base.src.split('?')[0] + '?retry=' + Date.now();
         photo.base.loading = 'eager';
         consider(photo);
@@ -202,7 +218,7 @@ export function progressiveGallery(page: HTMLElement) {
       nearby.clear();
       for (const photo of photos.values()) {
         const box = photo.element.getBoundingClientRect();
-        if (box.bottom > -300 && box.top < innerHeight + 300 && box.width > 0)
+        if (box.bottom > -400 && box.top < innerHeight + 400 && box.width > 0)
           nearby.add(photo.element);
       }
     }
@@ -213,7 +229,6 @@ export function progressiveGallery(page: HTMLElement) {
   window.addEventListener('pagehide', () => {
     paused = true;
     for (const controller of active.values()) controller.abort();
-    for (const photo of photos.values()) clearTimeout(photo.timer);
   });
   window.addEventListener('pageshow', () => {
     paused = false;

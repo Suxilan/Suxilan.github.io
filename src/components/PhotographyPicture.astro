@@ -24,6 +24,8 @@ const { entry, alt, loading = 'lazy', fetchpriority = 'auto', progressive = fals
       data-progressive={progressive || undefined}
       data-hd={progressive ? photographyHd(entry) : undefined}
       data-backup={progressive ? entry.data.preview : undefined}
+      data-desktop-hd={photographyDisplay(entry)}
+      data-desktop-backup={photographyHd(entry)}
       style={`--photo-ratio:${entry.data.imageWidth! / entry.data.imageHeight!}; --photo-lqip:url("${photographyLqip(entry)}")`}
     >
       <picture>
@@ -34,7 +36,7 @@ const { entry, alt, loading = 'lazy', fetchpriority = 'auto', progressive = fals
         />
         <img
           class="photo-base"
-          src={photographyDisplay(entry)}
+          src={photographyPreview(entry)}
           width={entry.data.imageWidth}
           height={entry.data.imageHeight}
           alt={alt}
@@ -81,6 +83,7 @@ const { entry, alt, loading = 'lazy', fetchpriority = 'auto', progressive = fals
     inset: 0;
     background: var(--photo-lqip) center/100% 100% no-repeat;
     pointer-events: none;
+    transition: opacity 220ms ease-out;
   }
   .photo-presentation picture {
     position: relative;
@@ -90,6 +93,12 @@ const { entry, alt, loading = 'lazy', fetchpriority = 'auto', progressive = fals
     display: block;
     width: 100%;
     height: auto;
+  }
+  .photo-presentation[data-loading] .photo-base {
+    opacity: 0;
+  }
+  .photo-presentation .photo-base {
+    transition: opacity 220ms ease-out;
   }
   .photo-presentation .photo-hd {
     position: absolute;
@@ -102,17 +111,14 @@ const { entry, alt, loading = 'lazy', fetchpriority = 'auto', progressive = fals
     opacity: 1;
   }
   .photo-presentation:is([data-base-ready], [data-hd-ready])::before {
-    display: none;
+    opacity: 0;
   }
   .photo-presentation[data-base-failed] .photo-base {
     opacity: 0;
   }
-  @media (min-width: 721px) {
-    .photo-presentation .photo-hd {
-      display: none;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
+    .photo-presentation::before,
+    .photo-presentation .photo-base,
     .photo-presentation .photo-hd {
       transition: none;
     }

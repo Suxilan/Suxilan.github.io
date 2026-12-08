@@ -447,6 +447,28 @@
   inset: 0;
   z-index: -2;
 }
+/* Progressive layers share the cropped banner canvas, below its title. */
+.home-gallery .chapter-index .chapter-link .photo-presentation {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.home-gallery .chapter-index .chapter-link .photo-presentation picture {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  height: 100%;
+}
+.home-gallery .chapter-index .chapter-link .photo-presentation img {
+  height: 100%;
+}
+.home-gallery .chapter-index .chapter-link .photo-presentation::before {
+  background-size: cover;
+  background-position: 50% var(--focal-y, 50%);
+}
 .chapter-link img {
   object-fit: cover;
   object-position: 50% var(--focal-y, 50%);
@@ -799,6 +821,36 @@
   object-position: var(--hero-position, 50% 52%);
   filter: blur(8px);
   transform: scale(1.03);
+}
+.threshold-fast {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+.threshold-fast img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-position, 50% 52%);
+}
+.archive-threshold[data-cover-base-ready] .threshold-fast {
+  opacity: 1;
+}
+.archive-threshold[data-cover-state='ready'] .archive-threshold__media {
+  opacity: 1;
+  transition: opacity 450ms ease-out;
+}
+@media (max-width: 680px) {
+  .threshold-fast img {
+    object-position: var(--hero-position-mobile, 53% 52%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .threshold-fast,
+  .archive-threshold[data-cover-state='ready'] .archive-threshold__media {
+    transition: none;
+  }
 }
 .archive-threshold[data-cover-state='loading'] .archive-threshold__media,
 .archive-threshold[data-cover-state='error'] .archive-threshold__media {

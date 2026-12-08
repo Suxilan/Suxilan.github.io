@@ -570,3 +570,11 @@ Owner approved a clean break: all prose lives in `src/content/articles/<slug>.md
 ## 2026-12-08 — Local Giscus CSS delivery repair
 
 Astro 7 development served the bare theme URL as an HMR JavaScript module and blocked cross-site subresources. Comments now request direct CSS in development; an exact public-stylesheet allowlist serves the three comment styles before the development guard, with Giscus-only CORS/preflight handling. Source and Studio routes retain their existing protections. Real Giscus browser verification passed in light and dark modes (expected colors, zero comment top border, no stylesheet request failures). Unit tests and production build passed; not deployed.
+
+## 2026-12-08 — All-screen progressive image delivery (local)
+
+- Release `d98c7f5` successfully deployed the unified article migration and comment-theme repair. The clean-install draft initialization failure was fixed and both remote workflows passed.
+- This follow-up changes loading rather than the approved typography or opening choreography. Home cover now preloads generated 720px / 1280px same-origin previews (approximately 26/65 KB), then fades in the unchanged final mobile/desktop source. Photography banners and desktop Wall/Room now share progressive delivery; desktop starts with the verified same-origin preview and upgrades to remote display.
+- Base images fade in over 220ms with their LQIP fading out. HD upgrades run independently of base completion, at low request priority with at most two active jobs, a 400px observation buffer, current/next Room preparation and a 30-second attempt bound. Room changes immediately on desktop as well as mobile. Per-photo retry replaces the unused global waiting/error UI. Room backing stays dark in both color modes.
+- Full verify passed (77 unit tests, 7 Studio E2E tests, production build and audits). Chromium desktop/mobile passed HD-blocked, fixture-backed HD success, Fast/Slow 3G checks; WebKit passed blocked and successful upgrade checks. Existing 23-photo blocked/fallback/normal/slow gallery regression passed. CDN fixtures test ordering and failure handling, not real CDN speed or physical WeChat performance. The final removal of dead waiting UI passed type check and rebuild.
+- No remote image changes or publication of this follow-up; owner visual and physical WeChat review remain open.

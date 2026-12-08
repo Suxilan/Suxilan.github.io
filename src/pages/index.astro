@@ -1,4 +1,6 @@
 ---
+import { getImage } from 'astro:assets';
+import coverSource from '../themes/dianchi-dusk/cover-mobile.webp';
 import { coverPreview } from '../themes/dianchi-dusk/cover-preview';
 import coverFont from '../themes/dianchi-dusk/Marcellus-Regular.woff2?url';
 import PhotographyPicture from '../components/PhotographyPicture.astro';
@@ -16,6 +18,10 @@ import {
 } from '../lib/photography';
 import { chapterNumerals } from '../data/photographyChapters';
 
+const [coverFastDesktop, coverFastMobile] = await Promise.all([
+  getImage({ src: coverSource, width: 1280, format: 'webp', quality: 72 }),
+  getImage({ src: coverSource, width: 720, format: 'webp', quality: 72 }),
+]);
 const hero = { title: 'My Wilderness', subtitle: '记录、思考、探索' };
 const allNotes = await getPublishedNotes();
 const allPhotography = await getPublishedPhotography();
@@ -91,15 +97,14 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
     rel="preload"
     as="image"
     media="(min-width: 681px)"
-    imagesrcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
-    imagesizes="max(100vw, 160svh)"
+    href={coverFastDesktop.src}
     fetchpriority="high"
   />
   <link
     slot="head"
     rel="preload"
     as="image"
-    href={defaultTheme.cover.mobile.src}
+    href={coverFastMobile.src}
     media="(max-width: 680px)"
     fetchpriority="high"
   />
@@ -112,6 +117,18 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
       <div class="threshold-screen">
         <div class="threshold-scene">
           <img class="threshold-preview" src={coverPreview} alt="" aria-hidden="true" />
+          <picture class="threshold-fast" aria-hidden="true">
+            <source media="(max-width: 680px)" srcset={coverFastMobile.src} />
+            <img
+              src={coverFastDesktop.src}
+              alt=""
+              width={1280}
+              height={855}
+              loading="eager"
+              fetchpriority="high"
+              data-hero-fast
+            />
+          </picture>
           <picture class="archive-threshold__media" aria-hidden="true">
             <source media="(max-width: 680px)" srcset={defaultTheme.cover.mobile.src} />
             <img
@@ -122,7 +139,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
               width={defaultTheme.cover.desktop.width}
               height={defaultTheme.cover.desktop.height}
               loading="eager"
-              fetchpriority="high"
+              fetchpriority="low"
               data-hero-image
             />
           </picture>
@@ -254,7 +271,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
         {
           chapters.map(({ name, href, lead }) => (
             <a class="chapter-link" href={href} data-work={lead.id}>
-              <PhotographyPicture entry={lead} alt="" />
+              <PhotographyPicture progressive entry={lead} alt="" />
               <span class="chapter-name">
                 <span class="chapter-number" aria-hidden="true">
                   {chapterNumerals[name]}
@@ -295,6 +312,9 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
 </SiteLayout>
 
 <script>
+  import { progressiveGallery } from '../scripts/progressive-gallery';
+  const gallery = document.querySelector<HTMLElement>('.home-gallery');
+  if (gallery) progressiveGallery(gallery).refresh();
   import { startCover } from '../themes/dianchi-dusk/cover-motion';
   const subtitleDelay = startCover();
   const subtitle = document.querySelector<HTMLElement>('[data-typewriter]');

@@ -20,7 +20,12 @@ export function startCover(): number {
   } catch {
     /* Storage may be disabled; a full opening is safe. */
   }
-  const cached = image.complete && image.naturalWidth > 0;
+  const fast = hero.querySelector<HTMLImageElement>('[data-hero-fast]');
+  const baseReady = () => {
+    if (fast?.naturalWidth) hero.setAttribute('data-cover-base-ready', '');
+  };
+  fast?.addEventListener('load', baseReady, { once: true });
+  if (fast?.complete) baseReady();
   hero.dataset.coverState = 'loading';
   if (!reduced) {
     hero.classList.add(returning ? 'cover-return' : 'cover-opening');
@@ -52,16 +57,16 @@ export function startCover(): number {
     }
     if (!image.naturalWidth) return;
     hero.dataset.coverState = 'ready';
-    const removePreview = () => hero.querySelector('.threshold-preview')?.remove();
-    if (reduced || cached) {
-      removePreview();
-      return;
+    const removePreview = () => {
+      hero.querySelector('.threshold-preview')?.remove();
+      hero.querySelector('.threshold-fast')?.remove();
+    };
+    if (reduced) removePreview();
+    else {
+      const media = image.closest('picture')!;
+      media.addEventListener('transitionend', removePreview, { once: true });
+      setTimeout(removePreview, 550);
     }
-    const animation = image.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 550,
-      easing: 'ease-out',
-    });
-    animation.finished.then(removePreview).catch(() => {});
   };
   image.addEventListener('load', ready, { once: true });
   image.addEventListener(

@@ -132,21 +132,6 @@
   padding-block: clamp(2rem, 4.5vw, 4rem) var(--theme-section-space);
   color: var(--theme-ink);
 }
-.gallery-status {
-  position: absolute;
-  z-index: 3;
-  max-width: 100%;
-  padding: 0.6rem 0.8rem;
-  background: var(--theme-archive-bg);
-  color: var(--theme-muted);
-  font: 400 0.8rem/1.5 var(--font-theme-text);
-}
-.gallery-status button {
-  margin-left: 0.8rem;
-  min-height: 44px;
-  color: var(--theme-dusk);
-  text-decoration: underline;
-}
 .photo-page [hidden] {
   display: none !important;
 }
@@ -377,6 +362,8 @@
 [data-view='room'] .mount {
   place-self: center;
   width: min(100%, calc(var(--aspect) * var(--stage-height)));
+  /* Room stays a dark viewing surface in both site color modes. */
+  background: #1a1a20;
 }
 [data-view='room'] figcaption {
   justify-content: center;
@@ -524,14 +511,6 @@
 @media (max-width: 720px) {
   .photo-page[data-view='room'] .plate {
     transition: none;
-  }
-  .photo-page[data-view='room'] .mount {
-    background: #1a1a20;
-  }
-  .room-stage > .gallery-status {
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
   }
 }
 

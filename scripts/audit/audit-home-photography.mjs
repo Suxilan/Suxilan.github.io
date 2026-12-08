@@ -17,11 +17,11 @@ try {
       const card = cards.nth(i);
       await card.scrollIntoViewIfNeeded();
       await page.waitForFunction(
-        (index) => document.querySelectorAll('.chapter-link img')[index].naturalWidth > 0,
+        (index) => document.querySelectorAll('.chapter-link .photo-base')[index].naturalWidth > 0,
         i,
       );
       await card.hover();
-      assert.equal(await card.locator('.photo-presentation').count(), 0);
+      assert.equal(await card.locator('.photo-presentation').count(), 1);
       const geometry = await card.evaluate((el) => {
         const outer = el.getBoundingClientRect();
         const picture = el.querySelector('picture').getBoundingClientRect();

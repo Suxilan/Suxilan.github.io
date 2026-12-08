@@ -10,6 +10,8 @@ Build a long-lived personal digital archive in which technical study, photograph
 
 The Dianchi site is live on GitHub Pages with 23 photographs across three chapters. Notes covers/summaries and themed Giscus comments shipped in `eaa1661`; the owner-approved cinematic opening and gallery exposures shipped in `ec1d742` on 2026-12-06. Both remote workflows and live smoke checks passed. Mobile chapter-label and cover-font preload follow-ups are locally verified and owner-approved for publication on 2026-12-06. The Studio and Reader have automated coverage. Owner writing-flow review and the two Studio PicList preset upload checks remain open.
 
+2026-12-08 update: `d98c7f5` deployed unified article routes, Studio authoring updates and the local comment CSS fix; both remote workflows and live route/CSS checks passed. All-screen progressive image loading and the Room backing fix are locally validated follow-ups, not yet published; physical WeChat and owner visual review remain pending.
+
 Legend: `[x]` complete, `[>]` in progress, `[ ]` not started.
 
 ## Phase 0 — Preserve and align

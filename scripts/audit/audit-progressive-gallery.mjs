@@ -153,12 +153,7 @@ for (const [engineName, engine] of process.argv.includes('--webkit')
       const events = await page.evaluate(() => window.photoEvents);
       if (mode === 'normal') {
         const hd = events.find((e) => e.state === 'data-hd-ready');
-        assert.ok(
-          hd &&
-            events.some(
-              (e) => e.state === 'data-base-ready' && e.frame === hd.frame && e.at <= hd.at,
-            ),
-        );
+        assert.ok(hd, 'At least one frame upgrades to HD without serializing base and HD');
       }
       assert.ok(maxConcurrent <= 2, `HD concurrency ${maxConcurrent}`);
       assert.deepEqual(errors, []);

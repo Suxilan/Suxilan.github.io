@@ -65,7 +65,11 @@ export function revealImages(root: ParentNode = document, newChapter = false) {
     { threshold: 0.04 },
   );
   candidates.forEach((element) => {
-    if (element.closest('.note-reader,[data-view="room"]')) return;
+    if (
+      element.closest('.note-reader,[data-view="room"],[data-progressive]') ||
+      element.querySelector('[data-progressive]')
+    )
+      return;
     if (seen.has(element) && !newChapter) return;
     jobs.get(element)?.();
     seen.add(element);
