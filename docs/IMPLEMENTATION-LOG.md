@@ -494,3 +494,79 @@ The owner approved the combined cover-opening and darkroom-exposure revision for
 - Added the actual Marcellus font URL to homepage-only preloads. This reduces late font discovery; it does not guarantee zero fallback paint on every network.
 - The reported light-mode white text was not reproduced: real toggle and reload checks at 390/1440 resolve floating navigation, Recent links and footer brand to #1e1a1d. No speculative color overrides were added.
 - Corrected the roadmap to reflect the already published motion release and owner approval; Reader and Studio acceptance remain distinct. The owner approved these follow-up fixes for publication on 2026-12-06; the release is gated by full verification and Pages deployment checks.
+
+### 2026-12-06 — Reader refinement and Studio v1.5 (local implementation)
+
+- Reader now owns its light/dark semantic colors and accepts an optional theme colophon through the registry. Legacy inline marks use mode-aware palettes, TOC labels strip Markdown emphasis, code blocks have copy feedback, and essays use modest spacing adjustments. Only identified diagrams receive dark-mode brightness reduction; photography colors are unchanged.
+- Studio defaults to a shared-pipeline Live Markdown preview, with optional proportional scroll sync and explicit production Reader compilation. Compiled refresh restores scroll through a parent-origin-checked handshake; referrer-based origin detection was rejected after Vite reload testing exposed a self-referrer race.
+- Editor/cover paste and drop stage raster images locally. External imports restrict HTTPS downloads to DNS-pinned public IPv4 destinations with bounded size/time/redirects. A pending-assets panel prepares exact paths and metadata-stripped copies, confirms one batch, and persists verified replacements per item. Concurrent writes and stale manifests are rejected. No remote upload, token handling change, website publication or automatic deletion was performed.
+- Visual acceptance and real PicList preset activation remain open. This entry describes local implementation, not owner approval or a published release.
+
+Validation: full `npm run verify` passed (7 site tests, 66 Studio unit tests, 5 browser tests, 74-page production build and all audits). The final focused browser regression also covers one-step image undo/redo, the publication-to-assets-panel handoff, preset-disabled confirmation and preserved Live/production scroll. Reader screenshots at 1440×900 and 390×844 in both modes show no horizontal overflow; CricaVPR's identified pipeline resolves to brightness(0.92) in dark mode and code copying returns the exact text. Screenshots remain ignored under `artifacts/reader-v15/` and `artifacts/studio-v15-writing.png`.
+
+### Mobile cinematic loading correction — local validation
+
+- Reproduced the published mobile cover selecting the remote 3860px candidate at DPR 3; delayed CDN delivery left only the tiny blurred placeholder.
+- Added a same-origin 1920px mobile cover with mutually exclusive mobile/desktop preloads; preserved existing focal points and desktop sources.
+- Touch devices no longer hide gallery/chapter content while awaiting decode. Mobile opening uses opacity rather than full-screen filter/scale/clip animation. A 1200ms fail-open guard releases the initial title if module startup is delayed.
+- Local Chromium iPhone 13 emulation with image CDN blocked: local cover loaded, title visible, all chapter links visible, no horizontal overflow. Unit tests (7), production build (74 pages), architecture/site/Notes/images/Studio-isolation audits pass. Not yet published or validated on a physical phone.
+
+### Photography mobile loading review — 2026-12-07 (local)
+
+- Room's load/decode wait is now bounded at 12 seconds, with a quiet loading message after 400ms, an explicit retry action on failure, and the previous frame retained while navigating. New chapters expose their first frame immediately rather than leaving every frame hidden.
+- Pending frame callbacks remain request-scoped; switching chapter/view or selecting another frame supersedes previous work. Touch Room transitions avoid the extra image-scale animation. Loading feedback overlays the stage rather than moving its controls.
+- Mobile browser verification covers delayed delivery, timeout, retry, three chapters, Wall/Room and image viewer. Screenshots are under `artifacts/mobile-review/`. This is local implementation and simulated-phone verification, not a published change or physical-device approval.
+
+### Mobile release and Reader/Studio review — 2026-12-07
+
+- Published only mobile cover/gallery fixes as `77861fb` on `main`. GitHub Build check and Pages deployment succeeded (runs 47673587280 / 47673587266). Live mobile verification with the image CDN blocked loaded the same-origin 1920px cover; gallery retry controls are present. Reader/Studio v1.5 work remains local.
+- Reader TOC now uses UI sans-serif with stronger top-level link contrast; code-copy controls sit beside the language label on the right. Article frontmatter/content has not been rewritten.
+- Studio opening a document establishes a persisted baseline: read-only navigation neither autosaves nor adds the note to the batch. Actual edits still save and enter the batch. Live preview mode switching was already working in the current implementation; a regression test now verifies the dark surface explicitly.
+- Live preview containment protects horizontal scrolling for long formulas/code; sync moved into the toolbar and is absent in review-only mode. File selection uses accessible styled controls, cover settings show a thumbnail, common workflow labels use Chinese, and outline display strips inline Markdown markers without changing source locations.
+- Added browser regression coverage for clean opening, actual-edit autosave, dark preview, horizontal formula/code scroll, sync visibility and readable outline headings. Final visual approval remains with the owner; these authoring/Reader refinements have not been published.
+
+### WeChat mobile gallery follow-up — published 2026-12-07
+
+Released `24f27ae` from the isolated mobile release worktree. Pages run 47675985255 and Build check 47675985211 succeeded. Live Chromium and WebKit phone simulations each verified all 23 Wall images and all 23 Room selections while blocking jsDelivr and forcing decode() never to resolve. Mobile previews now ship as verified generated Pages assets; no private masters or full-resolution image-bed files were uploaded/changed. The owner reported WeChat showing only the first image; normal-network simulations did not reproduce the exact device failure, so actual WeChat acceptance remains pending owner testing at `/photography/?v=24f27ae`.
+
+## 2026-12-07 — 高清手机摄影交付与即时选片
+
+- 手机采用公开 preview 原尺寸 AVIF q64/effort5；原字节 WebP 兜底，胶片条独立 160px 高 q76 WebP；未操作远端图床，未提交私有原片。
+- 23 张 AVIF：总 3,818,968 B、平均 166,042 B、最大 447,187 B；WebP：总 5,866,884 B、平均 255,082 B、最大 731,844 B；缩略图：总 138,132 B、平均 6,006 B、最大 15,096 B。AVIF 实际节省约 35%，非固定 40–55%。
+- 手机选片立即更新目标帧与高亮；150ms 延迟加载提示、请求序号保护、真实比例占位、相邻帧预载；单列重排批量写入。
+- 完整 verify 通过；Chromium/WebKit 390×844、CDN 禁用、decode 悬挂下，23 张 Wall/Room 均通过。Fast/Slow 3G 下未下载图片快速选片即时响应，最后目标帧完成约 1.6/6.2 秒（本地节流测试，含页面进入与人为图片门控，不是线上首帧 SLA）。
+- 待用户微信真机验收；模拟浏览器验证不等于真实微信内核验证。
+
+## 2026-12-07 — 摄影馆渐进交付（本地实现，未发布）
+
+- 用内联 LQIP → 540px fast WebP → 原 preview 尺寸 q82 WebP 替代移动 AVIF。高清任务限 2 个，并支持 5 秒超时后一次 CDN preview 回退；切帧取消不再需要的高清任务。原图床与母本未改动。
+- Room 先切换选中态/画面，不等待任一图片；Wall/Room 双级失败后提供局部重试；胶片条也有内联底图，断网不显示破图图标。
+- 23 张实际总量：LQIP 原字节 5,068 B、内联 data URI 7,309 B；fast 583,628 B；hd 5,104,716 B；thumb 138,132 B。未承诺固定秒开或所有屏幕点对点锐度。
+- Chromium/WebKit：23 张全图片阻断底图、23 张高清失败/超时备用源、正常三层接力与 Room 连续切换通过；Chromium Slow 3G（50 KB/s、400ms）显示过渡图并允许部分帧升级，最大高清请求并发 2；重试恢复通过。
+- 模拟缺少 IntersectionObserver/AbortController 时 23 张 fast 展示与 Room 可用；桌面确认仍选 display-2560。完整 verify 已通过；等待作者本地视觉审阅与微信真机验收，不代表已上线。
+
+## 2026-12-07 — 首页共享图片组件回归修复（本地）
+
+摄影馆新增渐进包装层误伤首页电影横幅：原图已加载，但原有负 z-index 图片被 LQIP 覆盖，新容器还改变了网格排版。非渐进用途恢复原生 picture 结构，渐进包装只在摄影馆启用。补入首页 1440/390 深浅模式回归检查，验证真实加载、图片与横幅同高、标题居中且无渐进包装残留。Chromium/WebKit 通过；尚未发布。
+
+## 2026-12-07 — 评论区视觉精修（本地，待作者审阅）
+
+移除回复区冷色底与外框，保留轻细左线；日期默认无下划线、身份标记去胶囊，收紧评论与代码块间距，统一辅助控件颜色并保留键盘焦点。仅修改主题评论 CSS，不改评论内容或交互。构建及站点审计通过；真实 Giscus iframe 的 1440/390px 深浅模式已核验背景、边框、日期、身份标签、焦点与横向溢出，尚未发布。
+
+## 2026-12-07 — 图片加载调度收口（本地验证，未发布）
+
+- Wall 改为 IntersectionObserver 300px 提前缓冲，不再在常规观察回调中逐图读取几何位置。滚出视口保留已开始的高清下载，切卷/Room 换帧仍取消失效请求；并发上限继续为 2。
+- LQIP 在构建期预模糊，移除图片组件运行时 blur/scale。23 张内联 data URI 合计由 7,309 B 降至 4,881 B，fast/hd/thumb 的尺寸和质量不变。
+- 首页封面手机端不再阻塞等待 decode，桌面等待上限 800ms，成功 load 后保持高清接管；字体、构图和动画设计未改。
+- 7 项单测、类型检查、74 页构建及架构/站点/Notes/图片引用/Studio 隔离审计通过。Chromium/WebKit 的 23 帧图片阻断、备用源回退、正常渐进接管与快速 Room 切换通过；Chromium 50 KB/s、400ms 弱网通过。
+- 新增调度回归：Chromium/WebKit 验证视口外提前请求、滚出再回不取消/不重复下载，以及 decode 悬挂时封面仍可显示。另以 CDN 阻断 + decode 悬挂复测两内核的 23 张 Wall/Room。
+- 已同步至主工作区；未发布，仍待作者视觉和微信真机复测。上述浏览器功能验证不代表真实手机帧率测量。
+
+
+## 2026-12-08 — Unified article migration
+
+Owner approved a clean break: all prose lives in `src/content/articles/<slug>.md` and routes to `/notes/<slug>/`, including paper readings, essays and photography journals. Photography retains metadata only, with optional `article` references and independent detail routes. The former split article directories and redirect map are removed. Studio uses flat IDs, kind filtering and the same poem renderer in Live and compiled previews. Earlier records of legacy route compatibility are historical and superseded. Local recovery drafts remain private; pre-existing source conflicts are preserved. Technically validated with the complete npm run verify pipeline: 74 unit tests, 7 browser E2E tests, production build and all audits passed. Content comparison preserved all original prose and all 23 photographic asset references. Nine local drafts were migrated; seven existing source conflicts remain protected. No deployment or remote image operation was performed.
+
+## 2026-12-08 — Local Giscus CSS delivery repair
+
+Astro 7 development served the bare theme URL as an HMR JavaScript module and blocked cross-site subresources. Comments now request direct CSS in development; an exact public-stylesheet allowlist serves the three comment styles before the development guard, with Giscus-only CORS/preflight handling. Source and Studio routes retain their existing protections. Real Giscus browser verification passed in light and dark modes (expected colors, zero comment top border, no stylesheet request failures). Unit tests and production build passed; not deployed.

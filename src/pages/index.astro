@@ -12,6 +12,7 @@ import {
   groupPhotographyChapters,
   photographyAccessibleTitle,
   photographyHref,
+  photographyArticleHref,
 } from '../lib/photography';
 import { chapterNumerals } from '../data/photographyChapters';
 
@@ -46,7 +47,7 @@ const datedUpdates = [
   ...allNotes
     .filter((entry) => entry.data.date && !selectedNoteIds.has(entry.id))
     .map((entry) => ({
-      type: entry.id.startsWith('papers/') ? 'Paper' : 'Note',
+      type: entry.data.kind === 'paper-reading' ? 'Paper' : 'Note',
       title: entry.data.title,
       date: entry.data.date!,
       href: noteHref(entry.id),
@@ -79,16 +80,27 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
     crossorigin="anonymous"
   />
   <script slot="head" is:inline>
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.dataset.coverPending = '';
+      setTimeout(() => delete document.documentElement.dataset.coverPending, 1200);
+    }
   </script>
   <link slot="head" rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link
     slot="head"
     rel="preload"
     as="image"
+    media="(min-width: 681px)"
     imagesrcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
     imagesizes="max(100vw, 160svh)"
+    fetchpriority="high"
+  />
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href={defaultTheme.cover.mobile.src}
+    media="(max-width: 680px)"
     fetchpriority="high"
   />
   <link slot="head" rel="stylesheet" href={defaultTheme.homepageStylesheet} />
@@ -101,6 +113,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
         <div class="threshold-scene">
           <img class="threshold-preview" src={coverPreview} alt="" aria-hidden="true" />
           <picture class="archive-threshold__media" aria-hidden="true">
+            <source media="(max-width: 680px)" srcset={defaultTheme.cover.mobile.src} />
             <img
               src={defaultTheme.cover.standard.src}
               srcset={`${defaultTheme.cover.standard.src} ${defaultTheme.cover.standard.width}w, ${defaultTheme.cover.desktop.src} ${defaultTheme.cover.desktop.width}w`}
@@ -129,7 +142,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
         <div class="threshold-register">
           {
             featuredJournal && (
-              <a class="cover-journal" href={photographyHref(featuredJournal.id)}>
+              <a class="cover-journal" href={photographyArticleHref(featuredJournal)}>
                 {featuredJournal.data.title}
               </a>
             )

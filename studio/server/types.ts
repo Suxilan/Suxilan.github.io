@@ -37,6 +37,7 @@ export type StudioDraft = {
 };
 
 export type NoteSummary = {
+  kind: NonNullable<StudioMetadata['kind']>;
   id: string;
   sourcePath: string;
   title: string;

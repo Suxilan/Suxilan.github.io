@@ -21,7 +21,6 @@ const isActive = (href: string) =>
     ? currentPath === '/'
     : href === '/notes/'
       ? currentPath.startsWith('/notes/') ||
-        currentPath.startsWith('/papers/') ||
         currentPath.startsWith('/categories/') ||
         currentPath.startsWith('/series/') ||
         currentPath.startsWith('/tags/')

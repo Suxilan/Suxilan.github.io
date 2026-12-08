@@ -1,9 +1,9 @@
 export const homeCuration = {
   selectedNotes: [
-    'papers/cricavpr',
-    'papers/netvlad',
-    'notes/attention-is-all-you-need',
-    'notes/scaled-dot-product-attention',
+    'cricavpr',
+    'netvlad',
+    'attention-is-all-you-need',
+    'scaled-dot-product-attention',
   ],
   featuredSeries: ['VPR-Series', 'VLAD族系', 'Transformer', 'DL&Math'],
   updateLimit: 7,

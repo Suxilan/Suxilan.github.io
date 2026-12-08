@@ -34,10 +34,21 @@ export function startCover(): number {
   const ready = async () => {
     if (started || !image.complete || !image.naturalWidth) return;
     started = true;
-    try {
-      await image.decode();
-    } catch {
-      /* load succeeded; retain the browser's decoded fallback. */
+    // load + naturalWidth is sufficient in mobile WebViews, where decode can hang.
+    if (!matchMedia('(max-width: 720px)').matches) {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          image.decode(),
+          new Promise<void>((resolve) => {
+            timeout = setTimeout(resolve, 800);
+          }),
+        ]);
+      } catch {
+        /* load succeeded; retain the browser's decoded fallback. */
+      } finally {
+        clearTimeout(timeout);
+      }
     }
     if (!image.naturalWidth) return;
     hero.dataset.coverState = 'ready';

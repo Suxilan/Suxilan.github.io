@@ -3,7 +3,7 @@ import { getEntry, render } from 'astro:content';
 import ReadingLayout from '../../src/layouts/ReadingLayout.astro';
 
 const slot = Astro.url.searchParams.get('slot')?.replace(/[^a-f0-9]/g, '') || '';
-const entry = slot ? await getEntry('docs', `__studio__/compiled/${slot}`) : undefined;
+const entry = slot ? await getEntry('articles', `__studio__/compiled/${slot}`) : undefined;
 const expected = Astro.url.searchParams.get('expected');
 
 if (!entry || (expected && entry.data.studioRevision !== expected)) {
@@ -20,8 +20,32 @@ const forcedMode = Astro.url.searchParams.get('mode') === 'dark' ? 'dark' : 'lig
   ><Content /></ReadingLayout
 >
 
+<span
+  id="studio-preview-bridge"
+  hidden
+  data-parent-origin={`http://127.0.0.1:${Number(process.env.STUDIO_UI_PORT) || 4331}`}></span>
+
 <script>
   import { bindPreviewFragments } from './navigation';
 
   bindPreviewFragments(document, window.location.href);
+  const parentOrigin = document.getElementById('studio-preview-bridge')?.dataset.parentOrigin || '';
+  if (parentOrigin && new URL(parentOrigin).hostname === '127.0.0.1') {
+    window.addEventListener(
+      'scroll',
+      () => parent.postMessage({ type: 'studio-scroll', top: window.scrollY }, parentOrigin),
+      { passive: true },
+    );
+    window.addEventListener('message', (event) => {
+      if (
+        event.source === parent &&
+        event.origin === parentOrigin &&
+        event.data?.type === 'studio-restore-scroll' &&
+        Number.isFinite(event.data.top)
+      ) {
+        window.scrollTo(0, event.data.top);
+        parent.postMessage({ type: 'studio-restored' }, parentOrigin);
+      }
+    });
+  }
 </script>

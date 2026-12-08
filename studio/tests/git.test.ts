@@ -17,26 +17,26 @@ describe('selected-path Git batches', () => {
   test('commits only approved Notes paths', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'suxilan-studio-git-'));
     roots.push(root);
-    await fs.mkdir(path.join(root, 'src/content/docs/notes'), { recursive: true });
-    await fs.writeFile(path.join(root, 'src/content/docs/notes/selected.md'), 'before\n');
+    await fs.mkdir(path.join(root, 'src/content/articles'), { recursive: true });
+    await fs.writeFile(path.join(root, 'src/content/articles/selected.md'), 'before\n');
     await fs.writeFile(path.join(root, 'unrelated.txt'), 'before\n');
     git(root, 'init');
     git(root, 'config', 'user.name', 'Studio Test');
     git(root, 'config', 'user.email', 'studio@example.invalid');
     git(root, 'add', '.');
     git(root, 'commit', '-m', 'fixture');
-    await fs.writeFile(path.join(root, 'src/content/docs/notes/selected.md'), 'after\n');
+    await fs.writeFile(path.join(root, 'src/content/articles/selected.md'), 'after\n');
     await fs.writeFile(path.join(root, 'unrelated.txt'), 'after\n');
 
     await createGitService(root).commit({
-      paths: ['src/content/docs/notes/selected.md'],
+      paths: ['src/content/articles/selected.md'],
       message: 'content(notes): selected fixture',
       batch: 'fixture',
       createBranch: false,
     });
 
     expect(git(root, 'show', '--pretty=', '--name-only', 'HEAD')).toBe(
-      'src/content/docs/notes/selected.md',
+      'src/content/articles/selected.md',
     );
     expect(git(root, 'status', '--short')).toContain('unrelated.txt');
   }, 15_000);

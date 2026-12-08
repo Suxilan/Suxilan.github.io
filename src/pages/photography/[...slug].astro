@@ -1,38 +1,14 @@
 ---
-import { render } from 'astro:content';
-import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import PhotographyDetailLayout from '../../layouts/PhotographyDetailLayout.astro';
 import FrameNavigation from '../../components/FrameNavigation.astro';
-import { getPhotographyStaticPaths, photographyAccessibleTitle } from '../../lib/photography';
-
+import { getPhotographyStaticPaths, photographyArticleHref } from '../../lib/photography';
 export async function getStaticPaths() {
   return getPhotographyStaticPaths();
 }
-
 const { entry, index, total, previous, next } = Astro.props;
-const navigation = { index, total, previous, next };
-const { Content, headings } = await render(entry);
 ---
 
-{
-  entry.data.format !== 'photograph' ? (
-    <ReadingLayout
-      entry={{ ...entry, data: { ...entry.data, title: photographyAccessibleTitle(entry, index) } }}
-      headings={headings}
-    >
-      <>
-        <Content />
-        <FrameNavigation {...navigation} />
-      </>
-    </ReadingLayout>
-  ) : (
-    <PhotographyDetailLayout entry={entry} index={index}>
-      {entry.body?.trim() && (
-        <div class="photo-detail__record">
-          <Content />
-        </div>
-      )}
-      <FrameNavigation {...navigation} />
-    </PhotographyDetailLayout>
-  )
-}
+<PhotographyDetailLayout entry={entry} index={index}>
+  {entry.data.article && <a href={photographyArticleHref(entry)}>阅读手记 ↗</a>}
+  <FrameNavigation index={index} total={total} previous={previous} next={next} />
+</PhotographyDetailLayout>

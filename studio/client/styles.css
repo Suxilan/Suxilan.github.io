@@ -15,6 +15,20 @@
   background: var(--studio-bg);
 }
 
+.live-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--studio-muted);
+}
+.live-sync input {
+  accent-color: var(--studio-accent-dark);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -905,7 +919,7 @@ button {
   color: var(--studio-accent-dark);
 }
 .pane-toolbar .segmented {
-  width: 230px;
+  width: auto;
 }
 .pane-toolbar .text-button {
   margin-left: auto;
@@ -1321,4 +1335,75 @@ button:disabled {
   .batch-form {
     grid-template-columns: 1fr;
   }
+}
+
+/* Compact authoring controls; keep native inputs accessible. */
+
+.tool-panel input[type='file'],
+.asset-dropzone input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--studio-muted);
+}
+input[type='file']::file-selector-button {
+  border: 1px solid var(--studio-rule);
+  border-radius: 5px;
+  padding: 0.5rem 0.75rem;
+  margin-right: 0.65rem;
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.tool-panel select {
+  border: 1px solid var(--studio-rule);
+  border-radius: 5px;
+  padding: 0.45rem 0.65rem;
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  font: inherit;
+}
+.tool-panel button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.cover-preview {
+  display: block;
+  max-width: 100%;
+  width: 200px;
+  aspect-ratio: 16 / 9;
+  background: var(--studio-panel);
+  max-height: 140px;
+  object-fit: contain;
+  object-position: left center;
+  margin-top: 0.6rem;
+}
+.file-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--studio-rule);
+  border-radius: 5px;
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.file-picker input[type='file'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-picker:focus-within {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
 }

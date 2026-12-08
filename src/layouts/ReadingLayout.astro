@@ -1,6 +1,7 @@
 ---
 import Comments from '../components/Comments.astro';
-import Colophon from '../themes/dianchi-dusk/Colophon.svg';
+import { defaultTheme } from '../themes';
+import type { ArchiveTheme } from '../themes/types';
 import SiteLayout from './SiteLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import ReadingContext from '../components/reading/ReadingContext.astro';
@@ -15,8 +16,13 @@ import '../styles/reading-shell.css';
 import '../styles/reading-prose.css';
 import '../styles/reading-units.css';
 
-const { entry, headings = [] } = Astro.props as {
+const {
+  entry,
+  headings = [],
+  theme = defaultTheme,
+} = Astro.props as {
   entry: ReadingEntry;
+  theme?: ArchiveTheme;
   headings: ReadingHeading[];
   baseHref?: string;
   forcedMode?: 'light' | 'dark';
@@ -28,12 +34,13 @@ const { baseHref, forcedMode } = Astro.props as {
 ---
 
 <SiteLayout
+  theme={theme}
   title={`${entry.data.title} | Suxilan`}
   description={entry.data.summary || entry.data.description || entry.data.title}
   baseHref={baseHref}
   forcedMode={forcedMode}
 >
-  <main class="note-reader">
+  <main class="note-reader" data-kind={entry.data.kind} data-collection={entry.collection}>
     <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
     <SiteNav variant="plain" />
     <div class="note-reader__frame">
@@ -48,10 +55,18 @@ const { baseHref, forcedMode } = Astro.props as {
           <div class="note-reader__main">
             <div class="note-content">
               <slot />
-              {entry.collection === 'docs' && <Colophon class="dianchi-mark dianchi-mark--end" />}
+              {
+                entry.collection === 'articles' && theme.readerColophon && (
+                  <span
+                    class="reader-colophon"
+                    aria-hidden="true"
+                    style={{ '--reader-colophon': 'url("' + theme.readerColophon + '")' }}
+                  />
+                )
+              }
             </div>
             {
-              entry.collection === 'docs' &&
+              entry.collection === 'articles' &&
                 !entry.data.draft &&
                 !baseHref &&
                 !Astro.url.pathname.includes('__studio__') && <Comments />
@@ -68,5 +83,7 @@ const { baseHref, forcedMode } = Astro.props as {
 <script>
   import { registerNoteCoverFallback } from '../scripts/note-cover-fallback';
 
+  import { enhanceCodeBlocks } from '../scripts/reading-code';
   registerNoteCoverFallback();
+  enhanceCodeBlocks();
 </script>

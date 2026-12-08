@@ -11,6 +11,7 @@ tags:
   - "Deep Learning"
 cover: "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2026/20260304-203351-425.png"
 coverAlt: "大模型技术|旋转位置编码"
+kind: technical-note
 ---
 
 RoPE其实两年前就听说了，但是一直没有一个契机来细致得学习它，正好赶上准备实习的日子，这里就来深入浅出一下这项技术。这里我参考了几篇知乎博客以及Gemini老师的解答。

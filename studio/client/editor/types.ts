@@ -6,6 +6,7 @@ export type EditorCommandName =
   | 'highlight'
   | 'removeHighlight'
   | 'sidenote'
+  | 'poem'
   | 'heading2'
   | 'heading3'
   | 'quote'

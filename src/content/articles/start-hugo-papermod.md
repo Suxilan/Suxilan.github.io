@@ -7,6 +7,7 @@ category: "技术笔记"
 series: "World Log"
 tags:
   - "Notes"
+kind: technical-note
 ---
 
 # 一切的开始

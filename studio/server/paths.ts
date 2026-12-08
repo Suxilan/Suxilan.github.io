@@ -2,16 +2,16 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 
 export const projectRoot = path.resolve(import.meta.dirname, '..', '..');
-export const contentRoot = path.join(projectRoot, 'src', 'content', 'docs');
+export const contentRoot = path.join(projectRoot, 'src', 'content', 'articles');
 export const studioRoot = path.join(projectRoot, '.studio');
 export const draftsRoot = path.join(studioRoot, 'drafts');
-export const renderRoot = path.join(studioRoot, 'render', 'docs', '__studio__');
+export const renderRoot = path.join(studioRoot, 'render', 'articles', '__studio__');
 export const assetsRoot = path.join(studioRoot, 'assets');
 export const failuresRoot = path.join(studioRoot, 'failures');
 
 export const assertNoteId = (id: string) => {
   const normalized = id.replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
-  if (!/^(notes|papers)\/[a-zA-Z0-9][a-zA-Z0-9_./-]*$/.test(normalized)) {
+  if (!/^[a-z0-9][a-z0-9_-]*$/.test(normalized)) {
     throw new Error('Invalid Notes identifier.');
   }
   if (normalized.split('/').includes('..')) throw new Error('Path traversal is not allowed.');

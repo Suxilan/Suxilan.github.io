@@ -1,6 +1,7 @@
+import { fromMarkdown } from 'mdast-util-from-markdown';
 import type { CollectionEntry } from 'astro:content';
 
-export type ReadingEntry = CollectionEntry<'docs'> | CollectionEntry<'photography'>;
+export type ReadingEntry = CollectionEntry<'articles'>;
 
 export type ReadingHeading = {
   depth: number;
@@ -8,13 +9,15 @@ export type ReadingHeading = {
   text: string;
 };
 
-export const getReadingBackLink = (entry: ReadingEntry) =>
-  entry.collection === 'photography'
-    ? { href: '/photography/', label: 'Photography' }
-    : { href: '/notes/', label: 'Notes' };
+export const getReadingBackLink = (_entry: ReadingEntry) => ({ href: '/notes/', label: 'Notes' });
 
 const cleanTocLabel = (text: string) => {
-  const normalized = text.replace(/\s+/g, ' ').trim();
+  const plain = (node: { type: string; value?: string; children?: unknown[] }): string =>
+    node.type === 'html'
+      ? ''
+      : (node.value ??
+        (node.children || []).map((child) => plain(child as Parameters<typeof plain>[0])).join(''));
+  const normalized = plain(fromMarkdown(text)).replace(/\s+/g, ' ').trim();
   if (!normalized.includes('\\')) return normalized;
   return normalized.split(/\s*\(/, 1)[0].trim() || 'Equation section';
 };

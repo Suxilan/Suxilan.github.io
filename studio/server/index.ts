@@ -1,3 +1,11 @@
+import {
+  stageLocalAsset,
+  readLocalAsset,
+  prepareAssetBatch,
+  uploadAssetBatch,
+} from './staged-assets.ts';
+import { fetchExternalImage } from './external-image.ts';
+import { renderLive } from './live-render.ts';
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import Fastify from 'fastify';
@@ -61,8 +69,12 @@ const waitForAstro = async () => {
 
 await app.register(multipart, { limits: { files: 1, fileSize: 30 * 1024 * 1024 } });
 await ensureStudioDirectories();
+const uploading = new Set<string>();
+const activeMutations = new Set<string>();
 
 app.addHook('onRequest', async (request, reply) => {
+  if (request.hostname !== '127.0.0.1')
+    return reply.code(403).send({ error: 'Local host required.' });
   if (!request.url.startsWith('/api/') || ['/api/health', '/api/bootstrap'].includes(request.url)) {
     return;
   }
@@ -72,6 +84,16 @@ app.addHook('onRequest', async (request, reply) => {
   if (request.headers['x-studio-token'] !== token) {
     return reply.code(401).send({ error: 'Studio session token is missing or invalid.' });
   }
+  if (uploading.size && request.method !== 'GET' && request.url !== '/api/preview-live') {
+    return reply
+      .code(409)
+      .send({ error: 'Image publishing is in progress; retry after it completes.' });
+  }
+  if (request.method !== 'GET' && request.url !== '/api/preview-live')
+    activeMutations.add(request.id);
+});
+app.addHook('onResponse', async (request) => {
+  activeMutations.delete(request.id);
 });
 
 app.setErrorHandler((error, _request, reply) => {
@@ -105,10 +127,8 @@ app.get<{ Params: { '*': string } }>('/api/notes/*', async (request) =>
   readNote(request.params['*']),
 );
 app.post<{
-  Body: { section: 'notes' | 'papers'; slug: string; kind: StudioDraft['metadata']['kind'] };
-}>('/api/notes', async (request) =>
-  createDraft(request.body.section, request.body.slug, request.body.kind),
-);
+  Body: { slug: string; kind: StudioDraft['metadata']['kind'] };
+}>('/api/notes', async (request) => createDraft(request.body.slug, request.body.kind));
 app.put<{ Params: { '*': string }; Body: StudioDraft }>('/api/drafts/*', async (request) => {
   if (request.params['*'] !== request.body.id) throw new Error('Draft identifier mismatch.');
   const saved = await saveDraft(request.body);
@@ -140,6 +160,56 @@ app.post<{
   request.body.confirm
     ? applyTaxonomy(request.body.kind, request.body.label, request.body.slug)
     : proposeTaxonomy(request.body.kind, request.body.label, request.body.slug),
+);
+
+app.get<{ Params: { '*': string } }>('/__studio/asset/*', async (request, reply) => {
+  if (request.headers['sec-fetch-site'] === 'cross-site') return reply.code(403).send();
+  const asset = await readLocalAsset(request.params['*']);
+  return reply
+    .header('Cache-Control', 'no-store')
+    .header('X-Content-Type-Options', 'nosniff')
+    .type(asset.type)
+    .send(asset.buffer);
+});
+app.post('/api/assets/stage', async (request) => {
+  const fields: Record<string, string> = {};
+  let image: { filename: string; buffer: Buffer } | undefined;
+  for await (const part of request.parts()) {
+    if (part.type === 'file') image = { filename: part.filename, buffer: await part.toBuffer() };
+    else fields[part.fieldname] = String(part.value);
+  }
+  if (!image || !['cover', 'figures'].includes(fields.role))
+    throw new Error('Choose an image and role.');
+  return stageLocalAsset({ id: fields.id, role: fields.role as 'cover' | 'figures', ...image });
+});
+app.post<{ Body: { id: string; role: 'cover' | 'figures'; url: string } }>(
+  '/api/assets/fetch-external',
+  async (request) => {
+    if (!['cover', 'figures'].includes(request.body.role)) throw new Error('Invalid image role.');
+    const buffer = await fetchExternalImage(request.body.url);
+    return stageLocalAsset({ ...request.body, filename: 'external-image', buffer });
+  },
+);
+app.post<{ Body: { draft: StudioDraft; stripMetadata: boolean } }>(
+  '/api/assets/prepare-batch',
+  async (request) => prepareAssetBatch(request.body.draft, request.body.stripMetadata !== false),
+);
+app.post<{ Body: { batchId: string; confirm: boolean } }>(
+  '/api/assets/upload-batch',
+  async (request) => {
+    if (uploading.size) throw new Error('An image batch is already running.');
+    if (activeMutations.size > 1)
+      throw new Error('Wait for current draft operations before publishing images.');
+    uploading.add(request.body.batchId);
+    try {
+      return await uploadAssetBatch(request.body.batchId, request.body.confirm);
+    } finally {
+      uploading.delete(request.body.batchId);
+    }
+  },
+);
+app.post<{ Body: { body: string } }>('/api/preview-live', async (request) =>
+  renderLive(request.body.body),
 );
 app.post('/api/assets/plan', async (request) => {
   const fields: Record<string, string> = {};

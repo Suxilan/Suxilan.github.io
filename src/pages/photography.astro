@@ -28,7 +28,10 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
         <button type="button" data-view="room" aria-pressed="false">Room</button>
       </div>
     </header>
-    <p class="gallery-status" role="status" hidden></p>
+    <div class="gallery-status" role="status" hidden>
+      <span></span>
+      <button type="button" data-retry hidden>重试</button>
+    </div>
     {
       chapters.map(({ name, works }, i) => (
         <section data-chapter-panel={name} aria-label={name} hidden={i !== 0}>
@@ -48,6 +51,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
 
 <script>
   import { imageReady, revealImages, finishExposures } from '../scripts/image-presentation';
+  import { progressiveGallery } from '../scripts/progressive-gallery';
   import { inGalleryOrder } from '../lib/galleryFrameOrder';
 
   const page = document.querySelector<HTMLElement>('.photo-page')!;
@@ -65,6 +69,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
   let current = 0;
   let room = false;
   const singleColumn = matchMedia('(max-width: 720px)');
+  const progressive = progressiveGallery(page);
 
   function fitWall() {
     const prints = panel?.querySelector<HTMLElement>('.wall-prints');
@@ -72,38 +77,24 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     const columns = prints.querySelectorAll('.wall-column');
     const focused = document.activeElement;
     // Keep touch and keyboard traversal in the same order as the single-column wall.
+    const fragments = [document.createDocumentFragment(), document.createDocumentFragment()];
     for (const plate of plates) {
       if (plate.dataset.column === undefined) continue;
-      columns[singleColumn.matches ? 0 : Number(plate.dataset.column)].append(plate);
+      fragments[singleColumn.matches ? 0 : Number(plate.dataset.column)].append(plate);
     }
+    columns.forEach((column, i) => column.append(fragments[i]));
     prints.toggleAttribute('data-single-column', singleColumn.matches);
     if (focused instanceof HTMLElement && prints.contains(focused))
       focused.focus({ preventScroll: true });
   }
 
   const status = page.querySelector<HTMLElement>('.gallery-status')!;
+  const statusText = status.querySelector('span')!;
+  const retry = status.querySelector<HTMLButtonElement>('[data-retry]')!;
   let frameRequest = 0;
   let requested = 0;
-  async function showFrame(index: number) {
-    requested = index;
-    const request = ++frameRequest;
-    const target = plates[index];
-    const image = target?.querySelector<HTMLImageElement>('.mount img');
-    if (room && image) {
-      image.loading = 'eager';
-      panel.setAttribute('aria-busy', 'true');
-      const ready = await imageReady(image);
-      if (request !== frameRequest) return;
-      if (!ready) {
-        panel.removeAttribute('aria-busy');
-        status.hidden = false;
-        status.textContent = '这张照片暂时无法加载，请选择其他照片。';
-        return;
-      }
-    }
-    panel.removeAttribute('aria-busy');
-    status.hidden = true;
-    const previous = current;
+  let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
+  function activateFrame(index: number) {
     current = index;
     plates.forEach((plate, i) => {
       plate.inert = room && i !== current;
@@ -111,7 +102,67 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       picks[i].setAttribute('aria-pressed', String(i === current));
     });
     if (room) {
-      if (previous !== index && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const pick = picks[current];
+      const rail = pick.parentElement!;
+      rail.scrollLeft +=
+        pick.getBoundingClientRect().left -
+        rail.getBoundingClientRect().left +
+        (pick.offsetWidth - rail.clientWidth) / 2;
+    }
+  }
+  async function showFrame(index: number) {
+    requested = index;
+    const request = ++frameRequest;
+    clearTimeout(feedbackTimer);
+    status.hidden = true;
+    retry.hidden = true;
+    const previous = current;
+    const target = plates[index];
+    if (room && singleColumn.matches) activateFrame(index);
+    const image = target?.querySelector<HTMLImageElement>('.photo-base');
+    progressive.refresh();
+    if (room && singleColumn.matches) {
+      panel.removeAttribute('aria-busy');
+      if (image) image.loading = 'eager';
+      for (const delta of [-1, 1]) {
+        const adjacent =
+          plates[(index + delta + plates.length) % plates.length]?.querySelector<HTMLImageElement>(
+            '.photo-base',
+          );
+        if (adjacent) {
+          adjacent.fetchPriority = 'low';
+          adjacent.loading = 'eager';
+        }
+      }
+      return;
+    }
+    if (room && image) {
+      image.loading = 'eager';
+      panel.setAttribute('aria-busy', 'true');
+      feedbackTimer = setTimeout(() => {
+        if (request !== frameRequest) return;
+        statusText.textContent = '照片加载中…';
+        status.hidden = false;
+      }, 400);
+      const ready = await imageReady(image, 12000);
+      if (request !== frameRequest) return;
+      clearTimeout(feedbackTimer);
+      if (!ready) {
+        panel.removeAttribute('aria-busy');
+        status.hidden = false;
+        statusText.textContent = '照片暂时无法加载，可重试或选择其他照片。';
+        retry.hidden = false;
+        return;
+      }
+    }
+    panel.removeAttribute('aria-busy');
+    status.hidden = true;
+    activateFrame(index);
+    if (room) {
+      if (
+        previous !== index &&
+        matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches
+      ) {
         const mount = target.querySelector<HTMLElement>('.mount');
         mount?.getAnimations().forEach((animation) => animation.cancel());
         mount?.animate([{ transform: 'scale(1.018)' }, { transform: 'none' }], {
@@ -122,19 +173,20 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
           .querySelector('figcaption')
           ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
       }
-      const nextImage =
-        plates[(current + 1) % plates.length]?.querySelector<HTMLImageElement>('.mount img');
       if (
-        nextImage &&
         !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-      )
-        nextImage.loading = 'eager';
-      const pick = picks[current];
-      const rail = pick.parentElement!;
-      rail.scrollLeft +=
-        pick.getBoundingClientRect().left -
-        rail.getBoundingClientRect().left +
-        (pick.offsetWidth - rail.clientWidth) / 2;
+      ) {
+        for (const delta of singleColumn.matches ? [-1, 1] : [1]) {
+          const adjacent =
+            plates[
+              (current + delta + plates.length) % plates.length
+            ]?.querySelector<HTMLImageElement>('.mount img');
+          if (adjacent) {
+            adjacent.fetchPriority = 'low';
+            adjacent.loading = 'eager';
+          }
+        }
+      }
     }
   }
 
@@ -150,6 +202,13 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     panels.forEach((p) => (p.hidden = p !== panel));
     plates = inGalleryOrder(panel.querySelectorAll<HTMLElement>('.plate'));
     picks = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-pick]'));
+    current = 0;
+    // A new chapter has no previous frame: expose its first frame immediately.
+    plates.forEach((plate, i) => {
+      plate.toggleAttribute('data-active', i === 0);
+      plate.inert = room && i !== 0;
+      picks[i].setAttribute('aria-pressed', String(i === 0));
+    });
     for (const link of links) {
       if (link.dataset.chapter === panel.dataset.chapterPanel)
         link.setAttribute('aria-current', 'page');
@@ -191,7 +250,15 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     }
     const button = event.target.closest<HTMLButtonElement>('button');
     if (!button) return;
-    if (button.dataset.view) {
+    if (button.hasAttribute('data-retry')) {
+      const image = plates[requested]?.querySelector<HTMLImageElement>('.mount img');
+      if (image?.complete && !image.naturalWidth) {
+        const source = image.closest('picture')?.querySelector('source');
+        if (source) source.srcset = source.srcset;
+        image.src = image.src;
+      }
+      void showFrame(requested);
+    } else if (button.dataset.view) {
       if (page.dataset.view === button.dataset.view) return;
       finishExposures(panel);
       room = button.dataset.view === 'room';
@@ -228,7 +295,8 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     if (inStrip) picks[current].focus({ preventScroll: true });
   });
   readLocation();
-  singleColumn.addEventListener('change', fitWall);
+  if (singleColumn.addEventListener) singleColumn.addEventListener('change', fitWall);
+  else singleColumn.addListener(fitWall);
   window.addEventListener('popstate', readLocation);
   viewSwitch.hidden = !panels.length;
 </script>

@@ -5,6 +5,7 @@ import {
   photographyAspect,
   photographyDisplay,
   photographyHref,
+  photographyArticleHref,
   type PhotographyEntry,
 } from '../lib/photography';
 
@@ -14,8 +15,8 @@ interface Props {
   column?: number;
 }
 const { entry, index, column } = Astro.props;
-const { title, coverAlt, place, externalUrl, imageWidth, imageHeight, format } = entry.data;
-const journal = format === 'journal';
+const { title, coverAlt, place, externalUrl, imageWidth, imageHeight, article } = entry.data;
+const journal = Boolean(article);
 const name = coverAlt || photographyAccessibleTitle(entry, index);
 const url = photographyHref(entry.id);
 ---
@@ -39,9 +40,11 @@ const url = photographyHref(entry.id);
     data-external-url={externalUrl}
   >
     <PhotographyPicture
+      progressive
       entry={entry}
       alt={name}
-      loading={index < 4 || journal ? 'eager' : 'lazy'}
+      loading={index < 2 || journal ? 'eager' : 'lazy'}
+      fetchpriority={index === 0 || journal ? 'high' : 'auto'}
     />
   </a>
   <figcaption>
@@ -54,8 +57,8 @@ const url = photographyHref(entry.id);
       )
     }
     {
-      format !== 'photograph' && (
-        <a class="journal-link" href={url}>
+      article && (
+        <a class="journal-link" href={photographyArticleHref(entry)}>
           <span class={journal ? 'room-only' : undefined}>{title} · </span>阅读手记 ↗
         </a>
       )
@@ -68,5 +71,8 @@ const url = photographyHref(entry.id);
         </a>
       )
     }
+    <button type="button" class="photo-retry" data-photo-retry hidden aria-label={`重试加载${name}`}
+      >重试</button
+    >
   </figcaption>
 </figure>

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('workspace resizing, outline, focus and narrow layouts', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /notes\/rope · PUBLIC/ }).click();
+  await page.getByRole('button', { name: /rope · PUBLIC/ }).click();
   const divider = page.getByRole('separator', { name: '编辑与预览比例' });
   await divider.focus();
   await page.keyboard.press('ArrowRight');
@@ -19,7 +19,7 @@ test('workspace resizing, outline, focus and narrow layouts', async ({ page }) =
   await expect(divider).toHaveAttribute('aria-valuenow', '50');
   await page.keyboard.press('ArrowRight');
   await page.reload();
-  await page.getByRole('button', { name: /notes\/rope · PUBLIC/ }).click();
+  await page.getByRole('button', { name: /rope · PUBLIC/ }).click();
   await expect(divider).toHaveAttribute('aria-valuenow', '52');
   await page.getByRole('button', { name: '文章大纲', exact: true }).click();
   const outline = page.getByRole('navigation', { name: '文章大纲' });

@@ -12,5 +12,5 @@
     "jsxImportSource": "preact",
     "types": ["node", "vite/client"]
   },
-  "include": ["./**/*.ts", "./**/*.tsx", "../src/content/schemas.ts", "../src/data/taxonomy.ts"]
+  "include": ["./**/*.ts", "./**/*.tsx", "../src/lib/content/schemas.ts", "../src/data/taxonomy.ts"]
 }

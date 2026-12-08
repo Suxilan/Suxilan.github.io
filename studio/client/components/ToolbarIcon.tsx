@@ -14,6 +14,7 @@ const paths: Partial<Record<EditorCommandName, string>> = {
   link: 'm10 13 4-4m-5 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 0 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0',
   image: 'M3 4h18v16H3Zm0 12 5-5 5 5 3-3 5 5M15 8h1',
   table: 'M3 4h18v16H3Zm0 5h18M3 14h18M9 4v16m6-16v16',
+  poem: 'M5 5h14M5 10h9M5 15h12M5 20h7',
   notice: 'M4 4h16v16H4Zm8 5v4m0 3v.1',
   sidenote: 'M3 5h11M3 10h11M3 15h7M18 5v14m3-14v14',
 };

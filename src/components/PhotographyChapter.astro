@@ -3,7 +3,8 @@ import PhotographyPlate from './PhotographyPlate.astro';
 import {
   photographyAccessibleTitle,
   photographyAspect,
-  photographyPreview,
+  photographyThumb,
+  photographyLqip,
   type PhotographyEntry,
 } from '../lib/photography';
 
@@ -12,11 +13,11 @@ interface Props {
 }
 const { works } = Astro.props;
 const frames = works.map((entry, index) => ({ entry, index }));
-const journals = frames.filter(({ entry }) => entry.data.format === 'journal');
+const journals = frames.filter(({ entry }) => Boolean(entry.data.article));
 const columns: (typeof frames)[] = [[], []];
 const heights = [0, 0];
 for (const frame of frames) {
-  if (frame.entry.data.format === 'journal') continue;
+  if (frame.entry.data.article) continue;
   const side = heights[0] <= heights[1] ? 0 : 1;
   columns[side].push(frame);
   heights[side] += 1 / photographyAspect(frame.entry);
@@ -63,14 +64,16 @@ for (const frame of frames) {
         data-pick={index}
         aria-label={entry.data.coverAlt || photographyAccessibleTitle(entry, index)}
       >
-        <img
-          src={photographyPreview(entry)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width={entry.data.imageWidth}
-          height={entry.data.imageHeight}
-        />
+        <span class="filmstrip-preview" style={`background-image:url("${photographyLqip(entry)}")`}>
+          <img
+            src={photographyThumb(entry)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width={entry.data.imageWidth}
+            height={entry.data.imageHeight}
+          />
+        </span>
       </button>
     ))
   }

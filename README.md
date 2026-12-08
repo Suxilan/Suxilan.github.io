@@ -17,7 +17,7 @@ A long-lived personal homepage and archive connecting technical study, photograp
 ## Structure
 
 - `src/pages/` - archive-owned routes for Home, About, Notes, Papers, Photography, search, taxonomy, and historical aliases.
-- `src/content/docs/` - Markdown/MDX technical notes and paper readings.
+- `src/content/articles/` - Markdown/MDX technical notes and paper readings.
 - `src/content/photography/` - photography journals and standalone photograph records.
 - `src/content/profile/` - validated owner-maintained profile facts.
 - `src/components/reading/` and `src/layouts/ReadingLayout.astro` - the stable professional Reader.

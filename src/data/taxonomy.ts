@@ -21,6 +21,7 @@ export const taxonomy = {
     { label: 'World Log', slug: 'world-log' },
   ],
   tags: [
+    { label: '摄影', slug: 'photography' },
     { label: 'Attention', slug: 'attention' },
     { label: 'Deep Learning', slug: 'deep-learning' },
     { label: 'Feature Aggregation', slug: 'feature-aggregation' },

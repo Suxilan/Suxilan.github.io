@@ -21,7 +21,7 @@ const runGitAt = (root: string, args: string[]) =>
 
 const allowedPath = (root: string, value: string) => {
   const normalized = value.replaceAll('\\', '/').replace(/^\/+/, '');
-  if (!normalized.startsWith('src/content/docs/') && normalized !== 'src/data/taxonomy.ts') {
+  if (!normalized.startsWith('src/content/articles/') && normalized !== 'src/data/taxonomy.ts') {
     throw new Error(`Studio cannot stage ${value}.`);
   }
   const relative = path.relative(root, path.resolve(root, normalized));

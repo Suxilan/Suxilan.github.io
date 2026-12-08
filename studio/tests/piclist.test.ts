@@ -82,7 +82,7 @@ test('allocates Shanghai timestamps per role and keeps colliding names and image
       ['figures', 'figures/2041/20410101-000000-017.svg'],
       ['figures', 'figures/2041/20410101-000000-017-02.svg'],
     ] as const) {
-      const asset = await stageAsset({ id: 'papers/test', role, filename: '结构.svg', buffer });
+      const asset = await stageAsset({ id: 'test', role, filename: '结构.svg', buffer });
       localFiles.push(asset.local);
       expect(asset.remotePath).toBe('imagebed/' + ending);
       expect(await fs.readFile(asset.local)).toEqual(buffer);

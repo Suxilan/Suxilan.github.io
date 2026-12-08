@@ -16,6 +16,7 @@ function parseImageTitle(title = '') {
     caption: metadata.caption?.trim() || labelPart.trim(),
     attribution: metadata.attr?.trim(),
     attributionLink: /^https?:\/\//i.test(metadata.attrlink || '') ? metadata.attrlink : undefined,
+    kind: metadata.kind === 'diagram' ? 'diagram' : undefined,
     width: allowedWidth.test(metadata.width || '') ? metadata.width : undefined,
   };
 }
@@ -58,6 +59,12 @@ function figureFromImage(image) {
     tagName: 'figure',
     properties: {
       className: ['content-figure'],
+      ...(data.kind ||
+      /(?:架构|流程|示意|结构图|architecture|diagram|pipeline|framework)/i.test(
+        String(imageProperties.alt || '') + ' ' + data.caption,
+      )
+        ? { 'data-figure-kind': 'diagram' }
+        : {}),
       ...(data.width ? { style: `--figure-width:${data.width}` } : {}),
     },
     children: [

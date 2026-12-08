@@ -6,7 +6,7 @@
 
 ### Notes 外部资源
 
-Notes 与论文阅读可以在 frontmatter 中维护可选的 `resources`。它们显示在文章标题信息之后，不进入正文，也不需要在页面组件中重复填写：
+Notes 与论文阅读可以在 frontmatter 中维护可选的 `resources`。文章统一存于 `src/content/articles/`。它们显示在文章标题信息之后，不进入正文，也不需要在页面组件中重复填写：
 
 ```yaml
 resources:
@@ -42,7 +42,7 @@ Photography 使用两种稳定格式，而不是为每张图临时写页面：
 - `format: journal`：有正文的摄影日志，进入统一 Reader；
 - `format: photograph`：单张摄影记录，进入以照片为主体的详情表面。
 
-索引顺序由 `order` 控制。稳定模型使用 `preview`、`display` 和可选 `externalUrl`：前两者是图床衍生图，后者是 500px 作品页。`place`、`date`、`camera`、摘要和正文均可为空；未知信息不会生成占位文案。新增照片先运行 `scripts/assets/prepare-photography-assets.mjs` 生成去 EXIF 的 1280px 列表版本和 2400px 详情版本，再经 PicList 上传并回填 URL。
+索引顺序由 `order` 控制。稳定模型使用 `preview`、`display` 和可选 `externalUrl`：前两者是图床衍生图，后者是 500px 作品页。`place`、`date`、`camera`、摘要均可为空；未知信息不会生成占位文案。新增照片先运行 `scripts/assets/prepare-photography-assets.mjs` 按 `ASSET-STRATEGY.md` 生成去 EXIF 的网页衍生图，再经 PicList 上传并回填 URL。
 
 ## 发布
 
@@ -52,6 +52,6 @@ Photography 使用两种稳定格式，而不是为每张图临时写页面：
 
 ### Comments integration
 
-The local Giscus implementation is limited to published Notes/Papers articles and About. Drafts, Studio previews, indexes and Photography are excluded. Existing About, Hugo setup, attention and matrix-calculus discussions bind to verified discussion numbers in src/data/comments.ts. New articles use the canonical pathname without its leading slash, matching the previous Hugo convention.
+The local Giscus implementation is limited to published articles under `/notes/` and About. Drafts, Studio previews, indexes and Photography are excluded. Existing About, Hugo setup, attention and matrix-calculus discussions bind to verified discussion numbers in src/data/comments.ts. New articles use the canonical pathname without its leading slash, matching the previous Hugo convention.
 
 Comments load near the end of the page. Dianchi owns separate light/dark iframe stylesheets and appearance changes synchronize through the documented Giscus message API. Stylesheets must be served with Access-Control-Allow-Origin so the cross-origin iframe can load them; GitHub Pages supports this, and local static previews need the same header. Local browser checks restored the real About comments and verified both modes at 390px and 1440px. The owner approved the local result for publication on 2026-12-05. Comments are outside the article content container so Studio preview and public article content remain identical.

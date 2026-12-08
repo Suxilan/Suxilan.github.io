@@ -8,6 +8,7 @@ series: "DL&Math"
 tags:
   - "Math"
   - "Deep Learning"
+kind: technical-note
 ---
 
 # 特征白化

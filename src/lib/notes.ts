@@ -6,9 +6,9 @@ import {
   type TaxonomyKind,
 } from '../data/taxonomy';
 
-export type NoteEntry = CollectionEntry<'docs'>;
+export type NoteEntry = CollectionEntry<'articles'>;
 
-export const noteHref = (id: string) => `/${id.replace(/\/index$/, '')}/`;
+export const noteHref = (id: string) => `/notes/${id}/`;
 
 export const coverSrc = (cover?: string) => {
   if (!cover) return undefined;
@@ -53,14 +53,11 @@ export const sortNotes = (entries: NoteEntry[]) =>
       return bTime - aTime;
     });
 
-export const getPublishedNotes = async () => sortNotes(await getCollection('docs'));
+export const getPublishedNotes = async () => sortNotes(await getCollection('articles'));
 
-export const getNotesInSection = async (section: 'notes' | 'papers') =>
-  (await getPublishedNotes()).filter((entry) => entry.id.startsWith(`${section}/`));
-
-export const getNoteStaticPaths = async (section: 'notes' | 'papers') =>
-  (await getNotesInSection(section)).map((entry) => ({
-    params: { slug: entry.id.slice(`${section}/`.length) },
+export const getNoteStaticPaths = async () =>
+  (await getPublishedNotes()).map((entry) => ({
+    params: { slug: entry.id },
     props: { entry },
   }));
 

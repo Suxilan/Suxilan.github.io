@@ -22,6 +22,16 @@ function editor(doc, anchor = 0, head = doc.length) {
   };
 }
 describe('toolbar source through the production Markdown processor', () => {
+  it('preserves poem stanzas through toolbar insertion and rendering', async () => {
+    const view = editor('第一行\n第二行\n\n下一节');
+    runEditorCommand(view, 'poem');
+    const source = view.state.doc.toString();
+    expect(source).toContain('{{< poem >}}\n\n第一行\n第二行\n\n下一节\n\n{{< /poem >}}');
+    const result = await renderer.render(source);
+    expect(result.code).toContain('field-poem');
+    expect(result.code).toContain('下一节');
+    expect(result.code).not.toContain('{{&lt;');
+  });
   it.each(['note', 'info', 'tip', 'warning', 'danger'])(
     'gives %s an accessible real label and decorative icon',
     async (type) => {

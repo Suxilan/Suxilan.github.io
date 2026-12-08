@@ -4,10 +4,10 @@ import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import { getNoteStaticPaths } from '../../lib/notes';
 
 export async function getStaticPaths() {
-  return getNoteStaticPaths('notes');
+  return getNoteStaticPaths();
 }
 
-const { entry } = Astro.props as { entry: CollectionEntry<'docs'> };
+const { entry } = Astro.props as { entry: CollectionEntry<'articles'> };
 const { Content, headings } = await render(entry);
 ---
 

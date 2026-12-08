@@ -18,6 +18,7 @@ resources:
   - label: "Code"
     href: "https://github.com/gmberton/image-retrieval"
     kind: "code"
+kind: paper-reading
 ---
 
 # All You Need to Know About Training Image Retrieval Models

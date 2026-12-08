@@ -27,6 +27,7 @@ export interface ArchiveTheme {
     focalPoint: { desktop: string; mobile: string };
   };
   homepageStylesheet: string;
+  readerColophon?: string;
   fontPreloads: ThemeFontPreload[];
   motion: {
     typewriterDelay: number;

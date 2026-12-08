@@ -154,6 +154,12 @@ export function runEditorCommand(
         placeholder: '高亮文字',
       });
     }
+    case 'poem':
+      return wrapSelection(view, {
+        before: '\n\n{{< poem >}}\n\n',
+        after: '\n\n{{< /poem >}}\n\n',
+        placeholder: '诗歌正文',
+      });
     case 'sidenote':
       return wrapSelection(view, {
         before: '\n\n{{< sidenote >}}\n',

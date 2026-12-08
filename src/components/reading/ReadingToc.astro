@@ -5,8 +5,7 @@ import { getReadingToc, type ReadingEntry, type ReadingHeading } from '../../lib
 const { headings = [], entry } = Astro.props as { headings: ReadingHeading[]; entry: ReadingEntry };
 const { baseDepth, items } = getReadingToc(headings);
 const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.data.tags.length);
-const hasCover =
-  entry.collection === 'photography' ? Boolean(entry.data.display) : Boolean(entry.data.cover);
+const hasCover = Boolean(entry.data.cover);
 ---
 
 {

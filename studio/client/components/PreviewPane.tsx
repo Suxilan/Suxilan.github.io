@@ -1,6 +1,11 @@
+import { LivePreview } from './LivePreview';
+import type { StudioDraft } from '../types';
+import type { EditorHandle } from '../editor/types';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 export function PreviewPane({
+  draft,
+  editor,
   astroPort,
   revision,
   target,
@@ -12,7 +17,10 @@ export function PreviewPane({
   onCompile,
   onMode,
   onViewport,
+  split,
 }: {
+  draft: StudioDraft;
+  editor?: EditorHandle;
   astroPort: number;
   revision: string;
   target: string;
@@ -24,7 +32,41 @@ export function PreviewPane({
   onCompile: () => void;
   onMode: (mode: 'light' | 'dark') => void;
   onViewport: (viewport: 'fit' | 'mobile' | 'tablet' | 'desktop') => void;
+  split: boolean;
 }) {
+  const [live, setLive] = useState(true);
+  const [sync, setSync] = useState(true);
+  useEffect(() => {
+    if (compiling) setLive(false);
+  }, [compiling]);
+  const production = useRef<HTMLIFrameElement>(null);
+  const scroll = useRef(0);
+  const restoring = useRef(false);
+  const busy = useRef(compiling);
+  busy.current = compiling;
+  useEffect(() => {
+    scroll.current = 0;
+  }, [target]);
+  useEffect(() => {
+    const handler = (event: MessageEvent) => {
+      if (
+        event.source === production.current?.contentWindow &&
+        event.origin === `http://127.0.0.1:${astroPort}` &&
+        event.data?.type === 'studio-scroll' &&
+        !busy.current &&
+        !restoring.current
+      )
+        scroll.current = event.data.top;
+      if (
+        event.source === production.current?.contentWindow &&
+        event.origin === `http://127.0.0.1:${astroPort}` &&
+        event.data?.type === 'studio-restored'
+      )
+        restoring.current = false;
+    };
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, [astroPort]);
   const [availableWidth, setAvailableWidth] = useState(768);
   const [reloadKey, setReloadKey] = useState(0);
   const width =
@@ -69,15 +111,23 @@ export function PreviewPane({
   return (
     <section class="preview-pane">
       <header class="pane-toolbar">
+        <div class="segmented">
+          <button class={live ? 'is-active' : ''} onClick={() => setLive(true)}>
+            Live Markdown
+          </button>
+          <button class={!live ? 'is-active' : ''} onClick={() => setLive(false)}>
+            Production Reader
+          </button>
+        </div>
         <button
           class="primary-button compile-button"
           disabled={compiling || !canCompile}
           onClick={onCompile}
         >
-          {compiling ? 'Compiling…' : 'Compile & review'}
+          {compiling ? '编译中…' : '编译预览'}
         </button>
         <span class={`preview-state ${stale ? 'is-stale' : ''}`}>
-          {!revision ? 'Not compiled' : stale ? 'Preview out of date' : 'Preview current'}
+          {!revision ? '尚未编译' : stale ? '预览待更新' : '预览已更新'}
         </span>
         <div class="segmented">
           {(['fit', 'mobile', 'tablet', 'desktop'] as const).map((item) => (
@@ -89,6 +139,16 @@ export function PreviewPane({
         <button class="mode-button" onClick={() => onMode(mode === 'light' ? 'dark' : 'light')}>
           {mode === 'light' ? 'Light' : 'Dark'}
         </button>
+        {live && split && (
+          <label class="live-sync">
+            <input
+              type="checkbox"
+              checked={sync}
+              onChange={(e) => setSync(e.currentTarget.checked)}
+            />
+            同步滚动
+          </label>
+        )}
         {src && (
           <button
             class="text-button"
@@ -100,18 +160,41 @@ export function PreviewPane({
         )}
         {src && (
           <a class="text-button" href={src} target="_blank" rel="noreferrer">
-            Open preview ↗
+            独立打开 ↗
           </a>
         )}
       </header>
       <div class="preview-stage" ref={stageRef}>
-        {src ? (
+        {live ? (
+          <div
+            class="preview-frame"
+            style={{ width: `${width * scale}px`, height: `${stageHeight}px` }}
+          >
+            <LivePreview
+              draft={draft}
+              editor={editor}
+              mode={mode}
+              width={width}
+              height={stageHeight}
+              scale={scale}
+              sync={sync && split}
+            />
+          </div>
+        ) : src ? (
           <div
             class="preview-frame"
             style={{ width: `${width * scale}px`, height: `${stageHeight}px` }}
           >
             <iframe
-              key={`${src}:${reloadKey}`}
+              key={reloadKey}
+              ref={production}
+              onLoad={() => {
+                restoring.current = true;
+                production.current?.contentWindow?.postMessage(
+                  { type: 'studio-restore-scroll', top: scroll.current },
+                  `http://127.0.0.1:${astroPort}`,
+                );
+              }}
               title="Production Reader preview"
               src={src}
               style={{
@@ -124,7 +207,7 @@ export function PreviewPane({
         ) : (
           <div class="preview-awaiting">
             <span>Production Reader</span>
-            <strong>Preview waits for compilation.</strong>
+            <strong>编译后显示生产阅读器。</strong>
             <p>
               Drafts autosave independently. Compile with Ctrl/⌘+Enter to view the production
               Reader.

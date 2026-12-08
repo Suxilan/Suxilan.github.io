@@ -1,9 +1,10 @@
+import { hasLocalAssets } from '../shared-assets.ts';
 import { createHash } from 'node:crypto';
 import { atomicWrite } from './atomic-write.ts';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { parseDocument, YAMLMap } from 'yaml';
-import { createDocsSchema } from '../../src/content/schemas.ts';
+import { createArticleSchema } from '../../src/lib/content/schemas.ts';
 import { registerTaxonomyItem, taxonomy, type TaxonomyKind } from '../../src/data/taxonomy.ts';
 import {
   assertNoteId,
@@ -115,6 +116,7 @@ export const listNotes = async () => {
         id,
         sourcePath: path.relative(projectRoot, file).replaceAll('\\', '/'),
         title: metadata.title,
+        kind: metadata.kind || 'technical-note',
         description: metadata.summary || metadata.description || '',
         category: metadata.category || '',
         series: metadata.series || '',
@@ -138,6 +140,7 @@ export const listNotes = async () => {
         id: draft.id,
         sourcePath: draft.sourcePath,
         title: draft.metadata.title || 'Untitled Studio draft',
+        kind: draft.metadata.kind || 'technical-note',
         description: draft.metadata.summary || draft.metadata.description || '',
         category: draft.metadata.category || '',
         series: draft.metadata.series || '',
@@ -176,12 +179,8 @@ export const readNote = async (id: string): Promise<StudioDraft> => {
   };
 };
 
-export const createDraft = async (
-  section: 'notes' | 'papers',
-  slug: string,
-  kind: StudioMetadata['kind'],
-) => {
-  const id = assertNoteId(`${section}/${slug}`);
+export const createDraft = async (slug: string, kind: StudioMetadata['kind']) => {
+  const id = assertNoteId(slug);
   if (await findSource(id)) throw new Error('A content file already uses this identifier.');
   try {
     await fs.access(draftPath(id));
@@ -210,7 +209,7 @@ export const createDraft = async (
 };
 
 export const validateDraft = (draft: StudioDraft) => {
-  const result = createDocsSchema().safeParse(draft.metadata);
+  const result = createArticleSchema().safeParse(draft.metadata);
   if (result.success) return { valid: true, issues: [] as string[] };
   return {
     valid: false,
@@ -273,6 +272,8 @@ export const writeDraftToProject = async (id: string, publicationCandidate: bool
   const draft = await readNote(id);
   const validation = validateDraft(draft);
   if (!validation.valid) throw new Error(validation.issues.join('\n'));
+  if (hasLocalAssets(draft.body, draft.metadata.cover))
+    throw new Error('Complete image publishing before writing this article to the project.');
   const current = await findSource(id);
   if (current) {
     const raw = await fs.readFile(current.file, 'utf8');

@@ -1,10 +1,50 @@
 import { readFile, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { parse } from 'yaml';
 import path from 'node:path';
 import process from 'node:process';
 
 const root = process.cwd();
 const sourceRoot = path.join(root, 'src');
 const failures = [];
+
+// Article identity is a flat slug; neither a folder nor a redirect map determines its route.
+for (const legacy of [
+  'src/content/docs',
+  'src/pages/papers',
+  'src/pages/[...legacy].astro',
+  'src/data/routeAliases.ts',
+]) {
+  if (existsSync(path.join(root, legacy)))
+    failures.push(`${legacy}: obsolete article structure remains`);
+}
+const articleRoot = path.join(sourceRoot, 'content', 'articles');
+const articleIds = new Set();
+for (const entry of await readdir(articleRoot, { withFileTypes: true })) {
+  if (entry.isDirectory() || !/^[a-z0-9][a-z0-9_-]*\.(md|mdx)$/.test(entry.name)) {
+    failures.push(`articles/${entry.name}: article sources must be flat slug files`);
+    continue;
+  }
+  const slug = entry.name.replace(/\.(md|mdx)$/, '');
+  if (articleIds.has(slug)) failures.push(`articles/${slug}: duplicate slug`);
+  articleIds.add(slug);
+  const source = await readFile(path.join(articleRoot, entry.name), 'utf8');
+  const matter = parse(
+    source.replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] || '',
+  );
+  if (matter?.route || matter?.permalink || matter?.aliases)
+    failures.push(`articles/${slug}: custom routes are forbidden`);
+}
+for (const name of await readdir(path.join(sourceRoot, 'content', 'photography'))) {
+  const source = await readFile(path.join(sourceRoot, 'content', 'photography', name), 'utf8');
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\s*([\s\S]*)$/);
+  const matter = parse(match?.[1] || '');
+  if (!match || match[2].trim()) failures.push(`photography/${name}: prose belongs in articles`);
+  if (matter?.article && !articleIds.has(matter.article))
+    failures.push(`photography/${name}: missing article ${matter.article}`);
+  if (matter && ('format' in matter || 'category' in matter))
+    failures.push(`photography/${name}: use chapter and optional article`);
+}
 
 const walk = async (directory) => {
   const entries = await readdir(directory, { withFileTypes: true });

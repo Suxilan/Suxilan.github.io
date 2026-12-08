@@ -20,7 +20,7 @@
 
 | 档位 | 新导出长边上限 | WebP 质量 | 使用位置 |
 | --- | ---: | ---: | --- |
-| preview | 1440 | 86 | 手机精选、展厅及胶片条 |
+| preview | 1440 | 86 | 公开派生源；不直接用于手机 Wall/Room 或胶片条 |
 | display | 2560 | 91 | 桌面精选、Room、Wall、详情与灯箱 |
 | hero | 2560、3860 | 90 | 首页桌面封面 |
 | hero-mobile | 1440 | 88 | 首页手机封面，使用单独审核的构图 |
@@ -40,3 +40,30 @@ Studio 文章上传先按上海年份与毫秒时间戳暂存，再核验具名�
 Studio 使用具名预设，真实上传需通过预设实测门禁。人工上传后在云端管理刷新目录，并核对路径、Blob SHA、大小与公网链接。旧路径清理需要单独审批，按精确清单执行。[冻结映射](plans/IMAGEBED-LIBRARY-MAPPING.md) · [细则与验收](plans/IMAGEBED-LIBRARY-RULES.md)
 
 2026-12-05 新增 16 幅摄影作品的 32 个公开 WebP。本站对应记录固定到图床提交 `abae0e55344a4a56ebbfe4059a21b801f1cad9f8`，三个摄影卷共 23 幅。
+
+### Mobile opening delivery correction (2026-12-07)
+
+The Dianchi theme includes one bounded same-origin cover derivative, `src/themes/dianchi-dusk/cover-mobile.webp` (1920 × 1282, 459640 bytes). It is generated from the existing private `src/assets/background.jpg` with Sharp auto-rotation, width 1920 without enlargement, WebP quality 90 and smartSubsample; metadata is stripped. No new crop or colour treatment is applied. This deliberate theme-asset exception prevents the mobile opening from depending on a separate CDN connection and a 3860px download. Desktop photography and gallery masters remain in the image bed. Do not generalize this exception into mirroring the gallery.
+
+### Mobile gallery delivery — 2026-12-07
+
+The previous restriction against gallery deployment copies is superseded for published **preview** variants only. The 23 existing, already-public 1440px WebP previews (5,866,884 bytes total) now ship as generated Pages assets under `/images/gallery/<content-hash>.webp`. This removes the separate CDN connection from mobile Wall/Room and filmstrips; display/full-size URLs and private masters remain unchanged.
+
+`src/data/photography-delivery.json` records the exact approved source URL, SHA-256 and byte count. `npm run assets:gallery` verifies or downloads only those bytes; clean builds fail if a required preview is missing or mismatched. Verified source copies remain byte-identical. Generated source copies and delivery derivatives are ignored by Git and can be rebuilt from public sources. New or changed works require updating the manifest from their already-reviewed published previews. No remote image upload, replacement or deletion is part of this process.
+
+### 手机渐进交付规范（2026-12-07 修订，替代 AVIF 主图方案）
+
+远端 preview/display 与私有母本边界不变。构建期只读取 SHA-256 校验过的公开 preview，不操作远端图床；派生目录与 `.cache/gallery-lqip.json` 均被 Git 忽略、可重建。
+
+| 层级 | 参数 | 用途 |
+| --- | --- | --- |
+| LQIP | 宽 32px，构建期 blur(1.5)，WebP q45 | 构建映射中的 data URI，内联主画面和胶片底图，无额外请求或运行时 CSS 模糊 |
+| fast | 长边 540px，WebP q72 | 手机首先加载的完整构图 |
+| hd | 保留 preview 实际尺寸，WebP q82 | 视口内或当前 Room 帧后台升级，最多 2 个并发任务 |
+| thumb | 高 160px，WebP q76 | 胶片条专用 |
+
+所有派生均旋正、去元数据、保持比例、不放大；WebP smartSubsample/effort6。来源是长边 1440px，不保证竖图宽 1440px，也不能从已压缩预览恢复母本细节。质量/体积与解码速度需要实测，不承诺固定 0.3 秒、硬件解码或点对点覆盖所有手机。
+
+手机第一帧（或手记）eager/high、第二帧 eager、其余 lazy。点击立即切换当前帧和胶片选中态，不等待高清。Wall 使用 IntersectionObserver 的 300px 提前缓冲维护升级集合，常规滚动不扫描几何位置；旧内核才以 requestAnimationFrame 合并位置读取。过渡图就绪后排队升级；过渡图 6 秒未就绪也允许高清补救。高清同源请求 5 秒失败/超时后，使用已发布 CDN preview 再试一次。Wall 图片滚出缓冲区只撤销排队任务，已开始的下载继续完成，避免来回滚动重复下载；切换章节、Room 当前帧或离开页面仍取消无用请求。高清失败保留过渡图；两级都失败才显示帧内克制重试。高清成功 300ms 淡入，reduced-motion 直接呈现；fast 或高清就绪即隐藏 LQIP 层。
+
+桌面仍用 display（2560px），享有 LQIP 兜底；灯箱继续按需使用远端 display。本轮待本地故障测试和作者视觉验收，不代表已发布或微信真机验收完成。

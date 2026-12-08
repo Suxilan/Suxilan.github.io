@@ -1,8 +1,8 @@
 .note-reader {
   min-height: 100vh;
   overflow-x: clip;
-  color: var(--theme-ink);
-  background: var(--theme-reader-bg);
+  color: var(--reader-ink);
+  background: var(--reader-bg);
 }
 
 .reading-progress {
@@ -19,7 +19,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, var(--theme-dusk), var(--theme-tide));
+  background: linear-gradient(90deg, var(--reader-accent), var(--reader-link));
   transform: scaleX(0);
   transform-origin: left center;
 }
@@ -49,9 +49,9 @@
 }
 
 .note-context {
-  width: min(100%, var(--theme-reading-width));
+  width: min(100%, var(--reader-width));
   margin: 0 auto clamp(2.4rem, 4vw, 3.6rem);
-  color: color-mix(in srgb, var(--theme-ink) 62%, transparent);
+  color: color-mix(in srgb, var(--reader-ink) 62%, transparent);
   font: 0.69rem/1.6 var(--font-metadata);
 }
 
@@ -63,11 +63,11 @@
   gap: 2rem;
   align-self: start;
   max-height: calc(100vh - 7rem);
-  color: color-mix(in srgb, var(--theme-ink) 62%, transparent);
+  color: color-mix(in srgb, var(--reader-ink) 62%, transparent);
   font: 0.69rem/1.6 var(--font-metadata);
   transition:
     opacity 0.32s ease,
-    transform 0.42s var(--theme-ease),
+    transform 0.42s var(--reader-ease),
     visibility 0.32s ease;
 }
 
@@ -80,7 +80,7 @@
 
 .note-context__back {
   display: inline-block;
-  color: var(--theme-tide);
+  color: var(--reader-link);
   font-weight: 800;
   text-decoration: none;
 }
@@ -89,7 +89,7 @@
   margin: 0;
 }
 .note-header__meta dt {
-  color: var(--theme-dusk);
+  color: var(--reader-accent);
   font-weight: 800;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -113,33 +113,34 @@
 .note-toc__contents > p {
   margin: 0;
   padding: 0 0 0.8rem;
-  color: var(--theme-dusk);
+  color: var(--reader-accent);
   font-weight: 800;
   letter-spacing: 0.045em;
   text-transform: uppercase;
 }
 .note-toc__contents nav {
   display: grid;
-  border-left: 1px solid var(--theme-line);
+  border-left: 1px solid var(--reader-line);
 }
 .note-toc a {
+  font-family: var(--font-ui);
   position: relative;
   padding: 0.46rem 0 0.46rem 0.85rem;
-  color: color-mix(in srgb, var(--theme-ink) 58%, transparent);
+  color: color-mix(in srgb, var(--reader-ink) 82%, transparent);
   line-height: 1.52;
   text-decoration: none;
 }
 .note-toc a.is-nested {
   padding-left: 1.65rem;
   font-size: 0.65rem;
-  color: color-mix(in srgb, var(--theme-ink) 48%, transparent);
+  color: color-mix(in srgb, var(--reader-ink) 68%, transparent);
 }
 .note-toc a:hover,
 .note-toc a:focus-visible,
 .note-toc a.is-active {
   margin-left: -1px;
-  border-left: 2px solid var(--theme-dusk);
-  color: var(--theme-tide);
+  border-left: 2px solid var(--reader-accent);
+  color: var(--reader-link);
 }
 .note-toc a.is-active {
   font-weight: 760;
@@ -153,14 +154,14 @@
 .note-toc__record {
   flex: none;
   padding-top: 1.15rem;
-  border-top: 1px solid var(--theme-line);
+  border-top: 1px solid var(--reader-line);
 }
 .reading-taxonomy > div {
   display: grid;
   gap: 0.38rem;
 }
 .reading-taxonomy dt {
-  color: var(--theme-dusk);
+  color: var(--reader-accent);
   font-weight: 800;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -173,13 +174,13 @@
 }
 .reading-taxonomy a {
   padding: 0;
-  color: color-mix(in srgb, var(--theme-ink) 64%, transparent);
+  color: color-mix(in srgb, var(--reader-ink) 64%, transparent);
 }
 .reading-taxonomy a:hover,
 .reading-taxonomy a:focus-visible {
   margin: 0;
   border: 0;
-  color: var(--theme-tide);
+  color: var(--reader-link);
 }
 
 .note-taxonomy-mobile {
@@ -190,7 +191,7 @@
   min-width: 0;
 }
 .note-header {
-  width: min(100%, var(--theme-reading-width));
+  width: min(100%, var(--reader-width));
   margin-inline: auto;
   padding: 0 0 clamp(1.5rem, 2.5vw, 2.2rem);
   font-family: var(--font-reader-body);
@@ -198,7 +199,7 @@
 .note-header h1 {
   max-width: 18ch;
   margin: 0;
-  color: var(--theme-ink);
+  color: var(--reader-ink);
   font-family: var(--font-reader-heading);
   font-size: clamp(2.45rem, 4.1vw, 3.8rem);
   font-weight: 690;
@@ -209,7 +210,7 @@
 .note-header__deck {
   max-width: 39rem;
   margin-top: 1.6rem;
-  color: color-mix(in srgb, var(--theme-ink) 70%, transparent);
+  color: color-mix(in srgb, var(--reader-ink) 70%, transparent);
   font-size: clamp(1rem, 1.2vw, 1.08rem);
   line-height: 1.86;
 }
@@ -219,8 +220,8 @@
   gap: 0.7rem 1.6rem;
   margin-top: clamp(2rem, 4vw, 3.2rem);
   padding-top: 1.1rem;
-  border-top: 1px solid var(--theme-line);
-  color: color-mix(in srgb, var(--theme-ink) 60%, transparent);
+  border-top: 1px solid var(--reader-line);
+  color: color-mix(in srgb, var(--reader-ink) 60%, transparent);
   font: 0.68rem/1.45 var(--font-metadata);
 }
 .note-header__meta > div {
@@ -232,7 +233,7 @@
 }
 .note-header__meta dd {
   margin: 0;
-  color: color-mix(in srgb, var(--theme-ink) 74%, transparent);
+  color: color-mix(in srgb, var(--reader-ink) 74%, transparent);
 }
 
 .note-header__resources {
@@ -247,8 +248,8 @@
   align-items: center;
   min-height: 2.25rem;
   padding: 0.42rem 0.72rem;
-  border: 1px solid var(--theme-line-strong);
-  color: color-mix(in srgb, var(--theme-ink) 76%, transparent);
+  border: 1px solid var(--reader-line-strong);
+  color: color-mix(in srgb, var(--reader-ink) 76%, transparent);
   font: 750 0.68rem/1.25 var(--font-metadata);
   letter-spacing: 0.025em;
   text-decoration: none;
@@ -259,12 +260,12 @@
 }
 .note-header__resources a:hover,
 .note-header__resources a:focus-visible {
-  border-color: var(--theme-tide);
-  color: var(--theme-tide);
+  border-color: var(--reader-link);
+  color: var(--reader-link);
   transform: translateY(-1px);
 }
 .note-header__resources i {
-  color: var(--theme-dusk);
+  color: var(--reader-accent);
   font-style: normal;
 }
 
@@ -283,13 +284,13 @@
   }
   .note-taxonomy-mobile {
     display: block;
-    width: min(100%, var(--theme-reading-width));
+    width: min(100%, var(--reader-width));
     margin: 0 auto;
   }
   .note-taxonomy-mobile .reading-taxonomy {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem 1.5rem;
-    color: color-mix(in srgb, var(--theme-ink) 62%, transparent);
+    color: color-mix(in srgb, var(--reader-ink) 62%, transparent);
     font: 0.68rem/1.55 var(--font-metadata);
   }
 }
@@ -326,4 +327,46 @@
   .note-toc {
     transition: none;
   }
+}
+/* Reader-owned semantics: independent of the selected homepage's visual vocabulary. */
+.note-reader {
+  --reader-bg: #f7f3ee;
+  --reader-surface: #efe8e0;
+  --reader-ink: #1e1a1d;
+  --reader-line: rgb(30 26 29 / 0.12);
+  --reader-line-strong: rgb(30 26 29 / 0.24);
+  --reader-accent: #a7533d;
+  --reader-link: #804537;
+  --reader-width: 46rem;
+  --reader-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-mode='dark'] .note-reader {
+  --reader-bg: #101016;
+  --reader-surface: #17161e;
+  --reader-ink: #efe7e0;
+  --reader-line: rgb(239 231 224 / 0.12);
+  --reader-line-strong: rgb(239 231 224 / 0.24);
+  --reader-accent: #e49578;
+  --reader-link: #d9a494;
+}
+.reader-colophon {
+  display: block;
+  width: 115px;
+  height: 62px;
+  margin: 3rem auto 0;
+  opacity: 0.45;
+  background: currentColor;
+  mask: var(--reader-colophon) center / contain no-repeat;
+}
+.note-reader[data-kind='essay'] .note-content {
+  line-height: 2;
+}
+.note-reader[data-kind='essay'] .note-content p {
+  margin-block: 1.5em;
+}
+.note-reader[data-kind='essay'] .note-content > p:first-child {
+  font-size: 1.06em;
+}
+.note-reader[data-kind='essay'] .note-content blockquote {
+  border-left-width: 1px;
 }

@@ -34,6 +34,7 @@ const groups: Array<Array<[EditorCommandName, string]>> = [
   [
     ['notice', '提示块类型'],
     ['sidenote', '边注'],
+    ['poem', '诗歌 / 散文诗'],
     ['footnote', '脚注'],
     ['horizontalRule', '分隔线'],
   ],

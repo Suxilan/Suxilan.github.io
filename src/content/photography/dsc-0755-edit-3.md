@@ -1,7 +1,5 @@
 ---
-kind: photograph
-format: photograph
-category: Horizons
+chapter: Horizons
 order: 4
 sourceOriginalName: "_DSC0755-编辑-3.jpg"
 sourceAssetId: "_DSC0755-编辑-3"

@@ -5,10 +5,12 @@ import remarkMath from 'remark-math';
 import remarkLegacyHugo from './src/plugins/remark-legacy-hugo.mjs';
 import rehypeReadingAssets from './src/plugins/rehype-reading-assets.mjs';
 import { studioPreviewIntegration } from './studio/astro-integration.mjs';
+import { commentThemeHeadersPlugin } from './src/integrations/comment-theme-headers.mjs';
 
 export default defineConfig({
   site: 'https://suxilan.github.io',
   publicDir: './astro-public',
+  vite: { plugins: [commentThemeHeadersPlugin()] },
   // Give each Studio server a separate dependency cache (Astro's .astro store is still shared).
   ...(process.env.STUDIO_MODE === '1'
     ? { cacheDir: `./.studio/cache/astro-${Number(process.env.STUDIO_ASTRO_PORT) || 4321}` }

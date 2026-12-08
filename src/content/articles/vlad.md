@@ -11,6 +11,7 @@ tags:
   - "Feature Aggregation"
 cover: "https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/covers/2026/20260126-010017-000.png"
 coverAlt: "从Vlad到NetVLAD的数学范式到工程改良"
+kind: technical-note
 ---
 
 # 前言
@@ -212,7 +213,7 @@ $$
 
 {{< notice info>}}
 
-在实际使用NetVLAD的时候，不必完全追寻其VLAD的理论范式（这里涉及NetVLAD的 $w, b, c$ [解耦问题](/papers/netvlad/#methodology)）。当输入特征使用了LN或者白化的时候通常也不太需要进行Input L2-norm，首先对于LN
+在实际使用NetVLAD的时候，不必完全追寻其VLAD的理论范式（这里涉及NetVLAD的 $w, b, c$ [解耦问题](/notes/netvlad/#methodology)）。当输入特征使用了LN或者白化的时候通常也不太需要进行Input L2-norm，首先对于LN
 $$
 LN(x) = \frac{x - \mu}{\sigma} \cdot \gamma + \beta
 $$

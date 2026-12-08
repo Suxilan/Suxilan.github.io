@@ -1,7 +1,5 @@
 ---
-kind: photograph
-format: photograph
-category: Footprints
+chapter: Footprints
 order: 22
 sourceOriginalName: "DSC_0077-HDR.jpg"
 sourceAssetId: "DSC_0077-HDR"

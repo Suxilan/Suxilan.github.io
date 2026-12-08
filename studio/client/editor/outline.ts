@@ -19,6 +19,9 @@ export function documentOutline(source: string): OutlineHeading[] {
         .replace(/^#{1,6}\s+/, '')
         .replace(/\n[=-]+\s*$/, '')
         .replace(/\s+#+\s*$/, '')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/(`+)(.*?)\1/g, '$2')
+        .replace(/\*\*|__|~~|\*/g, '')
         .trim();
       headings.push({ text, level: Number(match[1]), from: node.from, line: line + 1 });
     },

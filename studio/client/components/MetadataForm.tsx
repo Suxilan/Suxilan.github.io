@@ -14,11 +14,13 @@ const resourceKinds = [
 ] as const;
 
 export function MetadataForm({
+  onStageCover,
   value,
   taxonomy,
   onChange,
   onTaxonomyApplied,
 }: {
+  onStageCover: (file: File) => Promise<void>;
   value: StudioMetadata;
   taxonomy: Taxonomy;
   onChange: (value: StudioMetadata) => void;
@@ -39,11 +41,11 @@ export function MetadataForm({
         <p>修改自动保存为本地草稿。写入项目与上线发布是独立操作。</p>
       </div>
       <label class="field field--wide">
-        <span>Title</span>
+        <span>标题</span>
         <input value={value.title} onInput={(event) => set('title', event.currentTarget.value)} />
       </label>
       <label class="field field--wide">
-        <span>Summary</span>
+        <span>摘要</span>
         <textarea
           rows={2}
           value={value.summary || value.description || ''}
@@ -51,19 +53,19 @@ export function MetadataForm({
         />
       </label>
       <label class="field">
-        <span>Kind</span>
+        <span>内容类型</span>
         <select
           value={value.kind || ''}
           onChange={(event) => set('kind', event.currentTarget.value)}
         >
-          <option value="">Unspecified</option>
+          <option value="">未指定</option>
           {kinds.map((kind) => (
             <option value={kind}>{kind}</option>
           ))}
         </select>
       </label>
       <label class="field">
-        <span>Date</span>
+        <span>日期</span>
         <input
           type="datetime-local"
           value={value.date ? String(value.date).slice(0, 16) : ''}
@@ -71,31 +73,31 @@ export function MetadataForm({
         />
       </label>
       <label class="field">
-        <span>Category</span>
+        <span>分类</span>
         <select
           value={value.category || ''}
           onChange={(event) => set('category', event.currentTarget.value || undefined)}
         >
-          <option value="">None</option>
+          <option value="">无</option>
           {taxonomy.categories.map((item) => (
             <option value={item.label}>{item.label}</option>
           ))}
         </select>
       </label>
       <label class="field">
-        <span>Series</span>
+        <span>系列</span>
         <select
           value={value.series || ''}
           onChange={(event) => set('series', event.currentTarget.value || undefined)}
         >
-          <option value="">None</option>
+          <option value="">无</option>
           {taxonomy.series.map((item) => (
             <option value={item.label}>{item.label}</option>
           ))}
         </select>
       </label>
       <div class="field field--wide">
-        <span>Tags</span>
+        <span>标签</span>
         <input
           aria-label="筛选标签"
           placeholder="搜索已有标签…"
@@ -125,14 +127,48 @@ export function MetadataForm({
         <TaxonomyPanel onApplied={onTaxonomyApplied} />
       </div>
       <label class="field field--wide">
-        <span>Cover URL</span>
+        <span>封面地址 · 支持粘贴 / 拖入图片</span>
+        <div
+          class="asset-dropzone"
+          tabIndex={0}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer?.files[0];
+            if (f) void onStageCover(f);
+          }}
+          onPaste={(e) => {
+            const f = e.clipboardData?.files[0];
+            if (f) {
+              e.preventDefault();
+              void onStageCover(f);
+            }
+          }}
+        >
+          选择、拖入或粘贴封面
+          <span class="file-picker">
+            选择封面
+            <input
+              aria-label="暂存封面"
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const f = e.currentTarget.files?.[0];
+                if (f) void onStageCover(f);
+              }}
+            />
+          </span>
+        </div>
         <input
           value={value.cover || ''}
           onInput={(event) => set('cover', event.currentTarget.value || undefined)}
         />
+        {value.cover && (
+          <img class="cover-preview" src={value.cover} alt={value.coverAlt || '封面预览'} />
+        )}
       </label>
       <label class="field field--wide">
-        <span>Cover alt</span>
+        <span>封面说明</span>
         <input
           value={value.coverAlt || ''}
           onInput={(event) => set('coverAlt', event.currentTarget.value || undefined)}
@@ -140,7 +176,7 @@ export function MetadataForm({
       </label>
       <div class="resource-editor field--wide">
         <div class="field-heading">
-          <span>External resources</span>
+          <span>外部资源</span>
           <button
             type="button"
             class="text-button"

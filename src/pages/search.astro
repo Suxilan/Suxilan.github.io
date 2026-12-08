@@ -1,16 +1,17 @@
 ---
 import PlainPageLayout from '../layouts/PlainPageLayout.astro';
 import { getPublishedNotes, noteHref } from '../lib/notes';
-import { getPublishedPhotography, photographyHref } from '../lib/photography';
 import '../styles/search.css';
 
 const notes = (await getPublishedNotes()).map((entry) => ({
   type:
     entry.data.kind === 'essay' || entry.data.category === '随笔'
       ? '随笔'
-      : entry.id.startsWith('papers/')
+      : entry.data.kind === 'paper-reading'
         ? '论文阅读'
-        : '笔记',
+        : entry.data.kind === 'photo-journal'
+          ? '摄影手记'
+          : '笔记',
   title: entry.data.title,
   summary: entry.data.summary || entry.data.description || '',
   taxonomy: [entry.data.category, entry.data.series, ...(entry.data.tags ?? [])]
@@ -18,27 +19,7 @@ const notes = (await getPublishedNotes()).map((entry) => ({
     .join(' '),
   href: noteHref(entry.id),
 }));
-const photographs = (await getPublishedPhotography()).flatMap((entry) => {
-  const prose = (entry.body || '')
-    .replace(/!\[[^\]]*\]\([^\n]*\)/g, '')
-    .replace(/\{\{<[^>]*>\}\}/g, '')
-    .replace(/^#+[^\n]*$/gm, '')
-    .trim();
-  if (!prose) return [];
-  const title = entry.data.title || entry.data.description || prose.split('\n')[0].slice(0, 48);
-  return [
-    {
-      type: entry.data.format === 'photograph' ? '拍摄记录' : '摄影手记',
-      title,
-      summary: entry.data.summary || entry.data.description || '',
-      taxonomy: [entry.data.place, entry.data.series, ...(entry.data.tags || []), prose]
-        .filter(Boolean)
-        .join(' '),
-      href: photographyHref(entry.id),
-    },
-  ];
-});
-const records = [...notes, ...photographs];
+const records = notes;
 ---
 
 <PlainPageLayout title="Search | Suxilan" description="搜索笔记、随笔、论文阅读与摄影手记">

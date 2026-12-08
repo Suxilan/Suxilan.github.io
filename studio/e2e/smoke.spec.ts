@@ -6,7 +6,7 @@ test('source remains exact, toolbar edits persist and only compilation updates R
   page,
 }) => {
   const slug = `studio-e2e-${Date.now()}`;
-  const id = `notes/${slug}`;
+  const id = slug;
   // Exercise viewer controls without clicking during PhotoSwipe's opening transition.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://example.com/test.png', (route) =>
@@ -21,7 +21,7 @@ test('source remains exact, toolbar edits persist and only compilation updates R
   const draft = await (
     await page.request.post('/api/notes', {
       headers,
-      data: { section: 'notes', slug, kind: 'technical-note' },
+      data: { slug, kind: 'technical-note' },
     })
   ).json();
   const body =
@@ -40,7 +40,9 @@ test('source remains exact, toolbar edits persist and only compilation updates R
     await page.reload();
     await page.getByRole('button', { name: new RegExp(slug) }).click();
     await expect(page.locator('.cm-content')).toBeVisible();
-    await expect(page.getByText('Preview waits for compilation.')).toBeVisible();
+    await expect(page.frameLocator('iframe').locator('.katex').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Production Reader', exact: true }).click();
+    await expect(page.getByText('编译后显示生产阅读器。')).toBeVisible();
     await page.locator('.cm-content').click();
     await page.keyboard.press('Control+End');
     await page.keyboard.press('Enter');
@@ -48,7 +50,7 @@ test('source remains exact, toolbar edits persist and only compilation updates R
     await page.keyboard.insertText('新增文字');
     await expect.poll(read).toBe(body + '\n\n新增文字');
     await page.keyboard.press('Control+Enter');
-    await expect(page.getByRole('button', { name: 'Compile & review' })).toBeEnabled({
+    await expect(page.getByRole('button', { name: '编译预览' })).toBeEnabled({
       timeout: 30000,
     });
     const reader = page.frameLocator('iframe');
@@ -60,10 +62,10 @@ test('source remains exact, toolbar edits persist and only compilation updates R
     await page.keyboard.press('Control+End');
     await page.keyboard.insertText('\n\n后续修改');
     await expect.poll(read).toContain('后续修改');
-    await expect(page.getByText('Preview out of date')).toBeVisible();
+    await expect(page.getByText('预览待更新')).toBeVisible();
     expect(await page.locator('iframe').getAttribute('src')).toBe(revision);
-    await page.getByRole('button', { name: 'Review', exact: true }).click();
-    await page.getByRole('button', { name: 'Source', exact: true }).click();
+    await page.getByRole('button', { name: '预览', exact: true }).click();
+    await page.getByRole('button', { name: '源码', exact: true }).click();
     await page.locator('.cm-content').click();
     await page.keyboard.press('Control+z');
     await expect.poll(read).not.toContain('后续修改');
@@ -76,9 +78,9 @@ test('source remains exact, toolbar edits persist and only compilation updates R
     await page.getByLabel('图片说明（alt）').fill('测试图片');
     await page.getByRole('button', { name: '插入', exact: true }).click();
     await expect.poll(read).toContain('![测试图片](<https://example.com/test.png>)');
-    await page.getByRole('button', { name: 'Edit & preview', exact: true }).click();
-    await page.getByRole('button', { name: 'Compile & review' }).click();
-    await expect(page.getByRole('button', { name: 'Compile & review' })).toBeEnabled({
+    await page.getByRole('button', { name: '编辑与预览', exact: true }).click();
+    await page.getByRole('button', { name: '编译预览' }).click();
+    await expect(page.getByRole('button', { name: '编译预览' })).toBeEnabled({
       timeout: 30000,
     });
     const insertedImage = reader.locator('.note-content img[alt="测试图片"]');
@@ -95,20 +97,20 @@ test('source remains exact, toolbar edits persist and only compilation updates R
     await page.reload();
     await page.getByRole('button', { name: new RegExp(slug) }).click();
     expect(await read()).toBe(saved);
-    await expect(page.locator('iframe')).toHaveCount(0);
+    await expect(page.locator('iframe[title="Live Markdown preview"]')).toBeVisible();
   } finally {
     await page.close();
-    await unlink(
-      path.resolve(import.meta.dirname, '../../.studio/drafts/notes', `${slug}.json`),
-    ).catch(() => undefined);
+    await unlink(path.resolve(import.meta.dirname, '../../.studio/drafts', `${slug}.json`)).catch(
+      () => undefined,
+    );
   }
 });
 
 test('real article preview matches public Reader content and formulas', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /notes\/rope · PUBLIC/ }).click();
-  await page.getByRole('button', { name: 'Compile & review' }).click();
-  await expect(page.getByRole('button', { name: 'Compile & review' })).toBeEnabled({
+  await page.getByRole('button', { name: /rope · PUBLIC/ }).click();
+  await page.getByRole('button', { name: '编译预览' }).click();
+  await expect(page.getByRole('button', { name: '编译预览' })).toBeEnabled({
     timeout: 30000,
   });
   const reader = page.frameLocator('iframe');
@@ -131,6 +133,6 @@ test('real article preview matches public Reader content and formulas', async ({
     await page.getByRole('button', { name: viewport, exact: true }).click();
     await expect(page.locator('iframe')).toHaveCSS('width', width);
   }
-  await page.getByRole('button', { name: 'Metadata & resources', exact: true }).click();
-  await expect(page.getByText('External resources')).toBeVisible();
+  await page.getByRole('button', { name: '信息与资源', exact: true }).click();
+  await expect(page.getByText('外部资源')).toBeVisible();
 });

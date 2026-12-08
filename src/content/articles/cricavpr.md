@@ -18,6 +18,7 @@ resources:
   - label: "Code"
     href: "https://github.com/Lu-Feng/CricaVPR"
     kind: "code"
+kind: paper-reading
 ---
 
 # 摘要(Abstract)

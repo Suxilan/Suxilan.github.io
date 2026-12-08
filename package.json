@@ -10,6 +10,10 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "assets:gallery": "node scripts/assets/prepare-gallery-delivery.mjs",
+    "prebuild": "npm run assets:gallery",
+    "predev": "npm run assets:gallery",
+    "preverify": "npm run assets:gallery",
     "dev": "astro dev",
     "studio": "node studio/orchestrator.mjs",
     "studio:check": "tsc --noEmit -p studio/tsconfig.json",
@@ -40,6 +44,7 @@
     "prettier": "3.9.6",
     "prettier-plugin-astro": "0.14.1",
     "typescript": "6.0.3",
-    "vitest": "4.1.11"
+    "vitest": "4.1.11",
+    "sharp": "0.35.4"
   }
 }

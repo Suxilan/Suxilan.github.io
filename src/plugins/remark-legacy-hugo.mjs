@@ -4,7 +4,6 @@ import { replaceLegacyBlocks } from './legacy-blocks.mjs';
 const sidenoteOpen = /\{\{<\s*sidenote\s*>\}\}/i;
 const sidenoteClose = /\{\{<\s*\/\s*sidenote\s*>\}\}/i;
 const relrefPattern = /\[([^\]]+)\]\(\{\{<\s*relref\s+["“]?([^"”\s>]+)["”]?\s*>\}\}\)/gi;
-const paperSlugs = new Set(['cricavpr', 'image-retrieval-tutorials', 'netvlad', 'supervlad']);
 
 const routeForRelref = (target) => {
   const slug = target
@@ -12,7 +11,7 @@ const routeForRelref = (target) => {
     .replace(/\.md$/i, '')
     .replace(/_/g, '-')
     .toLowerCase();
-  return `/${paperSlugs.has(slug) ? 'papers' : 'notes'}/${slug}/`;
+  return `/notes/${slug}/`;
 };
 
 const phrasingFrom = (value) => {

@@ -23,8 +23,8 @@ describe('Studio content round trip', () => {
     expect(splitContent(output).metadata.draft).toBe(true);
   });
 
-  test('rejects paths outside Notes and Papers', () => {
-    expect(assertNoteId('notes/valid-entry')).toBe('notes/valid-entry');
+  test('rejects nested and unsafe article identifiers', () => {
+    expect(assertNoteId('valid-entry')).toBe('valid-entry');
     expect(() => assertNoteId('../profile/owner')).toThrow();
     expect(() => assertNoteId('photography/entry')).toThrow();
   });

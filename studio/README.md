@@ -1,12 +1,17 @@
 # Authoring Studio
 
+## 统一文章库
+
+所有文章位于 `src/content/articles/<slug>.md`，网址为 `/notes/<slug>/`。新建时选择笔记、论文阅读、随笔或摄影手记；文章库支持类型筛选。《关于旷野》在摄影手记中，照片记录通过 `article: wilderness` 关联。编译预览不会上传图片；本地暂存和上传确认仍分离。
+
 ## 写作语法与预览
 
-工具栏修改 Markdown 源码；右侧正式 Reader 需要点击编译，草稿自动保存不会自动刷新预览。
+工具栏修改 Markdown 源码；默认 Live Markdown 随编辑更新，正式 Production Reader 仍需点击编译。
 
 - 标题、加粗、斜体、删除线、引用 `>`、有序/无序/待办列表、链接、图片、代码、公式、表格、分隔线和脚注均有入口。
 - Notice 支持 `note / info / tip / warning / danger`。开闭标记各占一行，正文紧接标记也可识别；旧结尾 `{{</ notice >}}` 兼容。支持引用内部和嵌套提示块。
 - 行内 `{{< sidenote >}}注释{{< /sidenote >}}` 保持行内注释；开闭标记独占一行时支持多段块级注释、公式与列表。块级注释在正文流内显示，不是 Hugo 页边浮动布局。
+- 「诗歌 / 散文诗」按钮将选中文字包入 `{{< poem >}}` 块，保留分节。Live 与正式 Reader 复用 `.field-poem` 样式；随笔按 `kind: essay` 使用相同阅读规则。
 - 脚注自动寻找未使用的数字编号，定义附加在文章末尾；代码示例里的短代码不会被转换。
 - 缺少配对的标记不会被猜测补齐。任意 MDX 组件、所有 Hugo shortcode 和其他编辑器的数学分隔符不在通用兼容承诺内。
 
@@ -64,3 +69,13 @@ Advanced taxonomy/Git/deletion tools remain separate from the writing workflow. 
 Footnotes, their return links and contents anchors stay inside the compiled draft, even when its future public URL does not exist yet. Relative images still resolve against that future public URL. If ordinary navigation takes the iframe away, **返回当前预览** reloads the last compiled revision without changing the editor or compiling again.
 
 After changing the shared Markdown plugins, restart `npm.cmd run studio` and compile again: the running Astro process may retain its previous processor.
+
+## v1.5 图片与实时预览
+
+右侧默认 **Live Markdown**：打字后短暂防抖更新，复用数学、Notice、sidenote、高亮与 Reader 样式，可切换双向比例滚动同步。它不执行文章脚本或 MDX 组件；**Production Reader** 与 Ctrl/⌘+Enter 才是正式排版校对。生产预览重编译时保留阅读位置。
+
+在编辑器光标处粘贴/拖入图片，或在封面字段粘贴/拖入，图片先保存到 `.studio/assets/staging/<note-id>/`，不会自动上传。顶部 **待入图床** 打开 Images 面板；可导入外链，或选择文章里已有的第三方图片批量转存。仅支持公开 HTTPS 图片地址。
+
+点击 **检查待上传图片**，核对缩略图、用途、尺寸、元数据与精确图床路径。默认上传副本去除 EXIF/GPS，本地原件保留。明确点击批量确认后才上传；每张成功即保存正式链接，失败项保持本地链接。编辑过草稿须重建清单。任何未完成的暂存引用都会阻止写入项目，避免发布坏图。
+
+PicList 未验证两个预设时只能准备清单，不能上传。真实验证仍需另行确认具体测试文件。Studio 不自动推送、部署或删除图床资源。

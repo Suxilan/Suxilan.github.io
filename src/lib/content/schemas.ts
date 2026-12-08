@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
-import { taxonomyLabels } from '../data/taxonomy.ts';
-import { photographyChapters } from '../data/photographyChapters.ts';
+import { taxonomyLabels } from '../../data/taxonomy.ts';
+import { photographyChapters } from '../../data/photographyChapters.ts';
 
 const taxonomyEnum = (labels: string[]) => z.enum(labels as [string, ...string[]]);
 
@@ -20,7 +20,7 @@ export const readingResourceSchema = z.object({
     .default('website'),
 });
 
-export const createDocsSchema = () =>
+export const createArticleSchema = () =>
   z.object({
     title: z.string().trim().min(1),
     description: z.string().trim().optional(),
@@ -28,7 +28,7 @@ export const createDocsSchema = () =>
     summary: z.string().trim().optional(),
     date: z.coerce.date().optional(),
     updated: z.coerce.date().optional(),
-    kind: z.enum(['technical-note', 'paper-reading', 'essay', 'photo-journal']).optional(),
+    kind: z.enum(['technical-note', 'paper-reading', 'essay', 'photo-journal']),
     category: taxonomyEnum(taxonomyLabels('categories')).optional(),
     tags: z.array(taxonomyEnum(taxonomyLabels('tags'))).default([]),
     series: taxonomyEnum(taxonomyLabels('series')).optional(),
@@ -40,10 +40,10 @@ export const createDocsSchema = () =>
     studioRevision: z.string().trim().optional(),
   });
 
-export const docsSchema = createDocsSchema();
+export const articleSchema = createArticleSchema();
 
-export type DocsInput = z.input<typeof docsSchema>;
-export type DocsData = z.output<typeof docsSchema>;
+export type ArticleInput = z.input<typeof articleSchema>;
+export type ArticleData = z.output<typeof articleSchema>;
 
 export const photographySchema = z.object({
   title: z.string().trim().min(1).optional(),
@@ -51,9 +51,11 @@ export const photographySchema = z.object({
   summary: z.string().trim().optional(),
   date: z.coerce.date().optional(),
   updated: z.coerce.date().optional(),
-  kind: z.enum(['photo-journal', 'photograph', 'photo-story']).default('photo-journal'),
-  format: z.enum(['journal', 'photograph', 'story']).default('journal'),
-  category: z.enum(photographyChapters),
+  article: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9_-]*$/)
+    .optional(),
+  chapter: z.enum(photographyChapters),
   series: z.string().trim().optional(),
   tags: z.array(z.string().trim().min(1)).default([]),
   preview: absoluteUrlOrPath.optional(),

@@ -77,3 +77,21 @@ Exit criterion: the homepage feels complete as one independent theme even if no 
 ## 2026-12-04 image-library preflight
 
 Image library preflight: the [22-path cleanup list](plans/IMAGEBED-FINAL-CLEANUP.md) is ready for review. Current inventory is 58 files; target is 36. Publication, deletion and Studio live upload activation remain pending.
+
+## Reader / Studio v1.5 — 2026-12-06 local review
+
+- [>] Reader mode-aware marks, semantic colors, diagram glare control, clean TOC, code copying, essay rhythm and optional theme colophon implemented. Desktop/mobile validation is separate from owner visual approval.
+- [>] Live Markdown plus explicit production Reader preview, preserved scroll, cursor image staging, external-image import, exact batch confirmation and staged-reference publication gate implemented. Real uploads remain gated by the two PicList preset checks; no remote images were changed in this work.
+
+#### 2026-12-07 mobile release / authoring review follow-up
+
+Mobile loading recovery shipped in `77861fb`; Pages and Build check passed and live mobile cover delivery was verified. Reader/Studio v1.5 review fixes remain local pending owner review. PicList preset activation and real confirmed-batch upload validation remain open; simulated UI/tests do not close these items.
+
+### 2026-12-07 移动摄影加载增量
+
+渐进交付（内联底图 / fast / hd）、限流、超时回退与局部重试已本地实现并进行故障模拟验证。尚未发布，待作者视觉审阅与微信真机复测；不据此关闭第一主题或移动端体验的整体验收。
+
+
+## 2026-12-08 — Unified article migration
+
+Owner approved a clean break: all prose lives in `src/content/articles/<slug>.md` and routes to `/notes/<slug>/`, including paper readings, essays and photography journals. Photography retains metadata only, with optional `article` references and independent detail routes. The former split article directories and redirect map are removed. Studio uses flat IDs, kind filtering and the same poem renderer in Live and compiled previews. Earlier records of legacy route compatibility are historical and superseded. Local recovery drafts remain private; pre-existing source conflicts are preserved. Technically validated with the complete npm run verify pipeline: 74 unit tests, 7 browser E2E tests, production build and all audits passed. Content comparison preserved all original prose and all 23 photographic asset references. Nine local drafts were migrated; seven existing source conflicts remain protected. No deployment or remote image operation was performed.

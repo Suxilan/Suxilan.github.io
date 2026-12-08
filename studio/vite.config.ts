@@ -11,6 +11,7 @@ export default defineConfig({
     host: '127.0.0.1',
     strictPort: true,
     proxy: {
+      '/__studio/asset': `http://127.0.0.1:${apiPort}`,
       '/api': `http://127.0.0.1:${apiPort}`,
     },
   },

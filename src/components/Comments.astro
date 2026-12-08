@@ -2,6 +2,9 @@
 import { comments, discussionNumbers } from '../data/comments';
 import darkTheme from '../themes/dianchi-dusk/comments-dark.css?url';
 import lightTheme from '../themes/dianchi-dusk/comments-light.css?url';
+// Vite serves a bare CSS URL as an HMR JavaScript module in development.
+// The external iframe needs the processed stylesheet, not that module.
+const stylesheetUrl = (url: string) => (import.meta.env.DEV ? `${url}?direct` : url);
 const path = Astro.url.pathname;
 const number = discussionNumbers[path];
 const discussionUrl = number
@@ -15,8 +18,8 @@ const discussionUrl = number
   data-comments
   data-number={number}
   data-term={path.slice(1)}
-  data-dark={darkTheme}
-  data-light={lightTheme}
+  data-dark={stylesheetUrl(darkTheme)}
+  data-light={stylesheetUrl(lightTheme)}
   data-config={JSON.stringify(comments)}
 >
   <header>

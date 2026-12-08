@@ -3,12 +3,11 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 const sourceRoots = [
-  path.join(projectRoot, 'src', 'content', 'docs'),
+  path.join(projectRoot, 'src', 'content', 'articles'),
   path.join(projectRoot, 'src', 'content', 'photography'),
 ];
 const renderedRoots = [
   path.join(projectRoot, 'dist', 'notes'),
-  path.join(projectRoot, 'dist', 'papers'),
   path.join(projectRoot, 'dist', 'photography'),
 ];
 

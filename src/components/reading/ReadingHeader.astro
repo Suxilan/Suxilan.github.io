@@ -4,12 +4,7 @@ import type { ReadingEntry } from '../../lib/reading';
 
 const { entry } = Astro.props as { entry: ReadingEntry };
 const stats = getReadingStats(entry.body);
-const resources = [
-  ...entry.data.resources,
-  ...(entry.collection === 'photography' && entry.data.externalUrl
-    ? [{ label: '500px', href: entry.data.externalUrl, kind: 'website' as const }]
-    : []),
-];
+const resources = entry.data.resources;
 ---
 
 <header class="note-header" data-reveal>

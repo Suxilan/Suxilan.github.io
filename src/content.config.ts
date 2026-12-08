@@ -1,8 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
-import { academicSchema } from './content/academic-schema';
-import { docsSchema, photographySchema } from './content/schemas';
+import { academicSchema } from './lib/content/academic-schema';
+import { articleSchema, photographySchema } from './lib/content/schemas';
 
 const profileLink = z.object({
   label: z.string().trim().min(1),
@@ -29,19 +29,19 @@ export const collections = {
     loader: glob({ pattern: 'profile.yml', base: './src/content/academic' }),
     schema: academicSchema,
   }),
-  docs: defineCollection({
+  articles: defineCollection({
     loader:
       process.env.STUDIO_MODE === '1'
         ? glob({
-            pattern: ['src/content/docs/**/*.{md,mdx}', '.studio/render/docs/**/*.{md,mdx}'],
+            pattern: ['src/content/articles/*.{md,mdx}', '.studio/render/articles/**/*.{md,mdx}'],
             base: '.',
             generateId: ({ entry }) =>
               entry
-                .replace(/^(?:src\/content\/docs|\.studio\/render\/docs)\//, '')
+                .replace(/^(?:src\/content\/articles|\.studio\/render\/articles)\//, '')
                 .replace(/\.(?:md|mdx)$/i, ''),
           })
-        : glob({ pattern: '**/*.{md,mdx}', base: './src/content/docs' }),
-    schema: docsSchema,
+        : glob({ pattern: '*.{md,mdx}', base: './src/content/articles' }),
+    schema: articleSchema,
   }),
   photography: defineCollection({
     loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/photography' }),

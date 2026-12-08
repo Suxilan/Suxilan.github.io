@@ -1,7 +1,5 @@
 ---
-kind: photograph
-format: photograph
-category: Footprints
+chapter: Footprints
 order: 20
 sourceOriginalName: "DSC_8759-编辑-2.jpg"
 sourceAssetId: "DSC_8759-编辑-2"

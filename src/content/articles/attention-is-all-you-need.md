@@ -9,6 +9,7 @@ tags:
   - "Attention"
   - "Transformer"
   - "Deep Learning"
+kind: technical-note
 ---
 
 ## 摘要
