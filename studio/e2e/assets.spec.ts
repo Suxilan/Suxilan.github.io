@@ -77,7 +77,25 @@ test('paste at cursor, local image previews, publication gate and persistent pre
     await page.keyboard.press('Control+Enter');
     const production = page.frameLocator('iframe[title="Production Reader preview"]');
     await expect(production.locator('img').first()).toBeVisible({ timeout: 30000 });
-    await production.locator('body').evaluate(() => window.scrollTo(0, 1000));
+    // The iframe title changes before its compiled document finishes navigating.
+    // Wait for that document and retry if Astro replaces the frame in between.
+    await expect
+      .poll(
+        async () => {
+          try {
+            return await production.locator('body').evaluate(() => {
+              if (document.readyState !== 'complete' || !document.querySelector('.note-reader'))
+                return 0;
+              window.scrollTo(0, 1000);
+              return window.scrollY;
+            });
+          } catch {
+            return 0;
+          }
+        },
+        { timeout: 30000 },
+      )
+      .toBeGreaterThan(850);
     await page.waitForTimeout(150);
     await page.getByRole('button', { name: '编译预览' }).click();
     await expect(page.getByRole('button', { name: '编译预览' })).toBeEnabled({
