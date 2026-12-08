@@ -233,6 +233,7 @@ export const saveDraft = async (input: StudioDraft) => {
     updatedAt: new Date().toISOString(),
   };
   const savedDraftPath = draftPath(id);
+  await fs.mkdir(draftsRoot, { recursive: true });
   await assertRealPathInside(draftsRoot, savedDraftPath);
   await atomicWrite(savedDraftPath, `${JSON.stringify(draft, null, 2)}\n`);
 
