@@ -19,6 +19,7 @@ export const taxonomy = {
     { label: 'VLAD族系', slug: 'vlad-family' },
     { label: 'DL&Math', slug: 'dl-math' },
     { label: 'World Log', slug: 'world-log' },
+    { label: 'Metric Learning', slug: 'metric-learning' },
   ],
   tags: [
     { label: '摄影', slug: 'photography' },

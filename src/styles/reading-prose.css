@@ -27,6 +27,7 @@
 .note-content ol {
   padding-inline-start: 1.3em;
 }
+/* Authored `start` values survive as an inline counter-reset from rehype-list-start. */
 .note-content ol {
   padding-inline-start: 0;
   list-style: none;

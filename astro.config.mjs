@@ -4,6 +4,7 @@ import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import remarkLegacyHugo from './src/plugins/remark-legacy-hugo.mjs';
 import rehypeReadingAssets from './src/plugins/rehype-reading-assets.mjs';
+import rehypeListStart from './src/plugins/rehype-list-start.mjs';
 import { studioPreviewIntegration } from './studio/astro-integration.mjs';
 import { commentThemeHeadersPlugin } from './src/integrations/comment-theme-headers.mjs';
 
@@ -18,7 +19,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkLegacyHugo, remarkMath],
-      rehypePlugins: [rehypeKatex, rehypeReadingAssets],
+      rehypePlugins: [rehypeKatex, rehypeReadingAssets, rehypeListStart],
     }),
   },
   integrations: process.env.STUDIO_MODE === '1' ? [studioPreviewIntegration()] : [],
