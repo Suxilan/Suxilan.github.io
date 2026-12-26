@@ -60,10 +60,12 @@ try {
   ) {
     npm('ci');
     run('node_modules/@playwright/test/cli.js', 'install', 'chromium');
-    run('scripts/assets/prepare-gallery-delivery.mjs', '--if-needed');
     mkdirSync('.cache', { recursive: true });
     writeFileSync(stamp, version);
   }
+  // A gallery network failure should not invalidate an already successful npm ci.
+  if (mode === 'setup' || !existsSync('.cache/gallery-lqip.json'))
+    run('scripts/assets/prepare-gallery-delivery.mjs', '--if-needed');
   if (
     mode === 'resume' &&
     !existsSync(path.join(git('rev-parse', '--absolute-git-dir'), 'studio-recovery'))

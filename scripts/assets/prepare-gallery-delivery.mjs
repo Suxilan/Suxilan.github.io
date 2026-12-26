@@ -1,5 +1,6 @@
 import { readFile, readdir, mkdir, writeFile, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import sharp from 'sharp';
 
 // Deploy copies only previously published, checksum-approved preview bytes.
@@ -30,17 +31,23 @@ async function prepare(url) {
   if (!url.startsWith(prefix)) throw new Error('Unexpected gallery source');
   const raw =
     'https://raw.githubusercontent.com/Suxilan/Cloud-Image-alpha/' + url.slice(prefix.length);
-  for (const candidate of [raw, url]) {
-    try {
-      const response = await fetch(candidate, { signal: AbortSignal.timeout(20000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const bytes = Buffer.from(await response.arrayBuffer());
-      if (bytes.length !== asset.bytes || digest(bytes) !== asset.sha256)
-        throw new Error('Gallery preview checksum mismatch');
+  for (const wait of [0, 1500, 4000]) {
+    if (wait) {
+      console.warn(`Retrying public preview ${asset.file} in ${wait} ms.`);
+      await delay(wait);
+    }
+    for (const candidate of [raw, url]) {
+      let bytes;
+      try {
+        const response = await fetch(candidate, { signal: AbortSignal.timeout(20000) });
+        if (!response.ok) continue;
+        bytes = Buffer.from(await response.arrayBuffer());
+      } catch {
+        continue;
+      }
+      if (bytes.length !== asset.bytes || digest(bytes) !== asset.sha256) continue;
       await writeFile(output, bytes);
       return;
-    } catch {
-      /* Try the published CDN, then fail the build rather than ship holes. */
     }
   }
   throw new Error(`Cannot prepare verified gallery preview: ${url}`);
