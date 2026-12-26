@@ -170,6 +170,14 @@
   grid-row: 1;
   font-style: normal;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .profile-friends i {
+    transition: transform 0.2s var(--theme-ease);
+  }
+  .profile-friends a:is(:hover, :focus-visible) i {
+    transform: translate(2px, -2px);
+  }
+}
 .profile-friends a:is(:hover, :focus-visible) {
   color: var(--theme-dusk);
 }

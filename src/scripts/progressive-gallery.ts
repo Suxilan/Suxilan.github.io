@@ -224,8 +224,7 @@ export function progressiveGallery(page: HTMLElement) {
     }
     schedule();
   }
-  if (mobile.addEventListener) mobile.addEventListener('change', refresh);
-  else mobile.addListener(refresh);
+  mobile.addEventListener('change', refresh);
   window.addEventListener('pagehide', () => {
     paused = true;
     for (const controller of active.values()) controller.abort();

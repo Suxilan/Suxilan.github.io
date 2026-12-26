@@ -35,12 +35,13 @@
     "format": "prettier --write \"src/**/*.{astro,css,ts,js,mjs}\" \"studio/**/*.{astro,css,html,json,mjs,ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"*.{json,mjs}\" \".github/**/*.yml\"",
     "format:check": "prettier --check \"src/**/*.{astro,css,ts,js,mjs}\" \"studio/**/*.{astro,css,html,json,mjs,ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"*.{json,mjs}\" \".github/**/*.yml\"",
     "audit:architecture": "node scripts/audit/audit-source-architecture.mjs",
+    "audit:browser": "node scripts/audit/audit-archive-browser.mjs",
     "audit:site": "node scripts/audit/audit-built-site.mjs",
     "audit:notes": "node scripts/audit/audit-rendered-notes.mjs",
     "audit:images": "node scripts/audit/audit-imagebed-references.mjs dist",
     "audit:cloud": "node scripts/audit/audit-imagebed-references.mjs dist --cloud",
     "audit:studio-isolation": "node scripts/audit/audit-studio-isolation.mjs",
-    "verify": "npm run format:check && npm run check && npm run studio:check && npm run test && npm run studio:test && npm run studio:e2e && npm run audit:architecture && npm run build && npm run audit:site && npm run audit:notes && npm run audit:images && npm run audit:studio-isolation",
+    "verify": "npm run format:check && npm run check && npm run studio:check && npm run test && npm run studio:test && npm run studio:e2e && npm run audit:architecture && npm run build && npm run audit:site && npm run audit:browser && npm run audit:notes && npm run audit:images && npm run audit:studio-isolation",
     "preview": "astro preview"
   },
   "dependencies": {

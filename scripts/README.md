@@ -4,6 +4,8 @@ The scripts are grouped by lifecycle so routine validation is not mixed with one
 
 ## `audit/`
 
+- `audit-archive-browser.mjs` runs a Chromium smoke test against local `dist/` after building. It covers mobile chapter jumps, search, gallery history and links, narrow screens and enlarged fonts. It intercepts outbound requests and clipboard writes.
+
 - `audit-built-site.mjs` checks canonical URLs, historical aliases, and internal routes after a production build.
 - `audit-rendered-notes.mjs` checks formula delimiters, KaTeX output, and legacy Hugo syntax.
 - `audit-imagebed-references.mjs` inventories canonical public image-bed references in `dist/`. After a build, `npm run audit:cloud` also checks each path against the referenced public Git tree. This read-only network check is separate from CI.
@@ -13,6 +15,8 @@ The scripts are grouped by lifecycle so routine validation is not mixed with one
 Run all routine checks with `npm run verify`. Each audit can also be run through its named npm command.
 
 ## `assets/`
+
+- `prepare-note-covers.mjs` builds same-origin WebP previews for published Notes. Use `npm run assets:covers -- --refresh` to refetch sources after in-place corrections.
 
 - `prepare-photography-assets.mjs` creates metadata-stripped Photography preview/display derivatives.
 - `prepare-theme-cover.mjs` prepares responsive theme-cover derivatives.

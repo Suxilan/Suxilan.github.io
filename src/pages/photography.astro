@@ -26,6 +26,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
         <button type="button" data-view="wall" aria-pressed="true">Wall</button>
         <span aria-hidden="true">/</span>
         <button type="button" data-view="room" aria-pressed="false">Room</button>
+        <button type="button" class="room-only" data-share aria-live="polite">复制链接</button>
       </div>
     </header>
     {
@@ -84,7 +85,35 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       focused.focus({ preventScroll: true });
   }
 
-  let requested = 0;
+  const remembered = new Map<string, string>();
+  const share = viewSwitch.querySelector<HTMLButtonElement>('[data-share]')!;
+  let shareTimer = 0;
+
+  function writeLocation(push = false) {
+    const url = new URL(location.href);
+    const name = panel.dataset.chapterPanel!;
+    const work = plates[current].dataset.work!;
+    remembered.set(name, work);
+    url.searchParams.delete('category');
+    url.searchParams.set('chapter', name);
+    if (room) url.searchParams.set('view', 'room');
+    else url.searchParams.delete('view');
+    if (room || current > 0) url.searchParams.set('work', work);
+    else url.searchParams.delete('work');
+    if (url.href === location.href) return;
+    if (push) history.pushState(null, '', url);
+    else history.replaceState(history.state, '', url);
+    share.textContent = '复制链接';
+  }
+
+  function setView(nextRoom: boolean) {
+    room = nextRoom;
+    page.dataset.view = room ? 'room' : 'wall';
+    viewSwitch
+      .querySelectorAll<HTMLButtonElement>('button[data-view]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === page.dataset.view)));
+  }
+
   function activateFrame(index: number) {
     current = index;
     plates.forEach((plate, i) => {
@@ -102,7 +131,6 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     }
   }
   function showFrame(index: number) {
-    requested = index;
     const previous = current;
     const target = plates[index];
     activateFrame(index);
@@ -157,9 +185,9 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     }
   }
 
-  function openChapter(name: string | null) {
+  function openChapter(name: string | null, work?: string | null) {
     const next = panels.find((p) => p.dataset.chapterPanel === name) ?? panels[0];
-    if (!next || next === panel) return;
+    if (!next) return;
     const template = next.querySelector('template');
     if (template) template.replaceWith(template.content);
     panel?.removeAttribute('aria-busy');
@@ -169,13 +197,11 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     panels.forEach((p) => (p.hidden = p !== panel));
     plates = inGalleryOrder(panel.querySelectorAll<HTMLElement>('.plate'));
     picks = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-pick]'));
-    current = 0;
-    // A new chapter has no previous frame: expose its first frame immediately.
-    plates.forEach((plate, i) => {
-      plate.toggleAttribute('data-active', i === 0);
-      plate.inert = room && i !== 0;
-      picks[i].setAttribute('aria-pressed', String(i === 0));
-    });
+    const index = Math.max(
+      0,
+      plates.findIndex((plate) => plate.dataset.work === work),
+    );
+    current = index;
     for (const link of links) {
       if (link.dataset.chapter === panel.dataset.chapterPanel)
         link.setAttribute('aria-current', 'page');
@@ -183,23 +209,48 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     }
     fitWall();
     revealImages(panel, changing && !room);
-    showFrame(0);
+    showFrame(index);
   }
 
   function readLocation() {
     const url = new URL(location.href);
     const legacy = legacyNames[url.searchParams.get('category') ?? ''];
-    openChapter(url.searchParams.get('chapter') ?? legacy);
-    if (legacy && !url.searchParams.has('chapter') && panel) {
-      url.searchParams.delete('category');
-      url.searchParams.set('chapter', panel.dataset.chapterPanel!);
-      history.replaceState(history.state, '', url);
+    const work = url.searchParams.get('work');
+    setView(url.searchParams.get('view') === 'room');
+    openChapter(url.searchParams.get('chapter') ?? legacy, work);
+    if (!panel) return;
+    if (legacy || work || room || url.searchParams.has('chapter')) writeLocation();
+    if (!room && work && plates[current].dataset.work === work) {
+      plates[current].scrollIntoView({ block: 'center' });
     }
   }
 
-  function step(delta: number) {
-    void showFrame((requested + delta + plates.length) % plates.length);
+  function select(index: number) {
+    showFrame(index);
+    writeLocation();
   }
+  function step(delta: number) {
+    select((current + delta + plates.length) % plates.length);
+  }
+  page.addEventListener('gallery-frame', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const plate = event.target.closest<HTMLElement>('.plate');
+    if (plate && plates.includes(plate)) select(plates.indexOf(plate));
+  });
+  share.addEventListener('click', async () => {
+    const link = location.href;
+    try {
+      await navigator.clipboard.writeText(link);
+      if (link !== location.href) return;
+      share.textContent = '已复制';
+      clearTimeout(shareTimer);
+      shareTimer = window.setTimeout(() => {
+        share.textContent = '复制链接';
+      }, 1800);
+    } catch {
+      window.prompt('复制作品链接', link);
+    }
+  });
 
   page.addEventListener('click', (event) => {
     if (!(event.target instanceof Element) || event.defaultPrevented) return;
@@ -208,11 +259,11 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0)
         return;
       event.preventDefault();
-      const url = new URL(location.href);
-      url.searchParams.delete('category');
-      url.searchParams.set('chapter', link.dataset.chapter!);
-      history.replaceState(history.state, '', url);
-      openChapter(link.dataset.chapter!);
+      const name = link.dataset.chapter!;
+      if (name !== panel.dataset.chapterPanel) {
+        openChapter(name, remembered.get(name));
+        writeLocation(true);
+      }
       return;
     }
     const button = event.target.closest<HTMLButtonElement>('button');
@@ -220,18 +271,16 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     if (button.dataset.view) {
       if (page.dataset.view === button.dataset.view) return;
       finishExposures(panel);
-      room = button.dataset.view === 'room';
-      page.dataset.view = button.dataset.view;
-      viewSwitch
-        .querySelectorAll('button')
-        .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      setView(button.dataset.view === 'room');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         panel.getAnimations().forEach((animation) => animation.cancel());
         panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
       }
       showFrame(current);
+      writeLocation(true);
+      if (!room && current > 0) plates[current].scrollIntoView({ block: 'center' });
     } else if (button.dataset.step) step(Number(button.dataset.step));
-    else if (button.dataset.pick !== undefined) showFrame(Number(button.dataset.pick));
+    else if (button.dataset.pick !== undefined) select(Number(button.dataset.pick));
   });
 
   document.addEventListener('keydown', (event) => {
@@ -254,8 +303,7 @@ const chapters = groupPhotographyChapters(await getPublishedPhotography());
     if (inStrip) picks[current].focus({ preventScroll: true });
   });
   readLocation();
-  if (singleColumn.addEventListener) singleColumn.addEventListener('change', fitWall);
-  else singleColumn.addListener(fitWall);
+  singleColumn.addEventListener('change', fitWall);
   window.addEventListener('popstate', readLocation);
   viewSwitch.hidden = !panels.length;
 </script>

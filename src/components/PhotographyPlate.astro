@@ -24,6 +24,7 @@ const url = photographyHref(entry.id);
 <figure
   class:list={['plate', { 'journal-opening': journal }]}
   data-frame={index}
+  data-work={entry.id}
   data-column={column}
   style={`--aspect:${photographyAspect(entry)}; --sequence:${index}`}
 >

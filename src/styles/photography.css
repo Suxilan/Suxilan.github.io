@@ -228,6 +228,13 @@
   gap: 0.45rem;
   font: 400 0.83rem/1.4 var(--font-theme-text);
 }
+.view-switch [data-share] {
+  border-left: 1px solid var(--theme-line-strong);
+  padding-left: 0.85rem;
+  margin-left: 0.4rem;
+  color: var(--theme-tide);
+  font: 0.8rem var(--font-ui);
+}
 .view-switch span {
   color: var(--theme-faint);
 }
@@ -313,7 +320,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   [data-view='wall'] .mount {
-    transition: opacity 0.35s var(--theme-ease);
+    transition: opacity 0.22s var(--theme-ease);
   }
   [data-view='wall']
     .photo-board:has(.mount:is(:hover, :focus-visible))
@@ -400,7 +407,8 @@
 .filmstrip button {
   flex: none;
   position: relative;
-  opacity: 0.58;
+  opacity: 0.65;
+  transition: opacity 0.2s var(--theme-ease);
   padding-bottom: 0.65rem;
 }
 .filmstrip button:first-child {
@@ -489,6 +497,16 @@
     grid-column: 3;
   }
 }
+@media (max-width: 28em) {
+  .photo-page[data-view='room'] .view-switch {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .photo-page[data-view='room'] .chapter-nav {
+    grid-row: 3;
+  }
+}
 @media (max-width: 22em) {
   .gallery-head {
     display: flex;
@@ -513,12 +531,35 @@
     display: none;
   }
   .view-switch {
+    flex-wrap: wrap;
     gap: 0.8rem;
+  }
+  [data-view='room'] figcaption {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+  [data-view='room'] .room-stage .photo-board {
+    height: calc(var(--stage-height) + 5rem);
+  }
+}
+@media (max-width: 18em) {
+  .chapter-nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .chapter-nav a span {
+    display: inline;
+  }
+  .chapter-nav a[aria-current]::after {
+    left: -0.42em;
+    right: auto;
+    bottom: 50%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .photo-page .plate,
   .photo-page .mount,
+  .filmstrip button,
   .chapter-nav a,
   .view-switch button {
     transition: none;

@@ -294,7 +294,7 @@ const heroStyle = `--hero-position:${defaultTheme.cover.focalPoint.desktop};--he
             </header>
             <ol class="recent-list">
               {recentUpdates.map((item, index) => (
-                <li style={`--reveal-delay:${index * 0.05}s`} data-reveal>
+                <li style={`--reveal-delay:${index * 0.035}s`} data-reveal>
                   <a href={item.href}>
                     <time datetime={item.date.toISOString()}>{formatCompactDate(item.date)}</time>
                     <span class="recent-list__title">{item.title}</span>

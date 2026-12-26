@@ -20,10 +20,16 @@ npm run studio:resume
 | --- | --- |
 | 站点、Studio、公开文章、头像、标志、图床管理工具 | 本仓库 `main` |
 | 未发布草稿和对已发布文章的改稿 | 同仓库 `studio-drafts` 分支的加密文件，独立于 Pages 发布 |
-| 公开封面、正文配图、摄影作品 | `Suxilan/Cloud-Image-alpha`。摄影预览按校验清单重建 |
+| 公开封面、正文配图、摄影作品 | `Suxilan/Cloud-Image-alpha`。摄影预览按校验清单重建，已发布文章封面的列表缩略图自动生成 |
 | 暂存图片、回收站、私人原片、Git 和 PicList 凭据、预设验证 | 留在本机，不会自动上传 |
 
 **只想本地体验**可运行 `npm run studio:local`，无需恢复口令。发布文章前请配置 Git 身份。上传新图片前请按 [Studio 换机与故障恢复](studio/README.md#换设备) 配置 PicList。站点单独部署可运行 `npm ci`、`npm run build`，静态产物位于 `dist/`。
+
+### 写作与预览
+
+手机上打开文章默认进入单栏源码，点「预览网页」可编译当前版本。「预览」页签可以切换到实时 Markdown 或查看上次编译的阅读器。编译失败会保留上个可用版本，错误提示显示在预览区。桌面端可用 Ctrl/⌘+Enter 编译。保存到本机、加密同步与确认上线是三个独立步骤。
+
+新设备首次运行 `npm run studio:setup` 可以只安装和预热资源。日常启动和站点构建会复用缓存。若列表封面需要重建，运行 `npm run assets:covers -- --refresh`。此命令只读取已发布文章使用的公共图床封面。暂存图在 Studio 中生成本地预览，不随文字草稿换机。
 
 ## Product and design references
 

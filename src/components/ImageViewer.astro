@@ -116,7 +116,19 @@ import '../styles/image-viewer.css';
       'thumbEl',
       (_thumb, _data, index) => triggers[index]?.querySelector('img') || image,
     );
-    viewer.on('destroy', () => (captionLink || trigger).focus({ preventScroll: true }));
+    if (group) {
+      viewer.on('change', () => {
+        triggers[viewer.currIndex]?.dispatchEvent(
+          new CustomEvent('gallery-frame', { bubbles: true }),
+        );
+      });
+    }
+    viewer.on('destroy', () => {
+      const selected = triggers[viewer.currIndex] || trigger;
+      const focus = selected === trigger && captionLink ? captionLink : selected;
+      focus.focus({ preventScroll: true });
+      if (group && selected !== trigger) selected.scrollIntoView({ block: 'nearest' });
+    });
     viewer.on('uiRegister', () => {
       viewer.ui?.registerElement({
         name: 'archive-caption',
