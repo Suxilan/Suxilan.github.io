@@ -248,6 +248,9 @@ html[data-mode='dark'] .note-content :not(pre) > code {
 }
 
 @media (max-width: 760px) {
+  .note-cover {
+    margin-top: 1.6rem;
+  }
   .note-content pre,
   .note-content .katex-display,
   .content-table {
@@ -266,7 +269,10 @@ html[data-mode='dark'] .note-content :not(pre) > code {
 }
 
 /* Technical notes only: photography journals and essays retain original colors. */
-html[data-mode='dark'] .note-reader .content-figure[data-figure-kind='diagram'] img {
+html[data-mode='dark']
+  .note-reader:is([data-kind='technical-note'], [data-kind='paper-reading'])
+  .content-figure[data-figure-kind='diagram']
+  img:not(:hover) {
   filter: brightness(0.92);
   border-radius: 2px;
 }

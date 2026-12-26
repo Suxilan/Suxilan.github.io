@@ -11,9 +11,10 @@
   },
   "scripts": {
     "assets:gallery": "node scripts/assets/prepare-gallery-delivery.mjs",
-    "prebuild": "npm run assets:gallery",
-    "predev": "npm run assets:gallery",
-    "preverify": "npm run assets:gallery",
+    "assets:covers": "node scripts/assets/prepare-note-covers.mjs",
+    "prebuild": "npm run assets:gallery && npm run assets:covers",
+    "predev": "npm run assets:gallery && npm run assets:covers",
+    "preverify": "npm run assets:gallery && npm run assets:covers",
     "dev": "astro dev",
     "studio": "node studio/orchestrator.mjs",
     "studio:init": "node --experimental-strip-types studio/cloud.ts init",

@@ -71,7 +71,7 @@
     visibility 0.32s ease;
 }
 
-.note-toc[data-deferred]:not(.is-ready) {
+.note-toc[data-deferred]:not(.is-ready, [popover]) {
   visibility: hidden;
   opacity: 0;
   transform: translateY(0.65rem);
@@ -183,6 +183,8 @@
   color: var(--reader-link);
 }
 
+.note-jump,
+.note-toc__contents button,
 .note-taxonomy-mobile {
   display: none;
 }
@@ -197,15 +199,15 @@
   font-family: var(--font-reader-body);
 }
 .note-header h1 {
-  max-width: 18ch;
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--reader-ink);
   font-family: var(--font-reader-heading);
   font-size: clamp(2.45rem, 4.1vw, 3.8rem);
   font-weight: 690;
-  line-height: 1.12;
+  line-height: 1.22;
   letter-spacing: -0.032em;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .note-header__deck {
   max-width: 39rem;
@@ -282,13 +284,93 @@
   .note-toc {
     display: none;
   }
+  .note-context {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+  }
+  .note-jump:not([hidden]),
+  .note-toc__contents button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    gap: 0.6rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--reader-link);
+    font: 600 0.84rem var(--font-ui);
+    cursor: pointer;
+  }
+  .note-jump.is-floating {
+    position: fixed;
+    z-index: 30;
+    right: 1rem;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    background: var(--reader-bg);
+    border: 1px solid var(--reader-line-strong);
+    padding-inline: 0.85rem;
+    border-radius: 2rem;
+  }
+  .note-toc[popover]:popover-open {
+    display: grid;
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: min(100%, 36rem);
+    max-height: 72dvh;
+    padding: 0.5rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+    background: var(--reader-bg);
+    border: 1px solid var(--reader-line);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    transition: none;
+  }
+  .note-toc::backdrop {
+    background: rgb(0 0 0 / 0.36);
+  }
+  .note-toc__contents > p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.4rem;
+  }
+  .note-toc__contents button {
+    font-size: 1.45rem;
+  }
+  .note-toc__contents nav {
+    position: relative;
+    overscroll-behavior: contain;
+  }
+  .note-toc a,
+  .note-toc a.is-nested {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  .note-toc__record {
+    display: none;
+  }
+  .note-taxonomy-mobile summary {
+    cursor: pointer;
+    color: var(--reader-link);
+    font: 500 0.82rem/44px var(--font-ui);
+  }
   .note-taxonomy-mobile {
+    border-block: 1px solid var(--reader-line);
     display: block;
     width: min(100%, var(--reader-width));
     margin: 0 auto;
   }
   .note-taxonomy-mobile .reading-taxonomy {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-block: 0.25rem 1.25rem;
     gap: 1rem 1.5rem;
     color: color-mix(in srgb, var(--reader-ink) 62%, transparent);
     font: 0.68rem/1.55 var(--font-metadata);
@@ -298,17 +380,45 @@
 @media (max-width: 760px) {
   .note-reader__frame {
     width: min(100% - 2rem, 46rem);
-    padding-block: 4.5rem 7rem;
+    padding-block: 1.5rem 7rem;
   }
   .note-context {
-    margin-bottom: 2.5rem;
+    margin-bottom: 1.6rem;
+  }
+  .note-header {
+    padding-bottom: 1rem;
   }
   .note-header h1 {
-    font-size: clamp(2.25rem, 10vw, 3.1rem);
+    font-size: clamp(1.7rem, 7.9vw, 2.35rem);
+    line-height: 1.3;
+    letter-spacing: -0.028em;
+  }
+  .note-header__deck {
+    margin-top: 0.75rem;
   }
   .note-header__meta {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0.875rem;
+    padding: 0;
+    border: 0;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    align-items: center;
+  }
+  .note-header__meta > div + div {
+    border-left: 1px solid var(--reader-line);
+    padding-left: 0.6rem;
+  }
+  .note-header__meta dt:not(.updated) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .note-header__meta > div:has(.updated) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
   }
   .note-taxonomy-mobile .reading-taxonomy {
     grid-template-columns: 1fr;

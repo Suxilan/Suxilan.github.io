@@ -1,31 +1,48 @@
 ---
+import { render } from 'astro:content';
+import { getReadingToc } from '../lib/reading';
+import { fromMarkdown } from 'mdast-util-from-markdown';
 import PlainPageLayout from '../layouts/PlainPageLayout.astro';
 import { getPublishedNotes, noteHref } from '../lib/notes';
 import '../styles/search.css';
 
-const notes = (await getPublishedNotes()).map((entry) => ({
-  type:
-    entry.data.kind === 'essay' || entry.data.category === '随笔'
-      ? '随笔'
-      : entry.data.kind === 'paper-reading'
-        ? '论文阅读'
-        : entry.data.kind === 'photo-journal'
-          ? '摄影手记'
-          : '笔记',
-  title: entry.data.title,
-  summary: entry.data.summary || entry.data.description || '',
-  taxonomy: [entry.data.category, entry.data.series, ...(entry.data.tags ?? [])]
-    .filter(Boolean)
-    .join(' '),
-  href: noteHref(entry.id),
-}));
-const records = notes;
+// Index visible words only. Markdown destinations, HTML comments and code blocks
+// do not belong in the public search index.
+function words(node: { type: string; value?: string; children?: unknown[] }): string {
+  if (node.type === 'text' || node.type === 'inlineCode') return node.value ?? '';
+  return (node.children ?? [])
+    .map((child) => words(child as Parameters<typeof words>[0]))
+    .join(' ');
+}
+const records = await Promise.all(
+  (await getPublishedNotes()).map(async (entry) => {
+    const { headings } = await render(entry);
+    return {
+      id: entry.id,
+      keywords: words(fromMarkdown(entry.body || '')).replace(/\s+/g, ' '),
+      sections: getReadingToc(headings).items.map(({ slug, label }) => ({ slug, label })),
+      type:
+        entry.data.kind === 'essay' || entry.data.category === '随笔'
+          ? '随笔'
+          : entry.data.kind === 'paper-reading'
+            ? '论文阅读'
+            : entry.data.kind === 'photo-journal'
+              ? '摄影手记'
+              : '笔记',
+      title: entry.data.title,
+      summary: entry.data.summary || entry.data.description || '',
+      taxonomy: [entry.data.category, entry.data.series, ...(entry.data.tags ?? [])]
+        .filter(Boolean)
+        .join(' '),
+      href: noteHref(entry.id),
+    };
+  }),
+);
 ---
 
 <PlainPageLayout title="Search | Suxilan" description="搜索笔记、随笔、论文阅读与摄影手记">
   <section class="archive-search">
     <header>
-      <p>Archive Search</p>
       <h1>Search</h1>
     </header>
     <label class="archive-search__field">
@@ -45,7 +62,9 @@ const records = notes;
         records.map((record) => (
           <li
             data-search-record
-            data-search-text={`${record.type} ${record.title} ${record.summary} ${record.taxonomy}`.toLocaleLowerCase()}
+            data-id={record.id}
+            data-sections={JSON.stringify(record.sections)}
+            data-search-text={`${record.id} ${record.keywords} ${record.sections.map((s) => s.label).join(' ')} ${record.type} ${record.title} ${record.summary} ${record.taxonomy}`.toLocaleLowerCase()}
           >
             <a href={record.href}>
               <span>{record.type}</span>
@@ -55,6 +74,7 @@ const records = notes;
               </div>
               <i aria-hidden="true">→</i>
             </a>
+            <a class="search-match" hidden />
           </li>
         ))
       }
@@ -66,14 +86,36 @@ const records = notes;
   const input = document.querySelector<HTMLInputElement>('[data-archive-search]');
   const records = Array.from(document.querySelectorAll<HTMLElement>('[data-search-record]'));
   const status = document.querySelector<HTMLElement>('[data-search-status]');
+  const url = new URL(location.href);
+  if (input) input.value = url.searchParams.get('q') || '';
+  const list = document.querySelector('[data-search-results]')!;
   const update = () => {
     const terms = (input?.value || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const exact = records.find((record) => record.dataset.id === terms.join('-'));
+    if (list.firstElementChild !== (exact ?? records[0])) {
+      list.append(...records);
+      if (exact) list.prepend(exact);
+    }
     let visible = 0;
     records.forEach((record) => {
       const haystack = record.dataset.searchText || '';
       const matches = terms.every((term) => haystack.includes(term));
       record.hidden = !matches;
-      if (matches) visible += 1;
+      if (!matches) return;
+      visible += 1;
+      const link = record.querySelector<HTMLAnchorElement>('.search-match')!;
+      const headings: { slug: string; label: string }[] = JSON.parse(
+        record.dataset.sections || '[]',
+      );
+      const match = headings.find((heading) =>
+        terms.some((term) => heading.label.toLocaleLowerCase().includes(term)),
+      );
+      link.hidden = !match;
+      if (match) {
+        link.href =
+          record.querySelector<HTMLAnchorElement>('a')!.href + '#' + encodeURIComponent(match.slug);
+        link.textContent = '跳至章节 · ' + match.label;
+      }
     });
     if (status)
       status.textContent = terms.length
@@ -82,5 +124,11 @@ const records = notes;
           : '没有找到相关记录，试试更短的关键词。'
         : `共 ${visible} 篇`;
   };
-  input?.addEventListener('input', update);
+  input?.addEventListener('input', () => {
+    if (input.value.trim()) url.searchParams.set('q', input.value);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    update();
+  });
+  update();
 </script>

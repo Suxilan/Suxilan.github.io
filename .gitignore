@@ -16,6 +16,7 @@ artifacts/
 /pics/
 /astro-public/images/photography-local-preview/
 /astro-public/images/gallery/
+/astro-public/images/note-covers/
 output/
 .env
 .env.*

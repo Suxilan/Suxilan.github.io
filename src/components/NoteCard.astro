@@ -1,12 +1,14 @@
 ---
-import { noteHref, coverSrc } from '../lib/notes';
+import { noteHref } from '../lib/notes';
+import { noteCover } from '../lib/noteCovers';
 import type { NoteEntry } from '../lib/notes';
 interface Props {
   entry: NoteEntry;
+  priority: boolean;
 }
-const { entry } = Astro.props;
+const { entry, priority } = Astro.props;
 const day = entry.data.date?.toISOString().slice(0, 10);
-const image = coverSrc(entry.data.cover);
+const { url: image, first, srcset, soften } = noteCover(entry);
 const summary = entry.data.summary || entry.data.description;
 ---
 
@@ -21,8 +23,29 @@ const summary = entry.data.summary || entry.data.description;
   </div>
   {
     image && (
-      <a class="notes-list__cover" href={noteHref(entry.id)} tabindex="-1" aria-hidden="true">
-        <img src={image} alt="" loading="lazy" decoding="async" />
+      <a
+        class="notes-list__cover"
+        data-note-cover
+        href={noteHref(entry.id)}
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <img
+          src={first?.src ?? image}
+          srcset={srcset}
+          sizes={
+            srcset &&
+            '(max-width: 720px) min(100vw - 2rem, 24rem), (max-width: 900px) 12rem, min(24vw, 20rem)'
+          }
+          width={first?.width}
+          height={first?.height}
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          data-note-cover-image
+          data-bright-cover={soften}
+          data-original={first && image}
+        />
       </a>
     )
   }

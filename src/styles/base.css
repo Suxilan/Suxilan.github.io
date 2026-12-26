@@ -40,6 +40,10 @@ a {
   color: inherit;
 }
 
+html[data-mode='dark'] [data-bright-cover]:not(:hover) {
+  filter: brightness(0.87);
+}
+
 a:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-accent-cool), white 18%);
   outline-offset: 4px;

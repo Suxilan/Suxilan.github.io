@@ -1,9 +1,11 @@
 ---
 import ReadingTaxonomy from './ReadingTaxonomy.astro';
-import { getReadingToc, type ReadingEntry, type ReadingHeading } from '../../lib/reading';
+import type { getReadingToc, ReadingEntry } from '../../lib/reading';
 
-const { headings = [], entry } = Astro.props as { headings: ReadingHeading[]; entry: ReadingEntry };
-const { baseDepth, items } = getReadingToc(headings);
+const {
+  toc: { baseDepth, items },
+  entry,
+} = Astro.props as { toc: ReturnType<typeof getReadingToc>; entry: ReadingEntry };
 const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.data.tags.length);
 const hasCover = Boolean(entry.data.cover);
 ---
@@ -12,12 +14,23 @@ const hasCover = Boolean(entry.data.cover);
   (items.length > 0 || hasTaxonomy) && (
     <aside
       class="note-toc"
+      id="article-toc"
       aria-label="Article navigation and taxonomy"
       data-deferred={hasCover ? '' : undefined}
     >
       {items.length > 0 && (
         <section class="note-toc__contents">
-          <p>Contents</p>
+          <p>
+            Contents
+            <button
+              type="button"
+              popovertarget="article-toc"
+              popovertargetaction="hide"
+              aria-label="关闭目录"
+            >
+              ×
+            </button>
+          </p>
           <nav data-toc-scroll>
             {items.map((heading) => (
               <a
@@ -63,7 +76,7 @@ const hasCover = Boolean(entry.data.cover);
     const keepLinkVisible = (link: HTMLAnchorElement) => {
       const linkTop = link.offsetTop;
       const linkBottom = linkTop + link.offsetHeight;
-      if (!scroller) return;
+      if (!scroller?.clientHeight) return;
       const visibleTop = scroller.scrollTop;
       const visibleBottom = scroller.scrollTop + scroller.clientHeight;
       if (linkTop >= visibleTop && linkBottom <= visibleBottom) return;
@@ -74,11 +87,38 @@ const hasCover = Boolean(entry.data.cover);
       scroller.scrollTo({ top: nextTop, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
     };
 
+    const jump = document.querySelector<HTMLButtonElement>('.note-jump');
+    const context = document.querySelector<HTMLElement>('.note-context');
+    const mobile = window.matchMedia('(max-width: 1100px)');
+    const mode = () => {
+      if (!jump) return;
+      if (toc.matches(':popover-open')) toc.hidePopover();
+      toc.toggleAttribute('popover', mobile.matches);
+      jump.hidden = !mobile.matches;
+    };
+    if ('showPopover' in HTMLElement.prototype) {
+      mode();
+      mobile.addEventListener('change', mode);
+      toc.addEventListener('toggle', () => {
+        if (toc.matches(':popover-open') && activeLink) keepLinkVisible(activeLink);
+      });
+      scroller?.addEventListener('click', (event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest('a') &&
+          toc.matches(':popover-open')
+        )
+          toc.hidePopover();
+      });
+    }
+
     const update = () => {
       frame = 0;
       const threshold = Math.min(180, window.innerHeight * 0.24);
       const coverPassed = !cover || cover.getBoundingClientRect().bottom <= threshold;
       toc.classList.toggle('is-ready', coverPassed);
+      if (jump && context && mobile.matches)
+        jump.classList.toggle('is-floating', context.getBoundingClientRect().bottom < 0);
 
       if (targets.length > 0) {
         const active =

@@ -252,6 +252,7 @@ html[data-mode='dark'] .note-content mark {
 
 @media (max-width: 760px) {
   .note-content {
+    padding-top: 1.5rem;
     font-size: 1rem;
     line-height: 1.88;
   }

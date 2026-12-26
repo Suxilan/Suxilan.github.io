@@ -66,6 +66,7 @@ try {
   // A gallery network failure should not invalidate an already successful npm ci.
   if (mode === 'setup' || !existsSync('.cache/gallery-lqip.json'))
     run('scripts/assets/prepare-gallery-delivery.mjs', '--if-needed');
+  if (mode === 'setup') run('scripts/assets/prepare-note-covers.mjs');
   if (
     mode === 'resume' &&
     !existsSync(path.join(git('rev-parse', '--absolute-git-dir'), 'studio-recovery'))

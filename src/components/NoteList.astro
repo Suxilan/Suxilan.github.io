@@ -9,8 +9,13 @@ interface Props {
 }
 
 const { entries, label = 'Notes' } = Astro.props as Props;
+const priority = entries.filter((entry) => entry.data.cover).slice(0, 2);
 ---
 
 <section class="notes-list" aria-label={label} data-note-list>
-  {entries.map((entry) => <NoteCard entry={entry} />)}
+  {entries.map((entry) => <NoteCard entry={entry} priority={priority.includes(entry)} />)}
 </section>
+<script>
+  import { registerNoteCoverFallback } from '../scripts/note-cover-fallback';
+  registerNoteCoverFallback();
+</script>

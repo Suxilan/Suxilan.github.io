@@ -1,10 +1,27 @@
 ---
 import { getReadingBackLink, type ReadingEntry } from '../../lib/reading';
 
-const { entry } = Astro.props as { entry: ReadingEntry };
+const { entry, count } = Astro.props as { entry: ReadingEntry; count: number };
 const backLink = getReadingBackLink(entry);
 ---
 
-<nav class="note-context" aria-label="Back to archive">
+<nav class="note-context" aria-label="Article navigation">
   <a class="note-context__back" href={backLink.href}>← {backLink.label}</a>
+  {
+    count > 0 && (
+      <button type="button" class="note-jump" popovertarget="article-toc" hidden>
+        目录 · {count}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M1 3h14M1 8h14M1 13h9" />
+        </svg>
+      </button>
+    )
+  }
 </nav>

@@ -88,12 +88,13 @@ const env = {
 };
 
 // Astro imports the generated gallery map even when only the Reader is open.
-execFileSync(process.execPath, ['scripts/assets/prepare-gallery-delivery.mjs', '--if-needed'], {
-  cwd: root,
-  env,
-  stdio: 'inherit',
-  windowsHide: true,
-});
+for (const asset of ['gallery-delivery', 'note-covers'])
+  execFileSync(process.execPath, [`scripts/assets/prepare-${asset}.mjs`, '--if-needed'], {
+    cwd: root,
+    env,
+    stdio: 'inherit',
+    windowsHide: true,
+  });
 
 const children = [];
 const launch = (entry, args = []) => {

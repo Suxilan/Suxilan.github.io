@@ -10,7 +10,7 @@ import ReadingHeader from '../components/reading/ReadingHeader.astro';
 import ReadingTaxonomy from '../components/reading/ReadingTaxonomy.astro';
 import ReadingToc from '../components/reading/ReadingToc.astro';
 import ImageViewer from '../components/ImageViewer.astro';
-import type { ReadingEntry, ReadingHeading } from '../lib/reading';
+import { getReadingToc, type ReadingEntry, type ReadingHeading } from '../lib/reading';
 import 'katex/dist/katex.min.css';
 import '../styles/reading-shell.css';
 import '../styles/reading-prose.css';
@@ -31,6 +31,8 @@ const { baseHref, forcedMode } = Astro.props as {
   baseHref?: string;
   forcedMode?: 'light' | 'dark';
 };
+const toc = getReadingToc(headings);
+const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.data.tags.length);
 ---
 
 <SiteLayout
@@ -46,9 +48,16 @@ const { baseHref, forcedMode } = Astro.props as {
     <div class="note-reader__frame">
       <article class="note-article">
         <div class="note-opening">
-          <ReadingContext entry={entry} />
+          <ReadingContext entry={entry} count={toc.items.length} />
           <ReadingHeader entry={entry} />
-          <div class="note-taxonomy-mobile"><ReadingTaxonomy entry={entry} /></div>
+          {
+            hasTaxonomy && (
+              <details class="note-taxonomy-mobile">
+                <summary>分类与标签</summary>
+                <ReadingTaxonomy entry={entry} />
+              </details>
+            )
+          }
         </div>
         <ReadingCover entry={entry} />
         <div class="note-reader__body">
@@ -72,7 +81,7 @@ const { baseHref, forcedMode } = Astro.props as {
                 !Astro.url.pathname.includes('__studio__') && <Comments />
             }
           </div>
-          <ReadingToc headings={headings} entry={entry} />
+          <ReadingToc toc={toc} entry={entry} />
         </div>
       </article>
     </div>
