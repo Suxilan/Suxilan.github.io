@@ -33,7 +33,7 @@ const visible = sections.filter(([id]) => p[id].length);
         <nav aria-label="Academic sections">
           {visible.map(([id]) => <a href={'#' + id}>{id[0].toUpperCase() + id.slice(1)}</a>)}
         </nav>
-        <a href="/about/">Blog ↗</a><button id="mode" type="button" aria-label="Switch to dark mode"
+        <a href="/about/">Blog →</a><button id="mode" type="button" aria-label="Switch to dark mode"
           ><svg
             viewBox="0 0 24 24"
             fill="none"
@@ -261,7 +261,7 @@ const visible = sections.filter(([id]) => p[id].length);
                   <h2>Beyond Research</h2>
                   <p>{p.beyond}</p>
                   <div class="links">
-                    <a href="/photography/">Photography ↗</a>
+                    <a href="/photography/">Photography →</a>
                     {p.links
                       .filter((l) => l.label === '500px')
                       .map((l) => (
@@ -275,7 +275,7 @@ const visible = sections.filter(([id]) => p[id].length);
         </div>
       </main><footer>
         <span>{p.name}{p.updated && ' · Last updated ' + p.updated.replace('-', '.')}</span><a
-          href="/">{p.handle || p.name}’s Archive ↗</a
+          href="/">{p.handle || p.name}’s Archive →</a
         >
       </footer>
     </div><script>

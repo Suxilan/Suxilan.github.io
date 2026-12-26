@@ -3,9 +3,33 @@ import PlainPageLayout from '../layouts/PlainPageLayout.astro';
 ---
 
 <PlainPageLayout title="404 | Suxilan" description="页面不存在">
-  <section class="profile-page">
-    <p class="eyebrow dark">Lost Trail</p>
+  <section class="lost-page">
+    <p>404 · Lost Trail</p>
     <h1>页面没有留下坐标。</h1>
-    <p>这条记录不存在，回到首页或技术档案继续探索。</p>
+    <p>这条记录不存在，回到<a href="/">首页</a>或<a href="/notes/">技术档案</a>继续探索。</p>
   </section>
 </PlainPageLayout>
+
+<style>
+  .lost-page {
+    width: var(--theme-wrap);
+    margin-inline: auto;
+    padding-block: clamp(5rem, 14vh, 10rem);
+    font-family: var(--font-theme-text);
+    line-height: 1.8;
+  }
+  p:first-child {
+    color: var(--theme-muted);
+    font: 0.8rem/1.5 var(--font-metadata);
+    letter-spacing: 0.08em;
+  }
+  h1 {
+    margin-block: 0.5em;
+    font-size: clamp(1.65rem, 4vw, 3rem);
+    font-weight: 500;
+  }
+  a {
+    color: var(--theme-tide);
+    text-underline-offset: 0.28em;
+  }
+</style>

@@ -5,7 +5,6 @@ import { collectFrequentTaxonomy, getPublishedNotes, taxonomyPath } from '../../
 
 const entries = await getPublishedNotes();
 const categories = collectFrequentTaxonomy(entries, 'categories', Infinity);
-if (!categories.some((item) => item.label === '随笔')) categories.push({ label: '随笔', count: 0 });
 const series = collectFrequentTaxonomy(entries, 'series', Infinity);
 const tags = collectFrequentTaxonomy(entries, 'tags', Infinity);
 ---

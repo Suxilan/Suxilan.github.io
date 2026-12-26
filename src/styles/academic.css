@@ -485,6 +485,10 @@ footer {
   margin: 0.8rem 0;
   max-width: 76ch;
 }
+.project-heading,
+.project-links {
+  flex-wrap: wrap;
+}
 .project-links {
   color: var(--accent);
 }
@@ -560,6 +564,33 @@ footer {
   .badge {
     grid-column: 2;
     justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .academic {
+    overflow-wrap: anywhere;
+  }
+  .affiliation a {
+    white-space: normal;
+  }
+}
+@media screen and (max-width: 19em) {
+  header {
+    position: static;
+  }
+  .academic-stream > section[id] {
+    scroll-margin-top: 1rem;
+  }
+  .institution,
+  .honor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .institution aside,
+  .badge {
+    grid-column: 1;
+  }
+  footer {
+    flex-wrap: wrap;
   }
 }
 @media print {

@@ -109,6 +109,15 @@
   line-height: 1.95;
 }
 
+.profile-copy > p a {
+  color: var(--theme-tide);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+.profile-copy > p a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
 .profile-copy > .profile-deck {
   margin-top: 0;
   padding-bottom: 2rem;

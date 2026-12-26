@@ -9,6 +9,6 @@ const { entry, index, total, previous, next } = Astro.props;
 ---
 
 <PhotographyDetailLayout entry={entry} index={index}>
-  {entry.data.article && <a href={photographyArticleHref(entry)}>阅读手记 ↗</a>}
+  {entry.data.article && <a href={photographyArticleHref(entry)}>阅读手记 →</a>}
   <FrameNavigation index={index} total={total} previous={previous} next={next} />
 </PhotographyDetailLayout>
