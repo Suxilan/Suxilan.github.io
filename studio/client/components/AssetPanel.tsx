@@ -373,7 +373,15 @@ export function AssetPanel({
                     <img
                       alt={role === 'cover' ? '文章封面' : '正文配图'}
                       referrerPolicy="no-referrer"
-                      src={preview}
+                      src={
+                        preview.startsWith('/__studio/asset/staging/')
+                          ? preview + '?thumbnail=1'
+                          : preview
+                      }
+                      onError={(e) => {
+                        if (e.currentTarget.getAttribute('src') !== preview)
+                          e.currentTarget.src = preview;
+                      }}
                       loading="lazy"
                     />
                   )}
@@ -385,6 +393,9 @@ export function AssetPanel({
                       : '正文插图 ' + (index + (draft.metadata.cover ? 0 : 1))}
                   </strong>{' '}
                   · {labels[source]}
+                  {role === 'cover' && (
+                    <small>发布时为图床封面自动生成列表缩略图，文章保留原图。</small>
+                  )}
                   <small>
                     {item
                       ? [

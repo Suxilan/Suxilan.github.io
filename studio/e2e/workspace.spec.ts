@@ -47,3 +47,30 @@ test('workspace resizing, outline, focus and narrow layouts', async ({ page }) =
     await page.getByRole('button', { name: '切换侧边栏' }).click();
   }
 });
+
+test('phone writing keeps the editor, secondary actions and publish control reachable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /rope · 项目正式稿/ }).click();
+  await expect(page.locator('.preview-pane')).toBeHidden();
+  await expect(page.getByRole('button', { name: '源码', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const publish = await page.getByRole('button', { name: '发布上线' }).boundingBox();
+    expect(publish!.x + publish!.width).toBeLessThanOrEqual(width);
+    const editor = await page.locator('.cm-editor').boundingBox();
+    expect(editor!.height).toBeGreaterThan(520);
+    await page.screenshot({ path: `test-results/phone-${width}.png` });
+  }
+  await page.locator('.workspace-more summary').click();
+  await page.getByRole('button', { name: '回收站', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '本地回收站' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '预览', exact: true }).click();
+  await expect(page.locator('.preview-pane')).toBeVisible();
+});

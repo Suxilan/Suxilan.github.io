@@ -1,7 +1,7 @@
 import { LivePreview } from './LivePreview';
 import type { StudioDraft } from '../types';
 import type { EditorHandle } from '../editor/types';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 export function PreviewPane({
   draft,
@@ -11,6 +11,7 @@ export function PreviewPane({
   target,
   mode,
   viewport,
+  diagnostic,
   compiling,
   stale,
   canCompile,
@@ -26,6 +27,7 @@ export function PreviewPane({
   target: string;
   mode: 'light' | 'dark';
   viewport: 'fit' | 'mobile' | 'tablet' | 'desktop';
+  diagnostic: string;
   compiling: boolean;
   stale: boolean;
   canCompile: boolean;
@@ -34,6 +36,7 @@ export function PreviewPane({
   onViewport: (viewport: 'fit' | 'mobile' | 'tablet' | 'desktop') => void;
   split: boolean;
 }) {
+  const [frameError, setFrameError] = useState('');
   const [live, setLive] = useState(true);
   const [sync, setSync] = useState(true);
   useEffect(() => {
@@ -61,8 +64,10 @@ export function PreviewPane({
         event.source === production.current?.contentWindow &&
         event.origin === `http://127.0.0.1:${astroPort}` &&
         event.data?.type === 'studio-restored'
-      )
+      ) {
         restoring.current = false;
+        setFrameError('');
+      }
     };
     window.addEventListener('message', handler);
     return () => window.removeEventListener('message', handler);
@@ -108,6 +113,15 @@ export function PreviewPane({
   const src = revision
     ? `http://127.0.0.1:${astroPort}/__studio/preview?slot=${encodeURIComponent(revision)}&target=${encodeURIComponent(target)}&mode=${mode}&expected=${encodeURIComponent(revision)}`
     : '';
+  useLayoutEffect(() => {
+    setFrameError('');
+    if (!src || live) return;
+    const timer = window.setTimeout(() => {
+      if (restoring.current) setFrameError('阅读器未就绪，可点击「返回当前预览」重载。');
+    }, 12000);
+    restoring.current = true;
+    return () => window.clearTimeout(timer);
+  }, [src, live, reloadKey]);
   return (
     <section class="preview-pane">
       <header class="pane-toolbar">
@@ -127,7 +141,17 @@ export function PreviewPane({
           {compiling ? '编译中…' : '编译预览'}
         </button>
         <span class={`preview-state ${stale ? 'is-stale' : ''}`}>
-          {!revision ? '尚未编译' : stale ? '预览待更新' : '预览已更新'}
+          {compiling
+            ? '正在编译'
+            : diagnostic
+              ? revision
+                ? '保留上次预览'
+                : '编译未完成'
+              : !revision
+                ? '尚未编译'
+                : stale
+                  ? '预览待更新'
+                  : '预览已更新'}
         </span>
         <div class="segmented">
           {(['fit', 'mobile', 'tablet', 'desktop'] as const).map((item) => (
@@ -162,6 +186,11 @@ export function PreviewPane({
           <a class="text-button" href={src} target="_blank" rel="noreferrer">
             独立打开 ↗
           </a>
+        )}
+        {!live && (diagnostic || frameError) && (
+          <p class="preview-diagnostic" role="alert">
+            {diagnostic || frameError}
+          </p>
         )}
       </header>
       <div class="preview-stage" ref={stageRef}>
@@ -208,10 +237,7 @@ export function PreviewPane({
           <div class="preview-awaiting">
             <span>Production Reader</span>
             <strong>编译后显示生产阅读器。</strong>
-            <p>
-              Drafts autosave independently. Compile with Ctrl/⌘+Enter to view the production
-              Reader.
-            </p>
+            <p>草稿会自动保存。按 Ctrl/⌘+Enter 或点击「编译预览」查看实际排版。</p>
           </div>
         )}
       </div>

@@ -52,7 +52,15 @@ export function App() {
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState('all');
   const [filter, setFilter] = useState<'all' | 'draft' | 'published'>('all');
-  const [surface, setSurface] = useState<StudioSurface>('split');
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 700px)').matches);
+  useEffect(() => {
+    const screen = window.matchMedia('(max-width: 700px)');
+    const update = () => setCompact(screen.matches);
+    screen.addEventListener('change', update);
+    return () => screen.removeEventListener('change', update);
+  }, []);
+  const [requestedSurface, setSurface] = useState<StudioSurface>('split');
+  const surface = compact && requestedSurface === 'split' ? 'source' : requestedSurface;
   const [editor, setEditor] = useState<EditorHandle>();
   const { preferences, update: updateWorkspace, reset: resetWorkspace } = useWorkspacePreferences();
   const [sidebarTab, setSidebarTab] = useState<'library' | 'outline'>('library');
@@ -108,16 +116,35 @@ export function App() {
     operationLock.current = false;
     setOperationPending(false);
   };
-  const { enqueue, saveSnapshot } = useDraftStorage();
+  const { enqueue, saveSnapshot: storeSnapshot } = useDraftStorage();
+  const [saveError, setSaveError] = useState('');
+  const cloudRequest = useRef(0);
+  const saveSnapshot = async (snapshot: StudioDraft) => {
+    const saved = await storeSnapshot(snapshot);
+    if (currentDraft.current?.id === snapshot.id) {
+      setSaveError('');
+      persistedDraft.current = draftFingerprint(snapshot);
+      cloudRequest.current++;
+      setCloud((previous) =>
+        previous?.enabled
+          ? { ...previous, label: '等待同步', detail: '本机已保存，点击立即同步。' }
+          : previous,
+      );
+    }
+    return saved;
+  };
   const syncNow = async () => {
     if (!cloud?.enabled) {
       setMessage(cloud?.detail || '云端未连接');
       return;
     }
     setSyncing(true);
+    cloudRequest.current++;
     try {
       if (draft && draftFingerprint(draft) !== persistedDraft.current) await saveSnapshot(draft);
+      const request = ++cloudRequest.current;
       const result = await api<CloudStatus>('/api/cloud', jsonRequest('POST'));
+      if (request !== cloudRequest.current) return;
       setCloud(result);
       setMessage(result.detail);
     } catch {
@@ -127,16 +154,19 @@ export function App() {
     }
   };
   useEffect(() => {
-    if (!cloud?.enabled) return;
-    const timer = window.setInterval(
-      () =>
-        void api<CloudStatus>('/api/cloud')
-          .then(setCloud)
-          .catch(() => setCloud({ ...cloud, label: '连接中断' })),
-      2500,
-    );
+    if (!cloud?.enabled || syncing) return;
+    const timer = window.setInterval(async () => {
+      const request = ++cloudRequest.current;
+      try {
+        const next = await api<CloudStatus>('/api/cloud');
+        if (request === cloudRequest.current) setCloud(next);
+      } catch {
+        if (request === cloudRequest.current)
+          setCloud({ enabled: true, label: '连接中断', detail: '暂时无法确认同步进度。' });
+      }
+    }, 2500);
     return () => window.clearInterval(timer);
-  }, [cloud?.enabled]);
+  }, [cloud?.enabled, syncing]);
 
   const refreshLibrary = async () => {
     // Health checks are optional and must not delay or discard a successful content read.
@@ -179,7 +209,6 @@ export function App() {
       if (generation !== saveGeneration.current) return;
       try {
         const saved = await saveSnapshot(draft);
-        persistedDraft.current = draftFingerprint(draft);
         if (generation !== saveGeneration.current) return;
         setBatchIds((ids) => (ids.includes(draft.id) ? ids : [...ids, draft.id]));
         setDraft(
@@ -188,20 +217,24 @@ export function App() {
         );
         setValidation(saved.validation);
         setMessage(
-          !saved.validation.valid ? 'Draft saved with validation issues.' : '已自动保存本地草稿。',
+          !saved.validation.valid ? '本机已保存，信息待补全。' : '本机已保存，线上内容未变。',
         );
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : 'Autosave failed.');
+        if (generation === saveGeneration.current)
+          setSaveError(error instanceof Error ? error.message : '本机保存失败，请重试。');
       }
     }, 900);
     return () => window.clearTimeout(timer);
   }, [draft?.body, draft?.metadata, draft?.id, operationPending]);
 
-  const { revision, compiling, previewStale, compilePreview } = useReaderPreview(draft, {
-    enqueue,
-    onValidation: setValidation,
-    onMessage: setMessage,
-  });
+  const { revision, diagnostic, compiling, previewStale, compilePreview } = useReaderPreview(
+    draft,
+    {
+      enqueue,
+      onValidation: setValidation,
+      onMessage: setMessage,
+    },
+  );
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
@@ -210,18 +243,19 @@ export function App() {
       if (event.key === 'Enter') {
         event.preventDefault();
         setFocused(false);
-        if (surface === 'source' || surface === 'metadata') setSurface('split');
+        if (surface === 'source' || surface === 'metadata' || surface === 'manage')
+          setSurface(compact ? 'review' : 'split');
         void compilePreview();
       } else if (event.key.toLowerCase() === 's') {
         event.preventDefault();
         void saveSnapshot(draft)
-          .then(() => setMessage('Saved to isolated draft.'))
+          .then(() => setMessage('已保存到本机。'))
           .catch((error) => setMessage(error.message));
       }
     };
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
-  }, [draft, compiling, surface]);
+  }, [draft, compiling, surface, compact]);
 
   const filteredNotes = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -258,7 +292,7 @@ export function App() {
       if (window.innerWidth < 900) updateWorkspace({ sidebar: false });
       await refreshLibrary();
       setDiff('');
-      setMessage('文章已打开；修改仅暂存于本地，确认后才写入项目。');
+      setMessage('已打开，修改会自动保存。');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not open note.');
     } finally {
@@ -287,13 +321,14 @@ export function App() {
       }
       setDraft(next);
       setValidation(await api<typeof validation>('/api/validate', jsonRequest('POST', next)));
+      persistedDraft.current = draftFingerprint(next);
       setSurface('metadata');
       setCreateOpen(false);
       setFocused(false);
       if (window.innerWidth < 900) updateWorkspace({ sidebar: false });
       setNewSlug('');
       await refreshLibrary();
-      setMessage('New isolated draft created.');
+      setMessage('已新建草稿，尚未发布。');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not create draft.');
     } finally {
@@ -394,6 +429,14 @@ export function App() {
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
 
+  const dirty = Boolean(draft && draftFingerprint(draft) !== persistedDraft.current);
+  const feedback = dirty ? saveError || '正在保存到本机…' : message;
+  const shortcuts = (
+    <button aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}>
+      快捷键
+    </button>
+  );
+  const trash = <TrashPanel onRestored={refreshLibrary} />;
   const target = draft ? `/notes/${draft.id}/` : '/notes/';
 
   return (
@@ -427,9 +470,31 @@ export function App() {
           <button disabled={!draft} aria-pressed={focused} onClick={toggleFocus}>
             {focused ? '退出专注' : '专注写作'}
           </button>
-          <button aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}>
-            快捷键
-          </button>
+          {compact ? (
+            <details
+              class="workspace-more"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') e.currentTarget.open = false;
+              }}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                  e.currentTarget.open = false;
+              }}
+            >
+              <summary aria-label="更多工具">•••</summary>
+              <div
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest('button'))
+                    e.currentTarget.closest('details')!.open = false;
+                }}
+              >
+                {shortcuts}
+                {trash}
+              </div>
+            </details>
+          ) : (
+            shortcuts
+          )}
         </div>
         <PublishPanel
           onManage={() => {
@@ -468,7 +533,7 @@ export function App() {
             }
           }}
         />
-        <TrashPanel onRestored={refreshLibrary} />
+        {!compact && trash}
         <div class="system-status">
           <span class={status?.astro.available ? 'status-dot is-ok' : 'status-dot'} /> 预览
           <span
@@ -564,7 +629,6 @@ export function App() {
             try {
               if (draftFingerprint(draft) !== persistedDraft.current) {
                 await saveSnapshot(draft);
-                persistedDraft.current = draftFingerprint(draft);
               }
             } finally {
               endOperation();
@@ -767,19 +831,22 @@ export function App() {
                     ['metadata', '信息与资源'],
                     ['manage', '文章管理'],
                   ] as const
-                ).map(([value, label]) => (
-                  <button
-                    aria-label={label}
-                    class={surface === value ? 'is-active' : ''}
-                    onClick={() => {
-                      setFocused(false);
-                      setSurface(value);
-                    }}
-                  >
-                    {label}
-                    {value === 'review' && previewStale && <span class="tab-status">已修改</span>}
-                  </button>
-                ))}
+                )
+                  .filter(([value]) => !compact || value !== 'split')
+                  .map(([value, label]) => (
+                    <button
+                      aria-label={label}
+                      aria-pressed={surface === value}
+                      class={surface === value ? 'is-active' : ''}
+                      onClick={() => {
+                        setFocused(false);
+                        setSurface(value);
+                      }}
+                    >
+                      {label}
+                      {value === 'review' && previewStale && <span class="tab-status">已修改</span>}
+                    </button>
+                  ))}
                 <button
                   class="tools-toggle"
                   aria-expanded={toolsOpen}
@@ -950,6 +1017,7 @@ export function App() {
                       editor={editor}
                       astroPort={astroPort}
                       revision={revision}
+                      diagnostic={diagnostic}
                       target={target}
                       mode={mode}
                       viewport={viewport}
@@ -1041,27 +1109,23 @@ export function App() {
       </main>
 
       <footer class="studio-footer">
-        <span role="status">{message}</span>
+        <span role="status" title={feedback}>
+          {feedback}
+        </span>
         {cloud && (
           <button
             class="cloud-status"
-            title={cloud.detail}
+            title={dirty && cloud.enabled ? '将先保存本机修改，再同步加密草稿。' : cloud.detail}
             disabled={syncing || operationPending}
             onClick={syncNow}
           >
-            {syncing
-              ? '同步中…'
-              : draftFingerprint(draft) !== persistedDraft.current && draft
-                ? '编辑中'
-                : cloud.label}
+            {syncing ? '同步中…' : dirty && cloud.enabled ? '待同步' : cloud.label}
           </button>
         )}
         {!validation.valid && (
           <span class="validation-message">{validation.issues.join(' · ')}</span>
         )}
-        <span>
-          {draft ? `本地草稿 · ${new Date(draft.updatedAt).toLocaleTimeString()}` : status?.node}
-        </span>
+        <span>{draft ? (dirty ? '编辑中' : '线上发布需确认') : status?.node}</span>
       </footer>
     </div>
   );

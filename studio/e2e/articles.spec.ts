@@ -49,21 +49,12 @@ test('unified library finds journals; poem toolbar and essay previews match Read
     await expect(page.getByRole('button', { name: '编译预览' })).toBeEnabled({ timeout: 30000 });
     const reader = page.frameLocator('iframe[title="Production Reader preview"]');
     await expect(reader.locator('.field-poem')).toBeVisible();
-    expect(
-      await reader.locator('.field-poem').evaluate((e) => ({
-        border: getComputedStyle(e).borderLeftWidth,
-        line: getComputedStyle(e).lineHeight,
-      })),
-    ).toEqual(poemStyle);
-    expect(
-      await reader
-        .locator('.note-content > p')
-        .first()
-        .evaluate((e) => ({
-          size: getComputedStyle(e).fontSize,
-          margin: getComputedStyle(e).marginBottom,
-        })),
-    ).toEqual(paragraphStyle);
+    const poem = reader.locator('.field-poem');
+    const paragraph = reader.locator('.note-content > p').first();
+    await expect(poem).toHaveCSS('border-left-width', poemStyle.border);
+    await expect(poem).toHaveCSS('line-height', poemStyle.line);
+    await expect(paragraph).toHaveCSS('font-size', paragraphStyle.size);
+    await expect(paragraph).toHaveCSS('margin-bottom', paragraphStyle.margin);
   } finally {
     await page.close();
     await unlink(path.resolve(testWorkspace, 'drafts', slug + '.json')).catch(() => undefined);

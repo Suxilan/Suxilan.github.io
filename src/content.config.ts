@@ -1,8 +1,14 @@
+import { mkdirSync } from 'node:fs';
+import { articleMirror } from '../studio/workspace';
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { academicSchema } from './lib/content/academic-schema';
 import { articleSchema, photographySchema } from './lib/content/schemas';
+
+// Start watching an existing directory even on the first compile of a clean checkout.
+if (process.env.STUDIO_MODE === '1')
+  mkdirSync(articleMirror + '/__studio__/compiled', { recursive: true });
 
 const profileLink = z.object({
   label: z.string().trim().min(1),
@@ -33,11 +39,18 @@ export const collections = {
     loader:
       process.env.STUDIO_MODE === '1'
         ? glob({
-            pattern: ['src/content/articles/*.{md,mdx}', '.studio/render/articles/**/*.{md,mdx}'],
+            pattern: [
+              'src/content/articles/*.{md,mdx}',
+              articleMirror + '/__studio__/compiled/*.{md,mdx}',
+            ],
             base: '.',
             generateId: ({ entry }) =>
               entry
-                .replace(/^(?:src\/content\/articles|\.studio\/render\/articles)\//, '')
+                .slice(
+                  entry.startsWith(articleMirror + '/')
+                    ? articleMirror.length + 1
+                    : 'src/content/articles/'.length,
+                )
                 .replace(/\.(?:md|mdx)$/i, ''),
           })
         : glob({ pattern: '*.{md,mdx}', base: './src/content/articles' }),

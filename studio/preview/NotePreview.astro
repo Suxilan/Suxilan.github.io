@@ -22,6 +22,7 @@ const forcedMode = Astro.url.searchParams.get('mode') === 'dark' ? 'dark' : 'lig
 
 <span
   id="studio-preview-bridge"
+  data-preview-revision={entry.data.studioRevision}
   hidden
   data-parent-origin={`http://127.0.0.1:${Number(process.env.STUDIO_UI_PORT) || 4331}`}></span>
 

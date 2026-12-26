@@ -57,7 +57,7 @@ button {
 .studio-shell {
   height: 100%;
   display: grid;
-  grid-template-rows: 48px minmax(0, 1fr) 28px;
+  grid-template-rows: 48px minmax(0, 1fr) 36px;
   position: relative;
 }
 .studio-header,
@@ -70,10 +70,11 @@ button {
   color: #f2f1e9;
 }
 .studio-header {
+  gap: 8px;
   border-bottom: 1px solid #39413d;
 }
 .studio-footer {
-  font: 11px/1.2 var(--studio-mono);
+  font: 12px/1.3 var(--studio-mono);
   color: #c9ccc7;
   border-top: 1px solid #39413d;
   gap: 16px;
@@ -409,6 +410,7 @@ button {
   overflow: hidden;
 }
 .writing-surface {
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   display: grid;
@@ -426,6 +428,7 @@ button {
 }
 .editor-toolbar__group {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 2px;
   padding-right: 8px;
@@ -924,14 +927,13 @@ button {
 }
 .pane-toolbar .compile-button {
   flex: 0 0 auto;
-  font: 9px var(--studio-mono);
-  text-transform: uppercase;
+  font: 600 12px var(--studio-mono);
   letter-spacing: 0.03em;
 }
 .preview-state {
   flex: 0 0 auto;
   color: var(--studio-green);
-  font: 9px var(--studio-mono);
+  font: 11px var(--studio-mono);
   white-space: nowrap;
 }
 .preview-state.is-stale {
@@ -1228,7 +1230,8 @@ button {
 .writing-status select {
   border: 1px solid var(--studio-rule);
 }
-.studio-footer > span:first-child {
+.studio-footer > span:first-child,
+.studio-footer .validation-message {
   flex: 1;
   overflow: hidden;
   white-space: nowrap;
@@ -1240,7 +1243,10 @@ button {
   background: transparent;
   color: inherit;
   font: inherit;
-  padding: 3px;
+  min-height: 34px;
+  padding-inline: 10px;
+  color: #f0f3ee;
+  border-inline: 1px solid #48534d;
   cursor: pointer;
 }
 .studio-footer .cloud-status:hover {
@@ -1322,8 +1328,9 @@ button:disabled {
     gap: 14px;
   }
   .studio-footer {
-    padding: 0 10px;
-    font-size: 10px;
+    padding: 0 8px;
+    gap: 6px;
+    font-size: 11px;
   }
   .studio-brand span,
   .studio-footer > span:last-child {
@@ -1340,8 +1347,10 @@ button:disabled {
   .editor-toolbar {
     padding: 6px;
     gap: 4px;
-    max-height: 94px;
-    overflow-y: auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
   }
   .editor-toolbar__group {
     padding-right: 4px;
@@ -1728,7 +1737,7 @@ input[type='file']::file-selector-button {
   color: #ffffff;
 }
 .editor-tabs > button {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .filter-tabs > button {
   font-size: 0.68rem;
@@ -1887,4 +1896,187 @@ input[type='file']::file-selector-button {
   .image-footer {
     position: static;
   }
+}
+
+.preview-diagnostic {
+  width: 100%;
+  margin: 0;
+  max-height: 5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--studio-accent-dark);
+}
+.editor-header span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
+.editor-toolbar__group:first-child button,
+.editor-toolbar__group[data-tools='math'] button {
+  color: var(--studio-green);
+}
+.editor-toolbar__group[data-tools='extras'] button {
+  color: var(--studio-muted);
+}
+@media (max-width: 700px) {
+  .studio-header {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .studio-brand div {
+    display: none;
+  }
+  .studio-brand .studio-mark {
+    display: grid;
+  }
+  .studio-header > .primary-button {
+    font-size: 12px;
+    min-height: 36px;
+    white-space: nowrap;
+    padding-inline: 8px;
+  }
+  .workspace-controls {
+    align-items: center;
+  }
+  .workspace-controls > button,
+  .workspace-more summary {
+    min-height: 36px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+  }
+  .workspace-more {
+    position: relative;
+  }
+  .workspace-more summary {
+    width: 36px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .workspace-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .workspace-more > div {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 35;
+    background: #202724;
+    padding: 6px;
+    border: 1px solid #58635c;
+    min-width: 8rem;
+  }
+  .workspace-more > div > button {
+    min-height: 40px;
+    border: 0;
+    font-size: 13px;
+  }
+  .workspace-more > div > button:hover {
+    background: #3b4740;
+    color: white;
+  }
+  .editor-tabs {
+    padding-inline: 10px;
+    gap: 14px;
+  }
+  .editor-tabs > button {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .editor-header {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .editor-header > div:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+  .editor-header strong {
+    font-size: 14px;
+  }
+  .editor-header span {
+    max-width: 38%;
+  }
+  .editor-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .editor-actions button {
+    min-height: 36px;
+  }
+  .editor-toolbar button {
+    min-width: 36px;
+    height: 36px;
+  }
+  .writing-status {
+    padding: 4px 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .writing-status__actions {
+    margin-left: auto;
+    gap: 2px;
+  }
+  .writing-status button {
+    min-width: 30px;
+    min-height: 30px;
+  }
+  .writing-status > span:first-child {
+    display: none;
+  }
+  .pane-toolbar {
+    gap: 6px;
+    padding: 5px 8px;
+  }
+  .studio-footer .cloud-status {
+    padding: 0 5px;
+  }
+  .studio-footer .validation-message {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .workspace-controls button {
+    padding-inline: 5px;
+  }
+  .editor-tabs {
+    gap: 10px;
+  }
+  .studio-header {
+    gap: 4px;
+  }
+  .writing-status__actions label {
+    font-size: 0;
+  }
+  .writing-status__actions select {
+    font-size: 12px;
+  }
+}
+
+.pane-toolbar .segmented button {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.pane-toolbar .segmented {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.studio-header .system-status {
+  font-size: 11px;
+}
+.studio-header > .primary-button {
+  font-size: 13px;
+}
+.studio-header > .text-button {
+  font-size: 12px;
+}
+.editor-toolbar .format-heading-trigger {
+  font-weight: 600;
 }

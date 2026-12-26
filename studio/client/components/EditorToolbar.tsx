@@ -58,7 +58,15 @@ export function EditorToolbar({ editor }: { editor?: EditorHandle }) {
     <div>
       <div class="editor-toolbar" role="group" aria-label="Markdown formatting">
         {groups.map((group, index) => (
-          <div class="editor-toolbar__group" key={index}>
+          <div
+            class="editor-toolbar__group"
+            key={index}
+            role="group"
+            aria-label={
+              ['标题', '文字格式', '列表与引用', '链接与表格', '代码与公式', '扩展格式'][index]
+            }
+            data-tools={['heading', 'text', 'list', 'insert', 'math', 'extras'][index]}
+          >
             {group.map(([command, title]) => {
               const expandable =
                 command === 'table' || command === 'highlight' || !!toolVariants[command];

@@ -250,8 +250,10 @@ export const compileDraft = async (input: StudioDraft) => {
     throw new Error(`Preview compilation blocked:\n${validation.issues.join('\n')}`);
   }
 
-  await fs.mkdir(renderRoot, { recursive: true });
-  const previewRevision = digest(JSON.stringify(draft.metadata) + draft.body).slice(0, 16);
+  await fs.mkdir(path.join(renderRoot, 'compiled'), { recursive: true });
+  const previewRevision = digest(
+    JSON.stringify([draft.id, draft.extension, draft.metadata, draft.body]),
+  ).slice(0, 16);
   await Promise.all(
     (['.md', '.mdx'] as const)
       .filter((extension) => extension !== draft.extension)

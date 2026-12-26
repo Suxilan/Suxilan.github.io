@@ -1,3 +1,4 @@
+import { waitForPreview } from './preview-ready.ts';
 import { createTrash } from './trash.ts';
 import { cloudService } from './cloud-service.ts';
 import { createPublisher } from './publish.ts';
@@ -46,22 +47,6 @@ const app = Fastify({
   logger: { redact: ['req.headers.x-studio-token'] },
   bodyLimit: 32 * 1024 * 1024,
 });
-
-const waitForPreview = async (revision: string) => {
-  const url = `http://127.0.0.1:${astroPort}/__studio/preview?slot=${encodeURIComponent(revision)}&expected=${encodeURIComponent(revision)}`;
-  let diagnostic = 'Astro did not acknowledge the render mirror.';
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) return { ready: true, diagnostic: '' };
-      diagnostic = (await response.text()).slice(0, 500);
-    } catch (error) {
-      diagnostic = error instanceof Error ? error.message : 'Preview request failed.';
-    }
-    await new Promise((resolve) => setTimeout(resolve, 60));
-  }
-  return { ready: false, diagnostic };
-};
 
 const waitForAstro = async () => {
   for (let attempt = 0; attempt < 150; attempt += 1) {
@@ -179,7 +164,7 @@ app.put<{ Params: { '*': string }; Body: StudioDraft }>('/api/drafts/*', async (
 app.post<{ Params: { '*': string }; Body: StudioDraft }>('/api/preview/*', async (request) => {
   if (request.params['*'] !== request.body.id) throw new Error('Draft identifier mismatch.');
   const compiled = await compileDraft(request.body);
-  const preview = await waitForPreview(compiled.previewRevision);
+  const preview = await waitForPreview(astroPort, compiled.previewRevision);
   return {
     ...compiled,
     previewReady: preview.ready,
@@ -204,15 +189,18 @@ app.post<{
     : proposeTaxonomy(request.body.kind, request.body.label, request.body.slug),
 );
 
-app.get<{ Params: { '*': string } }>('/__studio/asset/*', async (request, reply) => {
-  if (request.headers['sec-fetch-site'] === 'cross-site') return reply.code(403).send();
-  const asset = await readLocalAsset(request.params['*']);
-  return reply
-    .header('Cache-Control', 'no-store')
-    .header('X-Content-Type-Options', 'nosniff')
-    .type(asset.type)
-    .send(asset.buffer);
-});
+app.get<{ Params: { '*': string }; Querystring: { thumbnail?: string } }>(
+  '/__studio/asset/*',
+  async (request, reply) => {
+    if (request.headers['sec-fetch-site'] === 'cross-site') return reply.code(403).send();
+    const asset = await readLocalAsset(request.params['*'], request.query.thumbnail === '1');
+    return reply
+      .header('Cache-Control', 'no-store')
+      .header('X-Content-Type-Options', 'nosniff')
+      .type(asset.type)
+      .send(asset.buffer);
+  },
+);
 app.post('/api/assets/stage', async (request) => {
   const fields: Record<string, string> = {};
   let image: { filename: string; buffer: Buffer } | undefined;

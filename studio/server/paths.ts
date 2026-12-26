@@ -1,15 +1,14 @@
 import path from 'node:path';
+import { studioDirectory, articleMirror } from '../workspace.ts';
+export { studioDirectory, testWorkspace } from '../workspace.ts';
 import { promises as fs } from 'node:fs';
 
 export const projectRoot = path.resolve(import.meta.dirname, '..', '..');
 export const contentRoot = path.join(projectRoot, 'src', 'content', 'articles');
-// Playwright runs during a real publication, sometimes beside an open editor.
-export const testWorkspace = 'test-results/studio-workspace';
-export const studioDirectory = process.env.STUDIO_E2E === '1' ? testWorkspace : '.studio';
 export const studioRoot = path.join(projectRoot, studioDirectory);
 export const draftsRoot = path.join(studioRoot, 'drafts');
 // The preview mirror must stay in the glob declared by Astro's content loader.
-export const renderRoot = path.join(projectRoot, '.studio', 'render', 'articles', '__studio__');
+export const renderRoot = path.join(projectRoot, articleMirror, '__studio__');
 export const assetsRoot = path.join(studioRoot, 'assets');
 export const failuresRoot = path.join(studioRoot, 'failures');
 

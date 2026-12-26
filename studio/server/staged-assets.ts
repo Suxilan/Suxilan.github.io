@@ -67,7 +67,7 @@ export async function stageLocalAsset(input: {
     metadata: plan.metadata,
   };
 }
-export async function readLocalAsset(relative: string) {
+export async function readLocalAsset(relative: string, thumbnail = false) {
   if (
     !/^staging\/[a-z0-9][a-z0-9_-]*\/[a-zA-Z0-9_.-]+\.(png|jpg|jpeg|webp|avif|gif)$/.test(
       relative,
@@ -77,6 +77,15 @@ export async function readLocalAsset(relative: string) {
     throw new Error('Invalid local asset path.');
   const file = inside(assetsRoot, path.join(assetsRoot, relative));
   await assertRealPathInside(assetsRoot, file);
+  if (thumbnail) {
+    // Generate a private preview in memory. Neither the staged file nor the upload plan changes.
+    const buffer = await sharp(file, { limitInputPixels: 40_000_000 })
+      .rotate()
+      .resize({ width: 240, height: 180, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 80 })
+      .toBuffer();
+    return { type: 'image/webp', buffer };
+  }
   return {
     buffer: await fs.readFile(file),
     type: {

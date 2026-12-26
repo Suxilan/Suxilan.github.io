@@ -68,6 +68,10 @@ test('paste at cursor, local image previews, publication gate and persistent pre
     await page.getByRole('button', { name: '文章管理', exact: true }).click();
     await page.getByRole('button', { name: '写入本地正式稿', exact: true }).click();
     await expect(page.locator('[data-assets-panel]')).toHaveAttribute('open', '');
+    const thumbnail = page.locator('[data-assets-panel] .image-entry img').first();
+    await expect(thumbnail).toHaveAttribute('src', /\?thumbnail=1$/);
+    const small = await page.request.get((await thumbnail.getAttribute('src'))!);
+    expect(small.headers()['content-type']).toContain('image/webp');
     await expect(page.getByText('请先完成图片入库；待处理图片不会写入公开项目。')).toBeVisible();
     await page.getByRole('button', { name: '检查待上传图片' }).click();
     await expect(page.getByRole('button', { name: '需先验证 PicList 预设' })).toBeDisabled();
