@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { atomicWrite } from './atomic-write.ts';
-import { assertNoteId, assertRealPathInside } from './paths.ts';
+import { assertNoteId, assertRealPathInside, studioDirectory } from './paths.ts';
 const digest = (s: Buffer) => createHash('sha256').update(s).digest('hex');
 type Record = {
   receipt: string;
@@ -13,7 +13,7 @@ type Record = {
   entries: { path: string; bytes: string; hash: string }[];
 };
 export function createTrash(root: string) {
-  const directory = path.join(root, '.studio', 'trash');
+  const directory = path.join(root, studioDirectory, 'trash');
   const recordPath = (receipt: string) => {
     if (!/^[a-f0-9-]{36}$/.test(receipt)) throw new Error('无效回收记录。');
     return path.join(directory, receipt + '.json');
@@ -24,11 +24,11 @@ export function createTrash(root: string) {
       throw new Error('回收路径无效。');
     if (
       ![
-        `.studio/drafts/${id}.json`,
+        `${studioDirectory}/drafts/${id}.json`,
         `src/content/articles/${id}.md`,
         `src/content/articles/${id}.mdx`,
       ].includes(normalized) &&
-      !normalized.startsWith(`.studio/assets/staging/${id}/`)
+      !normalized.startsWith(`${studioDirectory}/assets/staging/${id}/`)
     )
       throw new Error('回收路径无效。');
     return path.join(root, normalized);

@@ -1,3 +1,4 @@
+import { testWorkspace } from '../server/paths';
 import { expect, test } from '@playwright/test';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
@@ -65,6 +66,6 @@ test('unified library finds journals; poem toolbar and essay previews match Read
     ).toEqual(paragraphStyle);
   } finally {
     await page.close();
-    await unlink(path.resolve('.studio/drafts', slug + '.json')).catch(() => undefined);
+    await unlink(path.resolve(testWorkspace, 'drafts', slug + '.json')).catch(() => undefined);
   }
 });

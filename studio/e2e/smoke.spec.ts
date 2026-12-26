@@ -1,5 +1,6 @@
+import { testWorkspace } from '../server/paths';
 import { expect, test } from '@playwright/test';
-import { unlink } from 'node:fs/promises';
+import { access, unlink } from 'node:fs/promises';
 import path from 'node:path';
 
 test('source remains exact, toolbar edits persist and only compilation updates Reader', async ({
@@ -100,9 +101,9 @@ test('source remains exact, toolbar edits persist and only compilation updates R
     await expect(page.locator('iframe[title="Live Markdown preview"]')).toBeVisible();
   } finally {
     await page.close();
-    await unlink(path.resolve(import.meta.dirname, '../../.studio/drafts', `${slug}.json`)).catch(
-      () => undefined,
-    );
+    await unlink(
+      path.resolve(import.meta.dirname, '../..', testWorkspace, 'drafts', `${slug}.json`),
+    ).catch(() => undefined);
   }
 });
 
@@ -116,6 +117,7 @@ test('real article preview matches public Reader content and formulas', async ({
   const reader = page.frameLocator('iframe');
   await expect(reader.locator('article h1')).toContainText('旋转位置编码');
   await expect(reader.locator('.katex').first()).toBeVisible();
+  await access(path.resolve(testWorkspace, 'drafts', 'rope.json'));
   const publicPage = await page.context().newPage();
   await publicPage.goto('http://127.0.0.1:4421/notes/rope/');
   expect(await reader.locator('.note-content').textContent()).toBe(

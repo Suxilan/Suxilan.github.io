@@ -1,3 +1,4 @@
+import { testWorkspace } from '../server/paths';
 import { expect, test } from '@playwright/test';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
@@ -59,6 +60,8 @@ test('read-only browsing stays clean; live mode, overflow and sync controls work
     await expect.poll(() => saves.length).toBeGreaterThan(0);
   } finally {
     await page.close();
-    await unlink(path.resolve(import.meta.dirname, '../../.studio/drafts', `${slug}.json`));
+    await unlink(
+      path.resolve(import.meta.dirname, '../..', testWorkspace, 'drafts', `${slug}.json`),
+    );
   }
 });

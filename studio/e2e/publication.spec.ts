@@ -1,3 +1,4 @@
+import { testWorkspace } from '../server/paths';
 import { test, expect } from '@playwright/test';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
@@ -78,6 +79,6 @@ test('publication review requires confirmation and displays deployment progress 
     );
   } finally {
     await page.close();
-    await unlink(path.resolve('.studio/drafts', slug + '.json')).catch(() => {});
+    await unlink(path.resolve(testWorkspace, 'drafts', slug + '.json')).catch(() => {});
   }
 });

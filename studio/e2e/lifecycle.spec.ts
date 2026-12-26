@@ -1,3 +1,4 @@
+import { testWorkspace } from '../server/paths';
 import { expect, test } from '@playwright/test';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
@@ -40,7 +41,8 @@ test('article management moves an isolated draft to trash and restores it withou
     await expect(page.locator('.cm-content')).toContainText('需要保留的草稿');
   } finally {
     await page.close();
-    await unlink(path.resolve('.studio/drafts', id + '.json')).catch(() => {});
-    if (receipt) await unlink(path.resolve('.studio/trash', receipt + '.json')).catch(() => {});
+    await unlink(path.resolve(testWorkspace, 'drafts', id + '.json')).catch(() => {});
+    if (receipt)
+      await unlink(path.resolve(testWorkspace, 'trash', receipt + '.json')).catch(() => {});
   }
 });

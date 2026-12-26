@@ -1,3 +1,4 @@
+import { testWorkspace } from '../server/paths';
 import { expect, test } from '@playwright/test';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -113,9 +114,9 @@ test('paste at cursor, local image previews, publication gate and persistent pre
   } finally {
     await page.close();
     await fs
-      .unlink(path.join(process.cwd(), '.studio', 'drafts', id + '.json'))
+      .unlink(path.join(process.cwd(), testWorkspace, 'drafts', id + '.json'))
       .catch(() => undefined);
-    const manifests = path.join(process.cwd(), '.studio', 'assets', 'manifests');
+    const manifests = path.join(process.cwd(), testWorkspace, 'assets', 'manifests');
     for (const name of await fs.readdir(manifests)) {
       const file = path.join(manifests, name);
       const record = JSON.parse(await fs.readFile(file, 'utf8'));
@@ -128,7 +129,7 @@ test('paste at cursor, local image previews, publication gate and persistent pre
         await fs.unlink(p).catch(() => undefined);
     }
     await fs
-      .rmdir(path.join(process.cwd(), '.studio', 'assets', 'staging', id))
+      .rmdir(path.join(process.cwd(), testWorkspace, 'assets', 'staging', id))
       .catch(() => undefined);
   }
 });
@@ -220,7 +221,7 @@ test('publication checks an external figure first and resumes only at review aft
   } finally {
     await page.close();
     await fs
-      .unlink(path.join(process.cwd(), '.studio', 'drafts', slug + '.json'))
+      .unlink(path.join(process.cwd(), testWorkspace, 'drafts', slug + '.json'))
       .catch(() => undefined);
   }
 });

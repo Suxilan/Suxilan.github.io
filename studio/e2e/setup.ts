@@ -9,6 +9,7 @@ export default async function setupStudio() {
       ...process.env,
       STUDIO_NO_OPEN: '1',
       STUDIO_CLOUD_DISABLED: '1',
+      STUDIO_E2E: '1',
       STUDIO_API_PORT: '4411',
       STUDIO_ASTRO_PORT: '4421',
       STUDIO_UI_PORT: '4431',
