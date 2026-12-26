@@ -7,7 +7,7 @@ $nodeCandidates = @(
 ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
 
 if (-not $nodeCandidates) {
-  throw 'Node.js 22.12 or newer is required. Install Node.js, then run npm install and npm run studio.'
+  throw 'Node.js 22.12 or newer is required. Install Node.js, then run npm run studio:setup and npm run studio.'
 }
 
 & $nodeCandidates[0] (Join-Path $projectRoot 'studio/orchestrator.mjs')

@@ -1,5 +1,5 @@
 import { promises as dns } from 'node:dns';
-import { get } from 'node:https';
+import { get, Agent } from 'node:https';
 import { BlockList, isIP } from 'node:net';
 const blocked = new BlockList();
 for (const [address, prefix] of [
@@ -30,6 +30,13 @@ export async function fetchExternalImage(input: string, redirects = 0): Promise<
     redirects > 3
   )
     throw new Error('Only public HTTPS image URLs are allowed.');
+  // Only the fixed Google thumbnail host may use the local system proxy.
+  // Other hosts (including redirect destinations) retain DNS pinning.
+  const proxy = process.env.HTTPS_PROXY;
+  const useProxy =
+    url.hostname === 'encrypted-tbn1.gstatic.com' &&
+    proxy &&
+    /^http:\/\/127\.0\.0\.1:\d+\/?$/.test(proxy);
   const addresses = await dns.lookup(url.hostname, { all: true, family: 4 });
   if (!addresses.length || addresses.some((entry) => !publicAddress(entry.address)))
     throw new Error('Private network destinations are not allowed.');
@@ -38,7 +45,10 @@ export async function fetchExternalImage(input: string, redirects = 0): Promise<
       url,
       {
         lookup: (_host, _opts, callback) => callback(null, addresses[0].address, 4),
-        agent: false,
+        agent: useProxy
+          ? new Agent({ ...{ proxyEnv: { HTTPS_PROXY: proxy } }, keepAlive: false })
+          : false,
+        signal: AbortSignal.timeout(15000),
         family: 4,
       },
       (response) => {

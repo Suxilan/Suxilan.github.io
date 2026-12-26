@@ -222,3 +222,21 @@ Pasted, dropped and explicitly imported external images remain in ignored `.stud
 ## D-038 — Unified article storage and routes
 
 Owner approved a clean break: all prose lives in `src/content/articles/<slug>.md` and routes to `/notes/<slug>/`, including paper readings, essays and photography journals. Photography retains metadata only, with optional `article` references and independent detail routes. The former split article directories and redirect map are removed. Studio uses flat IDs, kind filtering and the same poem renderer in Live and compiled previews. Earlier records of legacy route compatibility are historical and superseded. Local recovery drafts remain private; pre-existing source conflicts are preserved. Technically validated with the complete npm run verify pipeline: 74 unit tests, 7 browser E2E tests, production build and all audits passed. Content comparison preserved all original prose and all 23 photographic asset references. Nine local drafts were migrated; seven existing source conflicts remain protected. No deployment or remote image operation was performed.
+
+
+## D-039 — Explicit article publication from Studio
+
+Studio exposes a confirmed single-article publication plan targeting the public repository main branch. Preparing a plan writes the validated article as a local publication candidate; confirmation runs full verification, creates a commit containing only that article and pushes without force. A private temporary Git index protects unrelated staged work. Source/draft changes or remote advancement invalidate the plan. Git credentials stay in the existing credential helper. Public GitHub Actions status and the article link distinguish pushed, deployed and live states; polling failure never claims success. Images retain their separate exact-batch approval and unresolved staged references block preparation. This is a local authoring feature; deployment of the implementation and a real owner-confirmed publication remain separate acceptance steps.
+
+
+## D-040 — Authoring lifecycle separates writing, local state and online results
+
+The global publication entry and persistent task summary own online progress independently of the selected article. Editing and preview remain the primary work surface; explicit repository writes and draft removal live in Article Management. A local publication candidate is labelled as a project manuscript, never as proof of deployment. Review shows scope, destination and optional source comparison before confirmation. The publisher projects only new taxonomy entries used by the selected article onto the remote registry, preserving other drafts' additions locally; registry edits/deletions and application changes require separate synchronization. Duplicate confirmations reuse the existing job.
+
+Draft removal is a revision-checked, reversible local operation: inspect the exact scope, type the article identifier and move to ignored local trash. The trash preserves manuscript and staged-image bytes and refuses to overwrite same-name work on restore. It neither withdraws an online article nor deletes remote images. Pending, blocked, failed and successful actions have separate visible feedback; closing the progress dialog does not cancel confirmed work. Technical tests do not replace owner approval of the revised interaction and visual design.
+
+## D-041 — Encrypted draft sync in the public site repository
+
+The owner chose an independent recovery code and a dedicated `studio-drafts` branch in the same repository. The only file in that branch is an authenticated encrypted snapshot. Each connected clone remembers the random key locally. The site continues to build from main. A frontmatter draft flag alone would expose the source through public Git history.
+
+The editor writes locally first. Each clone compares local and remote records against its last successful sync. A conflicting edit stops the sync and preserves both copies. A stale editorial copy on a new device goes to local history. Previously published assets stay in the public image bed. Uploads require separate per-batch approval. Temporary images, private masters, credentials and PicList verification stay on the original device.

@@ -9,14 +9,14 @@ Studio is a repository-owned author workstation for the Git-native static archiv
 
 The portability boundary is explicit: `studio/`, shared schemas, launch scripts and tests are tracked; `.studio/` contains machine-local drafts, compiled revisions, temporary assets, session recovery and failure records and is ignored. Production builds do not bundle or expose Studio, but the development tool itself is a maintained part of the project.
 
-Notes v1 covers technical notes, paper readings, essays, metadata, controlled taxonomy, external resources, article covers and figures. Photography remains outside v1 until its authoring model has been separately approved. Studio never rewrites prose, invents content, pushes Git branches, deploys the site, deletes remote assets, or exposes credentials.
+Notes v1 covers technical notes, paper readings, essays, metadata, controlled taxonomy, external resources, article covers and figures. Photography remains outside v1 until its authoring model has been separately approved. Studio never rewrites prose, invents content, deletes remote assets, or exposes credentials. D-039 adds owner-confirmed single-article publication and deployment status to the original local-only workflow.
 
 ## Authoring states
 
 1. A Studio draft is autosaved under ignored `.studio/drafts/` and leaves the Git working tree untouched. Autosave never triggers Astro or replaces the visible preview.
 2. Source editing and the production Reader are shown side by side by default, with source-only and preview-only views. CodeMirror owns source, history, selection, syntax highlighting and search; deterministic commands provide formatting shortcuts without serialization. “Compile & review” or Ctrl/⌘+Enter creates an immutable render revision through Astro. Editing only marks the preview stale. Autosave and compile snapshots share a serial queue; failed compilation retains the previous successful output. Studio styles never enter the preview iframe.
 3. Explicit “write to project” atomically updates the selected Markdown/MDX file after source-hash conflict detection.
-4. A publication batch validates selected files, shows their Git diff, creates a `studio/notes-*` branch when requested, stages only the approved paths, and creates a local commit. Push and deployment remain external.
+4. A publication batch validates selected files, shows their Git diff, creates a `studio/notes-*` branch when requested, stages only the approved paths, and creates a local commit. The advanced local commit tool remains local. The primary publication entry now follows D-039: exact single-article review, full verification, confirmed push to main and Pages status monitoring.
 
 Withdrawal sets `draft: true`. Permanent deletion requires a reference report, exact path, diff and a second confirmation.
 

@@ -3,8 +3,14 @@ import path from 'node:path';
 import os from 'node:os';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { failuresRoot } from '../server/paths';
-import { stageAsset, uploadPlan } from '../server/piclist';
+import { stageAsset, uploadPlan, presetCheck, picListHealth } from '../server/piclist';
 
+// Never activate a real Studio installation during a test.
+vi.mock('../server/paths.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../server/paths')>();
+  const root = real.studioRoot + '/cache/piclist-test-' + crypto.randomUUID();
+  return { ...real, assetsRoot: root + '/assets', failuresRoot: root + '/failures' };
+});
 const plan = {
   local: path.join(
     path.dirname(failuresRoot),
@@ -19,7 +25,7 @@ const plan = {
   configName: '正文配图',
 };
 const verificationFile = path.join(path.dirname(failuresRoot), 'piclist-presets.json');
-let previousVerification: string | undefined;
+
 let piclistFixture: string;
 
 beforeAll(async () => {
@@ -28,11 +34,19 @@ beforeAll(async () => {
   await fs.writeFile(
     path.join(piclistFixture, 'piclist', 'data.json'),
     JSON.stringify({
+      picBed: { current: 'github' },
+      buildIn: {
+        list: [
+          { id: 'fixture', rename: { enable: false }, skipProcess: { skipProcessExtList: 'png' } },
+        ],
+      },
       uploader: {
         github: {
           configList: [
             {
               _configName: plan.configName,
+              _id: 'fixture',
+              token: 'test',
               repo: 'Suxilan/Cloud-Image-alpha',
               branch: 'main',
               path: 'imagebed/figures/2026/',
@@ -44,9 +58,7 @@ beforeAll(async () => {
     }),
   );
   vi.stubEnv('APPDATA', piclistFixture);
-  try {
-    previousVerification = await fs.readFile(verificationFile, 'utf8');
-  } catch {}
+
   await fs.mkdir(path.join(path.dirname(verificationFile), 'assets'), { recursive: true });
   await fs.mkdir(path.dirname(verificationFile), { recursive: true });
   await fs.writeFile(verificationFile, JSON.stringify({ verified: ['正文配图', '博客封面'] }));
@@ -57,8 +69,12 @@ afterAll(async () => {
   await fs.unlink(path.join(piclistFixture, 'piclist', 'data.json'));
   await fs.rmdir(path.join(piclistFixture, 'piclist'));
   await fs.rmdir(piclistFixture);
-  if (previousVerification === undefined) await fs.rm(verificationFile, { force: true });
-  else await fs.writeFile(verificationFile, previousVerification);
+  const root = path.dirname(verificationFile);
+  if (
+    path.basename(root).startsWith('piclist-test-') &&
+    path.dirname(root) === path.resolve('.studio/cache')
+  )
+    await fs.rm(root, { recursive: true, force: true });
 });
 
 const records = async () => {
@@ -139,4 +155,40 @@ describe('PicList failure containment', () => {
     expect(created).toHaveLength(1);
     await fs.rm(path.join(failuresRoot, created[0]), { force: true });
   });
+});
+
+test('first-use verification requires the reviewed IDs and confirms exact marker bytes', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-06-01T12:00:00Z'));
+  try {
+    await fs.writeFile(verificationFile, JSON.stringify({ verified: ['博客封面', '博客封面'] }));
+    let posted = 0;
+    let stored: Buffer | undefined;
+    let publicUrl = '';
+    vi.stubGlobal('fetch', async (input: string | URL, init?: RequestInit) => {
+      const url = new URL(input);
+      if (url.pathname === '/heartbeat') return Response.json({ success: true });
+      if (url.hostname === 'api.github.com') return new Response(null, { status: 404 });
+      if (url.pathname === '/upload') {
+        expect(url.searchParams.get('configName')).toBe('正文配图');
+        const file = JSON.parse(String(init?.body)).list[0];
+        stored = await fs.readFile(file);
+        posted++;
+        return Response.json({ success: true, result: [publicUrl] });
+      }
+      expect(url.href).toBe(publicUrl);
+      return new Response(new Uint8Array(stored!));
+    });
+    expect((await picListHealth()).uploadReady).toBe(false);
+    const list = await presetCheck();
+    expect(list).toHaveLength(1);
+    publicUrl = 'https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/' + list[0].remotePath;
+    await expect(presetCheck(['wrong'])).rejects.toThrow('清单');
+    expect(posted).toBe(0);
+    await presetCheck(list.map((m) => m.planId));
+    expect(posted).toBe(1);
+    expect((await picListHealth()).uploadReady).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
 });

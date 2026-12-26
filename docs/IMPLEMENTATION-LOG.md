@@ -578,3 +578,58 @@ Astro 7 development served the bare theme URL as an HMR JavaScript module and bl
 - Base images fade in over 220ms with their LQIP fading out. HD upgrades run independently of base completion, at low request priority with at most two active jobs, a 400px observation buffer, current/next Room preparation and a 30-second attempt bound. Room changes immediately on desktop as well as mobile. Per-photo retry replaces the unused global waiting/error UI. Room backing stays dark in both color modes.
 - Full verify passed (77 unit tests, 7 Studio E2E tests, production build and audits). Chromium desktop/mobile passed HD-blocked, fixture-backed HD success, Fast/Slow 3G checks; WebKit passed blocked and successful upgrade checks. Existing 23-photo blocked/fallback/normal/slow gallery regression passed. CDN fixtures test ordering and failure handling, not real CDN speed or physical WeChat performance. The final removal of dead waiting UI passed type check and rebuild.
 - No remote image changes or publication of this follow-up; owner visual and physical WeChat review remain open.
+
+
+## 2026-12-10 — Studio publication entry (local)
+
+Added a Chinese publication review dialog, exact article/target confirmation, full verification before push, temporary-index selected-file commits and GitHub Pages status polling. Source and draft drift, remote movement and verification failures block publication. Unrelated staged changes remain intact. Existing image-batch authorization gates remain unchanged. The article identifier is explicitly labelled; local candidate writing is separate from publication. adaLN remains an author-controlled draft; no real publication or remote image operation was performed in this implementation.
+
+## 2026-12-10 — Studio slug clarity and draft-only deletion (local)
+
+- The new-draft form now labels the identifier in Chinese, gives an `adaln` example, states that it becomes the filename and `/notes/<slug>/`, and lists the lowercase/digit/hyphen/underscore rule. The metadata form shows the identifier read-only with the same explanation, so the field is easy to find without implying it can be edited in place.
+- The AdaLN article and its local draft were renamed from `sd` to `adaln`. Title, prose, cover and publication state are unchanged; no site references to the old route were found. The stale local verification script/backups under `.studio` were left as historical artifacts.
+- Added audited deletion for isolated local drafts: the server refuses any draft that has a project source or is not `draft: true`, and the UI requires an audit, an exact `DELETE DRAFT <id>` entry, and a second confirmation before removing the draft JSON and its staged assets. Repository deletion is likewise restricted to `draft: true` content with its existing typed plus second confirmation.
+- Type checks pass. The Vitest runner in this environment fails before any test executes for every pre-existing suite as well, so the new deletion guard was verified directly with a Node type-stripping run. Browser E2E, production build and owner workflow approval remain open; no deployment or remote image operation was performed.
+
+## 2026-12-10 — Studio duplicate-instance preview diagnosis (local)
+
+Diagnosed a stuck compile preview: two Studio instances were running in the same workspace and shared the `.astro` content store. Compiled revisions were written to `.studio/render/`, but neither Astro dev server loaded the new entries, so `/__studio/preview` kept returning 404 `Studio preview is waiting for a valid draft.` All stale processes were stopped. The orchestrator now refuses an implicit second instance when a Studio API already answers on the default port range; explicit port assignments used by E2E remain allowed. Format and Studio type checks pass. The owner should restart a single `npm run studio` from a normal terminal; no repository content or remote asset was changed by this diagnosis.
+
+## 2026-12-10 — Studio figure captions and ordered-list numbering (local)
+
+- The toolbar **图片 URL** form now accepts an optional **图注** alongside URL and alt. Insertions generate the site's existing `标签 || caption=图注` image title, so the Reader renders a semantic `figcaption` and the image viewer reuses it. An empty caption keeps the previous plain image form. Caption text is normalized so `||`, `;` and quotes cannot break the Markdown title. The resource panel remains limited to staging and upload confirmation.
+- Ordered lists interrupted by display formulas were splitting into separate `<ol>` elements. Although Markdown emitted `start="2"` / `start="3"`, the reader's custom counter reset every list to 1. A dedicated `rehype-list-start` adapter carries authored `start` values into an inline `counter-reset`, preserving the existing marker styling. It is registered in both the public Astro processor and Studio's separate Live Markdown processor, so both previews agree with the compiled Reader.
+- Added regression tests for list starts and caption generation. Format and Studio type checks pass; the Vitest runner in this environment still fails before executing any suite, so the rendering path was verified directly through both Markdown processors. No deployment or remote image operation was performed.
+
+
+## 2026-12-12 — Studio publication recovery review
+
+Publication jobs now persist in ignored `.studio/publications/`; restarting the service preserves the commit and deployment links and marks interrupted jobs for manual remote verification instead of repeating a push. Failed progress queries release the UI from its waiting state. Article-only publication now blocks changed or untracked production dependencies (including taxonomy), avoiding validation of local code that would not be included in the confirmed article commit. Five local-repository publication tests pass, including staged-file isolation, failed verification, stale plans, dependency drift and restart recovery. Actual author-confirmed remote publication remains unverified; this review did not publish content or upload images.
+
+Full `npm run verify` passed after this review: 86 unit tests, 8 Studio browser tests, production build and all audits. Restored angle-delimited image URLs in the caption insertion helper and removed an obsolete whitespace-sensitive title assertion. Real GitHub publication, physical author acceptance and PicList live upload validation remain open.
+
+
+## 2026-12-13 — Publication and draft lifecycle interaction revision (local)
+
+Reorganized writing, preview, metadata, Article Management, global publication and advanced image/Git tools. Publication review now summarizes destination, URL and exact scope; source comparison is collapsed, task feedback survives dialog close and browser refresh, and network-progress retries do not masquerade as publication failure. Article-only confirmation includes only its used additive taxonomy entries, preserving unrelated local terms. Duplicate plan confirmation reuses one job. Draft removal uses a revision-checked review and identifier confirmation, stores ignored local recoverable backups and exposes a global restore dialog. Online withdrawal and remote image deletion remain separate unsupported operations. Owner visual review remains pending.
+
+
+Verification: complete verify passed (92 unit tests, 9 browser E2E tests, build and all audits). Subsequent menu/status polish passed type checking and all 9 browser tests again; the final additive-taxonomy ordering case passed the focused 12-test publication/trash suite. Real local adaLN publication preparation now reaches exact one-file confirmation without pushing; desktop 1440 and 1280 review/management screenshots were inspected. Only the four previously authorized production dependencies were committed as `f0b4c35` and pushed; Build check and Pages deployment both succeeded (runs 49104086158 and 49104086142). adaLN was not committed or published, and no real author draft or remote image was deleted. Studio lifecycle changes remain local pending owner review.
+
+## Studio 图片管理与发布衔接
+
+图片管理独立于高级工具。发布前可同时审阅本地封面、正文和 HTTPS 外链，明确选择保留或转存外链。按发布副本内容合并重复项，复用本机记录时重新核对 CDN 字节。无待移除元数据时保留原始字节。PicList 支持从 Windows 开始菜单启动，首次验证使用独立清单，测试不再写入真实验证记录。
+
+本地检查 deepmetric-1 时识别一张封面和一张外链，两张保持原始字节。草稿 SHA-256 未改变。1440px 和 390px 弹窗无横向溢出。自动测试模拟上传和部署。真实上传、部署与作者验收待确认。
+
+## Studio 跨设备启动
+
+主站历史中已有 adaLN（7b7468c）和深度度量学习（b1fa866）两次作者发布。补齐 Studio 写作、图片管理和发布源码，以及 Windows 启动入口、跨平台安装命令和首次启动时的摄影缓存准备。统一 Markdown 正文写入的换行符，避免 Windows 工作副本与 Git 仓库间仅换行符不同。主站仓库不接收本机编辑副本、暂存图、回收站、私有摄影原片或上传凭据。
+
+独立检出发现 Windows 会将 TSX 和 HTML 转成 CRLF，导致发布前格式检查失败。已在 .gitattributes 固定 LF。首次安装已从公开来源校验 23 张摄影预览并生成本地衍生图。此次换机验证不上传图片。
+
+## 2026-12-26 — 同仓库加密同步和换机验证
+
+作者选择使用同一公开仓库内的独立密文分支，取代此前草稿只留本地的安排。主站和 Studio 由 main 恢复。草稿通过本机随机生成的独立口令恢复。同步不切分支、不使用工作区暂存区，不会把草稿放入 Astro 的内容目录。PicList 检查命令只报告预设和匹配状态。
+
+独立 Windows 克隆运行了首次安装和两轮完整验证，最近一轮通过站点 9 项、Studio 89 项单元测试及 10 项浏览器测试。68 个 HTML 页面通过构建审计，图床远端目录核对覆盖 68 个路径。隔离的 Git 测试覆盖双机恢复、口令错误、篡改、误删缓存、回收站、离线和同稿冲突。实际草稿分支已建立并复核密文，未上传图片。真实第二台设备的作者验收和新设备的 PicList 上传验证仍待进行。

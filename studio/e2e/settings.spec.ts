@@ -4,7 +4,7 @@ test('taxonomy entry is available in article settings and stale proposals are cl
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /rope · PUBLIC/ }).click();
+  await page.getByRole('button', { name: /rope · 项目正式稿/ }).click();
   await page.getByRole('button', { name: '信息与资源', exact: true }).click();
   await page.getByText('＋ 新增分类、系列或标签', { exact: true }).click();
   await page.getByLabel('词条名称', { exact: true }).fill('Attention');

@@ -7,7 +7,8 @@ import { atomicWrite } from './atomic-write.ts';
 import { stageAsset, uploadPlan } from './piclist.ts';
 import { readNote, saveDraft } from './content.ts';
 import type { StudioDraft } from './types.ts';
-import { imageReferences, replaceImageUrl } from '../shared-assets.ts';
+import { fetchExternalImage } from './external-image.ts';
+import { articleImages, replaceImageUrl } from '../shared-assets.ts';
 
 type Plan = Awaited<ReturnType<typeof stageAsset>>;
 type Record = {
@@ -17,6 +18,7 @@ type Record = {
   published?: string;
   publishedHash?: string;
   sourceHash: string;
+  importedFrom?: string;
 };
 const manifests = path.join(assetsRoot, 'manifests');
 const digest = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -87,52 +89,109 @@ export async function readLocalAsset(relative: string) {
     }[path.extname(file)]!,
   };
 }
-export async function prepareAssetBatch(draft: StudioDraft, stripMetadata: boolean) {
-  const references = new Set(imageReferences(draft.body).map((item) => item.url));
-  if (draft.metadata.cover) references.add(draft.metadata.cover);
+
+export async function prepareAssetBatch(
+  draft: StudioDraft,
+  stripMetadata: boolean,
+  selected: string[] = [],
+  download = fetchExternalImage,
+) {
+  assertNoteId(draft.id);
   const records: Record[] = [];
   await fs.mkdir(manifests, { recursive: true });
   for (const name of await fs.readdir(manifests)) {
-    if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
-    const record = await readRecord(name.slice(0, -5));
-    if (record.plan.id === draft.id && references.has(record.url)) records.push(record);
+    if (/^[a-f0-9-]{36}\.json$/.test(name)) records.push(await readRecord(name.slice(0, -5)));
   }
-  const unresolved = [...references].filter(
-    (url) => url.startsWith('/__studio/asset/') && !records.some((record) => record.url === url),
+  const images = articleImages(draft.body, draft.metadata.cover);
+  const requested = images.filter(
+    (i) => i.source === 'local' || (i.source === 'external' && selected.includes(i.url)),
   );
-  if (unresolved.length)
-    throw new Error('Some staged image records are missing or belong to another article.');
+  const failures: { url: string; error: string }[] = [];
+  const plans = new Map<string, { record: Record; urls: string[] }>();
+  for (const image of requested) {
+    const { url, role } = image;
+    let record = records.find((r) => r.plan.id === draft.id && r.url === url);
+    if (image.source === 'external') {
+      try {
+        const buffer = await download(url);
+        record = records.find(
+          (r) =>
+            r.plan.id === draft.id &&
+            r.plan.role === role &&
+            r.importedFrom === url &&
+            r.sourceHash === digest(buffer),
+        );
+        if (!record) {
+          const asset = await stageLocalAsset({ id: draft.id, role, filename: 'external', buffer });
+          record = await readRecord(asset.key);
+          record.importedFrom = url;
+          await atomicWrite(recordPath(asset.key), JSON.stringify(record));
+          records.push(record);
+        }
+      } catch {
+        failures.push({ url, error: '下载失败。请检查网络、替换图片或取消转存以保留原链接。' });
+        continue;
+      }
+    }
+    if (!record) throw new Error('找不到本篇文章的暂存图片，请重新插入。');
+    const group = plans.get(record.plan.planId) ?? { record, urls: [] };
+    group.urls.push(url);
+    plans.set(record.plan.planId, group);
+  }
   const batchId = randomUUID();
   const items = [];
-  for (const record of records) {
+  const grouped = new Map<string, string[]>();
+  for (const { record, urls } of plans.values()) {
     await assertRealPathInside(assetsRoot, record.staged);
     const bytes = await fs.readFile(record.staged);
     if (digest(bytes) !== record.sourceHash)
       throw new Error('Staged image changed; import it again.');
-    const output = stripMetadata
-      ? await sharp(bytes, { animated: true }).rotate().toBuffer()
-      : bytes;
+    const input = await sharp(bytes).metadata();
+    const sensitive = Boolean(input.exif || input.xmp || input.iptc || input.comments?.length);
+    const output =
+      stripMetadata && sensitive
+        ? await sharp(bytes, { animated: true }).rotate().toBuffer()
+        : bytes;
     await assertRealPathInside(assetsRoot, record.plan.local);
     await fs.mkdir(path.dirname(record.plan.local), { recursive: true });
     await fs.writeFile(record.plan.local, output);
     const meta = await sharp(output, { animated: true }).metadata();
+    const hash = digest(output);
+    const previous = grouped.get(hash);
+    if (previous) {
+      previous.push(...urls);
+      continue;
+    }
+    grouped.set(hash, urls);
+    const existing = records.find(
+      (r) =>
+        r.publishedHash === hash &&
+        r.published === r.plan.publicUrl &&
+        r.published?.startsWith(
+          'https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/',
+        ),
+    );
     items.push({
+      urls,
+      reuse: existing?.published,
+      publicUrl: existing?.published || record.plan.publicUrl,
       key: record.plan.planId,
       url: record.url,
       role: record.plan.role,
-      remotePath: record.plan.remotePath,
+      remotePath: existing?.plan.remotePath || record.plan.remotePath,
       metadata: {
         ...record.plan.metadata,
         width: meta.width,
         height: meta.height,
         bytes: output.length,
-        exifPresent: Boolean(meta.exif || meta.xmp),
-        sourceMetadataPresent: Boolean(record.plan.metadata.exifPresent),
+        exifPresent: Boolean(meta.exif || meta.xmp || meta.iptc || meta.comments?.length),
+        sourceMetadataPresent: sensitive,
+        changed: !output.equals(bytes),
       },
-      hash: digest(output),
+      hash,
     });
   }
-  const manifest = { batchId, id: draft.id, fingerprint: fingerprint(draft), items };
+  const manifest = { batchId, id: draft.id, fingerprint: fingerprint(draft), items, failures };
   await atomicWrite(path.join(manifests, 'batch-' + batchId + '.json'), JSON.stringify(manifest));
   return manifest;
 }
@@ -140,6 +199,7 @@ export async function uploadAssetBatch(
   batchId: string,
   confirm: boolean,
   uploader: typeof uploadPlan = uploadPlan,
+  progress?: (index: number, completed: boolean, success?: boolean) => void,
 ) {
   if (!confirm) throw new Error('Exact batch confirmation is required.');
   recordPath(batchId);
@@ -148,20 +208,45 @@ export async function uploadAssetBatch(
   const batch = JSON.parse(await fs.readFile(file, 'utf8')) as Awaited<
     ReturnType<typeof prepareAssetBatch>
   >;
+  if (!batch.failures || batch.failures.length || !batch.items.length)
+    throw new Error('请先完成图片检查，处理下载失败的外链。');
   let draft = await readNote(batch.id);
   if (fingerprint(draft) !== batch.fingerprint)
     throw new Error('The draft changed; prepare a fresh image list.');
   const results: { key: string; success: boolean; error?: string }[] = [];
-  for (const item of batch.items) {
+  for (const [index, item] of batch.items.entries()) {
+    progress?.(index, false);
     try {
       const record = await readRecord(item.key);
-      if (digest(await fs.readFile(record.plan.local)) !== item.hash)
+      if (record.plan.id !== batch.id || (!item.reuse && record.plan.publicUrl !== item.publicUrl))
+        throw new Error('上传清单已变更，请重新检查。');
+      await assertRealPathInside(assetsRoot, record.plan.local);
+      await assertRealPathInside(assetsRoot, record.staged);
+      if (
+        digest(await fs.readFile(record.staged)) !== record.sourceHash ||
+        digest(await fs.readFile(record.plan.local)) !== item.hash
+      )
         throw new Error('Prepared image changed; prepare a fresh image list.');
       if (record.published && record.publishedHash !== item.hash)
         throw new Error(
           'This image was already published with different metadata settings. Import a new copy to change them.',
         );
-      if (!record.published) {
+      if (fingerprint(await readNote(batch.id)) !== fingerprint(draft))
+        throw new Error('草稿已修改，请重新检查。');
+      if (item.reuse) {
+        if (
+          !item.reuse.startsWith(
+            'https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/',
+          )
+        )
+          throw new Error('复用地址无效。');
+        const res = await fetch(item.reuse, { signal: AbortSignal.timeout(12000) });
+        if (!res.ok || digest(Buffer.from(await res.arrayBuffer())) !== item.hash)
+          throw new Error('已有图片校验失败，已保留原链接，请重试。');
+        record.published = item.reuse;
+        record.publishedHash = item.hash;
+        await atomicWrite(recordPath(item.key), JSON.stringify(record));
+      } else if (!record.published) {
         const result = await uploader(record.plan);
         record.published = result.publicUrl;
         record.publishedHash = item.hash;
@@ -169,12 +254,14 @@ export async function uploadAssetBatch(
       }
       if (fingerprint(await readNote(batch.id)) !== fingerprint(draft))
         throw new Error('Draft changed during upload; verified URL retained for recovery.');
+      const published = record.published;
+      if (published !== item.publicUrl) throw new Error('上传地址与清单不一致。');
       draft = await saveDraft({
         ...draft,
-        body: replaceImageUrl(draft.body, record.url, record.published),
+        body: item.urls.reduce((body, url) => replaceImageUrl(body, url, published), draft.body),
         metadata: {
           ...draft.metadata,
-          ...(draft.metadata.cover === record.url ? { cover: record.published } : {}),
+          ...(item.urls.includes(draft.metadata.cover || '') ? { cover: record.published } : {}),
         },
       });
       results.push({ key: item.key, success: true });
@@ -185,6 +272,7 @@ export async function uploadAssetBatch(
         error: error instanceof Error ? error.message : 'Upload failed.',
       });
     }
+    progress?.(index, true, results[index].success);
   }
-  return { draft, results };
+  return { draft: await readNote(batch.id), results };
 }

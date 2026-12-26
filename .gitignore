@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 .studio/
+/.workbuddy/
 .playwright-cli/
 .npm-cache/
 .uv-cache/
@@ -13,8 +14,6 @@ test-results/
 artifacts/
 /src/assets/background.jpg
 /pics/
-# Keep this unpublished author's draft local until it is ready for source sync.
-/src/content/articles/sd.md
 /astro-public/images/photography-local-preview/
 /astro-public/images/gallery/
 output/

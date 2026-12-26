@@ -1,4 +1,4 @@
-import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, writeFile, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
@@ -54,6 +54,15 @@ for (const tier of ['fast', 'hd', 'thumb'])
   await mkdir(`${directory}/${tier}`, { recursive: true });
 await mkdir('.cache', { recursive: true });
 const lqip = {};
+const mapPath = '.cache/gallery-lqip.json';
+let cached = {};
+if (process.argv.includes('--if-needed')) {
+  try {
+    cached = JSON.parse(await readFile(mapPath, 'utf8')) ?? {};
+  } catch {
+    // The first Studio launch also works without a prior site build.
+  }
+}
 const stats = { lqip: [], fast: [], hd: [], thumb: [] };
 for (const url of urls) {
   const asset = manifest[url];
@@ -66,6 +75,22 @@ for (const url of urls) {
     ['hd', 82, 'q82'],
     ['thumb', 76, 'h160-q76'],
   ]) {
+    const output = `${directory}/${tier}/${stem}-${suffix}.webp`;
+    if (typeof cached[url] === 'string' && cached[url].startsWith('data:image/webp;base64,')) {
+      if (tier === 'lqip') {
+        lqip[url] = cached[url];
+        stats.lqip.push(Buffer.byteLength(cached[url].split(',')[1], 'base64'));
+        continue;
+      }
+      const size = await stat(output).then(
+        (file) => file.size,
+        () => 0,
+      );
+      if (size > 0) {
+        stats[tier].push(size);
+        continue;
+      }
+    }
     const pipeline = sharp(input).rotate();
     if (tier === 'lqip') pipeline.resize({ width: 32, withoutEnlargement: true }).blur(1.5);
     if (tier === 'fast')
@@ -73,11 +98,11 @@ for (const url of urls) {
     if (tier === 'thumb') pipeline.resize({ height: 160, withoutEnlargement: true });
     const bytes = await pipeline.webp({ quality, smartSubsample: true, effort: 6 }).toBuffer();
     if (tier === 'lqip') lqip[url] = `data:image/webp;base64,${bytes.toString('base64')}`;
-    else await writeFile(`${directory}/${tier}/${stem}-${suffix}.webp`, bytes);
+    else await writeFile(output, bytes);
     stats[tier].push(bytes.length);
   }
 }
-await writeFile('.cache/gallery-lqip.json', JSON.stringify(lqip));
+if (JSON.stringify(cached) !== JSON.stringify(lqip)) await writeFile(mapPath, JSON.stringify(lqip));
 for (const [tier, sizes] of Object.entries(stats)) {
   const total = sizes.reduce((a, b) => a + b, 0);
   console.log(

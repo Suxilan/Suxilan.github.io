@@ -1,5 +1,7 @@
+import { TrashPanel } from './components/TrashPanel';
+import { PublishPanel } from './components/PublishPanel';
 import { stageImage } from './stage-image';
-import { hasLocalAssets, imageReferences, replaceImageUrl } from '../shared-assets';
+import { articleImages, hasLocalAssets, imageReferences, replaceImageUrl } from '../shared-assets';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { api, bootstrap, jsonRequest } from './api';
 import { useReaderPreview } from './hooks/useReaderPreview';
@@ -17,7 +19,8 @@ import { LifecyclePanel } from './components/LifecyclePanel';
 import type { NoteSummary, StudioDraft, StudioMetadata, Taxonomy } from './types';
 import type { EditorHandle } from './editor/types';
 
-type StudioSurface = 'split' | 'source' | 'review' | 'metadata';
+type StudioSurface = 'split' | 'source' | 'review' | 'metadata' | 'manage';
+type CloudStatus = { enabled: boolean; label: string; detail: string };
 
 type Status = {
   node: string;
@@ -35,6 +38,8 @@ export function App() {
   const [notes, setNotes] = useState<NoteSummary[]>([]);
   const [taxonomy, setTaxonomy] = useState<Taxonomy>(emptyTaxonomy);
   const [status, setStatus] = useState<Status>();
+  const [cloud, setCloud] = useState<CloudStatus>();
+  const [syncing, setSyncing] = useState(false);
   const [statusWarning, setStatusWarning] = useState('');
   const [draft, setDraft] = useState<StudioDraft>();
   const persistedDraft = useRef('');
@@ -52,13 +57,13 @@ export function App() {
   const { preferences, update: updateWorkspace, reset: resetWorkspace } = useWorkspacePreferences();
   const [sidebarTab, setSidebarTab] = useState<'library' | 'outline'>('library');
   const [toolsOpen, setToolsOpen] = useState(false);
-  const openAssets = () => {
-    setToolsOpen(true);
-    setFocused(false);
-    setSurface('split');
-    const panel = document.querySelector<HTMLDetailsElement>('[data-assets-panel]');
-    if (panel) panel.open = true;
-  };
+  const [assetsOpen, setAssetsOpen] = useState<'manage' | 'publish'>();
+  const [resumeReview, setResumeReview] = useState(0);
+  const openAssets = () => setAssetsOpen('manage');
+  const images = useMemo(
+    () => (draft ? articleImages(draft.body, draft.metadata.cover) : []),
+    [draft?.body, draft?.metadata.cover],
+  );
   const [helpOpen, setHelpOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const previousSurface = useRef<StudioSurface>('split');
@@ -104,6 +109,34 @@ export function App() {
     setOperationPending(false);
   };
   const { enqueue, saveSnapshot } = useDraftStorage();
+  const syncNow = async () => {
+    if (!cloud?.enabled) {
+      setMessage(cloud?.detail || '云端未连接');
+      return;
+    }
+    setSyncing(true);
+    try {
+      if (draft && draftFingerprint(draft) !== persistedDraft.current) await saveSnapshot(draft);
+      const result = await api<CloudStatus>('/api/cloud', jsonRequest('POST'));
+      setCloud(result);
+      setMessage(result.detail);
+    } catch {
+      setMessage('同步未完成，请先检查本地保存状态。');
+    } finally {
+      setSyncing(false);
+    }
+  };
+  useEffect(() => {
+    if (!cloud?.enabled) return;
+    const timer = window.setInterval(
+      () =>
+        void api<CloudStatus>('/api/cloud')
+          .then(setCloud)
+          .catch(() => setCloud({ ...cloud, label: '连接中断' })),
+      2500,
+    );
+    return () => window.clearInterval(timer);
+  }, [cloud?.enabled]);
 
   const refreshLibrary = async () => {
     // Health checks are optional and must not delay or discard a successful content read.
@@ -130,6 +163,9 @@ export function App() {
     bootstrap()
       .then(async ({ astroPort: port }) => {
         setAstroPort(port);
+        void api<CloudStatus>('/api/cloud')
+          .then(setCloud)
+          .catch(() => {});
         await refreshLibrary();
         setMessage('本地草稿已就绪。');
       })
@@ -169,6 +205,7 @@ export function App() {
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if (!(event.ctrlKey || event.metaKey) || !draft) return;
       if (event.key === 'Enter') {
         event.preventDefault();
@@ -271,11 +308,6 @@ export function App() {
       setMessage('请先完成图片入库；待处理图片不会写入公开项目。');
       return;
     }
-    if (
-      publicationCandidate &&
-      !confirm('Write this as draft: false after validation? This still does not push or deploy.')
-    )
-      return;
     if (!beginOperation()) return;
     try {
       ++saveGeneration.current;
@@ -294,8 +326,8 @@ export function App() {
       await refreshLibrary();
       setMessage(
         publicationCandidate
-          ? 'Publication candidate written to the repository.'
-          : 'Repository draft written with draft: true.',
+          ? '已写入本地正式稿；尚未上线。可在顶部点击「发布上线」。'
+          : '已写入本地项目草稿；线上内容未改变。',
       );
     } catch (error) {
       if (error instanceof Error && error.message === 'SOURCE_CONFLICT') {
@@ -399,8 +431,46 @@ export function App() {
             快捷键
           </button>
         </div>
+        <PublishPanel
+          onManage={() => {
+            setSurface('manage');
+            setFocused(false);
+          }}
+          onAssets={() => setAssetsOpen('publish')}
+          needsAssets={images.some((i) => i.source === 'local' || i.source === 'external')}
+          resumeReview={resumeReview}
+          articleId={draft?.id}
+          articleTitle={draft?.metadata.title}
+          disabled={!draft || !validation.valid || operationPending}
+          prepare={async () => {
+            if (!draft) throw new Error('请先选择一篇文章。');
+            if (!beginOperation()) throw new Error('请等待当前操作完成。');
+            try {
+              ++saveGeneration.current;
+              await saveSnapshot(draft);
+              const plan = await api<{
+                planId: string;
+                file: string;
+                before: string;
+                after: string;
+                branch: string;
+                repository: string;
+                articleUrl: string;
+                files?: { path: string; before: string; after: string }[];
+                additions?: string[];
+              }>('/api/publish/prepare', jsonRequest('POST', { id: draft.id }));
+              const next = await api<StudioDraft>(`/api/notes/${draft.id}`);
+              setDraft(next);
+              await refreshLibrary();
+              return plan;
+            } finally {
+              endOperation();
+            }
+          }}
+        />
+        <TrashPanel onRestored={refreshLibrary} />
         <div class="system-status">
-          <span class={status?.astro.available ? 'status-dot is-ok' : 'status-dot'} /> Astro
+          <span class={status?.astro.available ? 'status-dot is-ok' : 'status-dot'} /> 预览
           <span
             class={
               status?.piclist.uploadReady
@@ -410,7 +480,12 @@ export function App() {
                   : 'status-dot'
             }
           />{' '}
-          PicList {status?.piclist.available && !status.piclist.uploadReady ? 'plan only' : ''}
+          图床{' '}
+          {status?.piclist.available
+            ? status.piclist.uploadReady
+              ? '已连接'
+              : '待验证'
+            : '未连接'}
           <span
             class={
               !status?.git.available
@@ -420,12 +495,103 @@ export function App() {
                   : 'status-dot is-ok'
             }
           />{' '}
-          <span role="status" title={statusWarning}>
-            {statusWarning || status?.git.branch || 'Git 状态检查中'}
+          <span role="status" title={statusWarning || status?.git.branch}>
+            {statusWarning ||
+              (status?.git.available
+                ? status.git.dirty
+                  ? '有本地修改'
+                  : '项目已连接'
+                : '项目检查中')}
           </span>
         </div>
       </header>
 
+      {draft && assetsOpen && (
+        <AssetPanel
+          key={draft.id}
+          draft={draft}
+          publishing={assetsOpen === 'publish'}
+          onClose={() => setAssetsOpen(undefined)}
+          onReview={() => {
+            setAssetsOpen(undefined);
+            setResumeReview((n) => n + 1);
+          }}
+          onConnection={(piclist) => setStatus((old) => old && { ...old, piclist })}
+          onLocate={(url) => {
+            setAssetsOpen(undefined);
+            if (draft.metadata.cover === url) {
+              setSurface('metadata');
+              return;
+            }
+            const ref = imageReferences(draft.body).find((r) => r.url === url);
+            setSurface('source');
+            if (ref && editor)
+              requestAnimationFrame(() => {
+                editor.view.dispatch({
+                  selection: { anchor: ref.from, head: ref.to },
+                  scrollIntoView: true,
+                });
+                editor.focus();
+              });
+          }}
+          onInsert={(role, url) => {
+            if (role === 'cover')
+              setDraft((current) =>
+                current ? { ...current, metadata: { ...current.metadata, cover: url } } : current,
+              );
+            else if (editor) {
+              editor.view.dispatch(editor.view.state.replaceSelection('![图片说明](' + url + ')'));
+              editor.focus();
+            }
+          }}
+          onReplace={(oldUrl, url) =>
+            setDraft((current) =>
+              current
+                ? {
+                    ...current,
+                    body: replaceImageUrl(current.body, oldUrl, url),
+                    metadata: {
+                      ...current.metadata,
+                      ...(current.metadata.cover === oldUrl ? { cover: url } : {}),
+                    },
+                  }
+                : current,
+            )
+          }
+          beforeCheck={async () => {
+            if (!beginOperation()) throw new Error('请等待当前操作完成。');
+            ++saveGeneration.current;
+            try {
+              if (draftFingerprint(draft) !== persistedDraft.current) {
+                await saveSnapshot(draft);
+                persistedDraft.current = draftFingerprint(draft);
+              }
+            } finally {
+              endOperation();
+            }
+          }}
+          onUpload={async (batchId) => {
+            if (!beginOperation()) throw new Error('Another operation is running.');
+            ++saveGeneration.current;
+            try {
+              // Confirm the reviewed snapshot without overwriting edits from another tab.
+              const result = await enqueue(() =>
+                api<{
+                  draft: StudioDraft;
+                  results: { key: string; success: boolean; error?: string }[];
+                }>('/api/assets/upload-batch', jsonRequest('POST', { batchId, confirm: true })),
+              );
+              currentDraft.current = result.draft;
+              setDraft(result.draft);
+              persistedDraft.current = draftFingerprint(result.draft);
+              setMessage('图片处理结果已保存到本地草稿。');
+              return result.results;
+            } finally {
+              endOperation();
+            }
+          }}
+        />
+      )}
       {helpOpen && (
         <section class="shortcut-help" aria-label="快捷键帮助">
           <strong>写作快捷键</strong>
@@ -461,22 +627,32 @@ export function App() {
             </div>
             {createOpen && (
               <div class="new-note">
-                <select
-                  value={newKind}
-                  onChange={(event) => setNewSection(event.currentTarget.value as typeof newKind)}
-                >
-                  <option value="technical-note">笔记</option>
-                  <option value="essay">随笔</option>
-                  <option value="photo-journal">摄影手记</option>
-                  <option value="paper-reading">论文阅读</option>
-                </select>
-                <input
-                  placeholder="stable-slug"
-                  value={newSlug}
-                  onInput={(event) => setNewSlug(event.currentTarget.value)}
-                />
+                <label class="new-note__field">
+                  <span>文章类型</span>
+                  <select
+                    value={newKind}
+                    onChange={(event) => setNewSection(event.currentTarget.value as typeof newKind)}
+                  >
+                    <option value="technical-note">笔记</option>
+                    <option value="essay">随笔</option>
+                    <option value="photo-journal">摄影手记</option>
+                    <option value="paper-reading">论文阅读</option>
+                  </select>
+                </label>
+                <label class="new-note__field">
+                  <span>文章标识（slug）</span>
+                  <input
+                    placeholder="例如：adaln"
+                    value={newSlug}
+                    onInput={(event) => setNewSlug(event.currentTarget.value)}
+                  />
+                </label>
+                <p class="new-note__hint">
+                  标识用于文件名和网址 <code>/notes/标识/</code>。只能用小写字母、数字、
+                  <code>-</code> 或 <code>_</code>，创建后不能修改。标题在「信息与资源」里填写。
+                </p>
                 <button class="primary-button" disabled={!newSlug} onClick={createNote}>
-                  Create isolated draft
+                  创建本地草稿
                 </button>
               </div>
             )}
@@ -491,7 +667,7 @@ export function App() {
             <div class="segmented filter-tabs">
               {(['all', 'draft', 'published'] as const).map((item) => (
                 <button class={filter === item ? 'is-active' : ''} onClick={() => setFilter(item)}>
-                  {item}
+                  {{ all: '全部', draft: '草稿', published: '正式稿' }[item]}
                 </button>
               ))}
             </div>
@@ -521,7 +697,8 @@ export function App() {
                   )}
                   <button class="note-open" onClick={() => openNote(note.id)}>
                     <span class="note-item__meta">
-                      {note.id} · {note.studioOnly ? 'STUDIO' : note.draft ? 'DRAFT' : 'PUBLIC'}
+                      {note.id} ·{' '}
+                      {note.studioOnly ? '本地草稿' : note.draft ? '项目草稿' : '项目正式稿'}
                     </span>
                     <strong>{note.title}</strong>
                     <span>
@@ -561,37 +738,14 @@ export function App() {
             <>
               <header class="editor-header">
                 <div>
-                  <span>{draft.id}</span>
+                  <span title={`文章地址：/notes/${draft.id}/`}>文章标识 · {draft.id}</span>
                   <strong>{draft.metadata.title || 'Untitled draft'}</strong>
                 </div>
                 <div class="editor-actions">
-                  <button class="text-button" onClick={openAssets}>
-                    待入图床 ·{' '}
-                    {draft
-                      ? new Set(
-                          [
-                            ...imageReferences(draft.body).map((r) => r.url),
-                            draft.metadata.cover || '',
-                          ].filter((url) => url.startsWith('/__studio/asset/')),
-                        ).size
-                      : 0}
+                  <button class="text-button" disabled={operationPending} onClick={openAssets}>
+                    图片管理 · {images.length}
                   </button>
-                  <button
-                    class="secondary-button"
-                    disabled={operationPending}
-                    title="保存到项目，保持 draft: true；不会上线"
-                    onClick={() => write(false)}
-                  >
-                    写入项目草稿
-                  </button>
-                  <button
-                    class="secondary-button"
-                    title="校验后写入 draft: false；不会自动提交或部署"
-                    disabled={!validation.valid || operationPending}
-                    onClick={() => write(true)}
-                  >
-                    准备发布
-                  </button>
+
                   <button
                     class="primary-button"
                     onClick={() => {
@@ -611,6 +765,7 @@ export function App() {
                     ['source', '源码'],
                     ['review', '预览'],
                     ['metadata', '信息与资源'],
+                    ['manage', '文章管理'],
                   ] as const
                 ).map(([value, label]) => (
                   <button
@@ -634,12 +789,83 @@ export function App() {
                     setToolsOpen(!toolsOpen);
                   }}
                 >
-                  资源与管理
+                  高级工具
                 </button>
               </div>
               <div class="editor-content">
+                {surface === 'manage' && (
+                  <div class="article-management">
+                    <header>
+                      <h1>文章管理</h1>
+                      <p>本地保存与线上发布各自独立。查看影响范围，再确认操作。</p>
+                    </header>
+                    <section class="lifecycle-card">
+                      <h2>保存到本地项目</h2>
+                      <p>
+                        自动保存写入本机，已连接的设备还会加密同步草稿。写入项目文件需要单独选择稿件状态，此操作不会上线。
+                      </p>
+                      <div class="button-row">
+                        {' '}
+                        <button
+                          class="secondary-button"
+                          disabled={operationPending}
+                          title="保存到项目，保持 draft: true；不会上线"
+                          onClick={() => write(false)}
+                        >
+                          写入项目草稿
+                        </button>
+                        <button
+                          class="secondary-button"
+                          title="校验后写入 draft: false；不会自动提交或部署"
+                          disabled={!validation.valid || operationPending}
+                          onClick={() => write(true)}
+                        >
+                          写入本地正式稿
+                        </button>
+                      </div>
+                    </section>
+                    <LifecyclePanel
+                      key={draft.id}
+                      beforeInspect={async () => {
+                        if (!beginOperation()) throw new Error('请等待当前操作完成。');
+                        try {
+                          ++saveGeneration.current;
+                          await saveSnapshot(draft);
+                        } finally {
+                          endOperation();
+                        }
+                      }}
+                      runMutation={async (operation) => {
+                        if (!beginOperation()) throw new Error('请等待当前操作完成。');
+                        try {
+                          ++saveGeneration.current;
+                          return await enqueue(operation);
+                        } finally {
+                          endOperation();
+                        }
+                      }}
+                      id={draft.id}
+                      studioOnly={
+                        !notes.find((note) => note.id === draft.id) ||
+                        Boolean(notes.find((note) => note.id === draft.id)?.studioOnly)
+                      }
+                      onDeleted={async (kind) => {
+                        setDraft(undefined);
+                        setBatchIds((current) => current.filter((id) => id !== draft.id));
+                        await refreshLibrary();
+                        setMessage(
+                          kind === 'draft'
+                            ? '草稿已移入回收站；可在「回收站」恢复。'
+                            : '本地项目草稿已移入回收站；线上内容未改变。',
+                        );
+                      }}
+                    />
+                  </div>
+                )}
+
                 {surface === 'metadata' ? (
                   <MetadataForm
+                    id={draft.id}
                     onStageCover={async (file) => {
                       try {
                         const result = await stageImage(draft.id, file, 'cover');
@@ -682,7 +908,7 @@ export function App() {
                 ) : null}
                 <div
                   class={`reader-workspace reader-workspace--${surface}`}
-                  hidden={surface === 'metadata'}
+                  hidden={surface === 'metadata' || surface === 'manage'}
                 >
                   <div class="writing-surface" hidden={surface === 'review'}>
                     <EditorToolbar key={draft.id} editor={editor} />
@@ -739,68 +965,12 @@ export function App() {
               </div>
               {surface !== 'review' && (
                 <div class="editor-tools" hidden={!toolsOpen || focused}>
-                  <AssetPanel
-                    key={draft.id}
-                    draft={draft}
-                    uploadEnabled={Boolean(status?.piclist.uploadReady)}
-                    onInsert={(role, url) => {
-                      if (role === 'cover')
-                        setDraft((current) =>
-                          current
-                            ? { ...current, metadata: { ...current.metadata, cover: url } }
-                            : current,
-                        );
-                      else if (editor) {
-                        editor.view.dispatch(
-                          editor.view.state.replaceSelection('![图片说明](' + url + ')'),
-                        );
-                        editor.focus();
-                      }
-                    }}
-                    onReplace={(oldUrl, url) =>
-                      setDraft((current) =>
-                        current
-                          ? {
-                              ...current,
-                              body: replaceImageUrl(current.body, oldUrl, url),
-                              metadata: {
-                                ...current.metadata,
-                                ...(current.metadata.cover === oldUrl ? { cover: url } : {}),
-                              },
-                            }
-                          : current,
-                      )
-                    }
-                    onUpload={async (batchId) => {
-                      if (!beginOperation()) throw new Error('Another operation is running.');
-                      ++saveGeneration.current;
-                      try {
-                        await saveSnapshot(currentDraft.current!);
-                        const result = await enqueue(() =>
-                          api<{
-                            draft: StudioDraft;
-                            results: { success: boolean; error?: string }[];
-                          }>(
-                            '/api/assets/upload-batch',
-                            jsonRequest('POST', { batchId, confirm: true }),
-                          ),
-                        );
-                        currentDraft.current = result.draft;
-                        setDraft(result.draft);
-                        return result.results
-                          .map((r) => (r.success ? '已验证并替换' : r.error))
-                          .join(' · ');
-                      } finally {
-                        endOperation();
-                      }
-                    }}
-                  />
                   <details
                     class="advanced-tools"
                     open={advancedOpen}
                     onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
                   >
-                    <summary>高级管理 · 词表、Git 与删除</summary>
+                    <summary>高级工具 · 词表与 Git</summary>
                     <details class="tool-panel" open={Boolean(diff)}>
                       <summary>审阅与本地提交</summary>
                       <div class="tool-panel__body">
@@ -856,19 +1026,6 @@ export function App() {
                         {diff && <pre class="diff-view">{diff}</pre>}
                       </div>
                     </details>
-                    <LifecyclePanel
-                      id={draft.id}
-                      studioOnly={
-                        !notes.find((note) => note.id === draft.id) ||
-                        Boolean(notes.find((note) => note.id === draft.id)?.studioOnly)
-                      }
-                      onDeleted={async () => {
-                        setDraft(undefined);
-                        setBatchIds((current) => current.filter((id) => id !== draft.id));
-                        await refreshLibrary();
-                        setMessage('Audited content file deleted locally. Nothing was pushed.');
-                      }}
-                    />
                   </details>
                 </div>
               )}
@@ -884,12 +1041,26 @@ export function App() {
       </main>
 
       <footer class="studio-footer">
-        <span>{message}</span>
+        <span role="status">{message}</span>
+        {cloud && (
+          <button
+            class="cloud-status"
+            title={cloud.detail}
+            disabled={syncing || operationPending}
+            onClick={syncNow}
+          >
+            {syncing
+              ? '同步中…'
+              : draftFingerprint(draft) !== persistedDraft.current && draft
+                ? '编辑中'
+                : cloud.label}
+          </button>
+        )}
         {!validation.valid && (
           <span class="validation-message">{validation.issues.join(' · ')}</span>
         )}
         <span>
-          {draft ? `Draft saved ${new Date(draft.updatedAt).toLocaleTimeString()}` : status?.node}
+          {draft ? `本地草稿 · ${new Date(draft.updatedAt).toLocaleTimeString()}` : status?.node}
         </span>
       </footer>
     </div>

@@ -44,3 +44,18 @@ export function hasLocalAssets(body: string, cover?: string) {
 }
 export const isOwnImage = (url: string) =>
   /^https:\/\/cdn\.jsdelivr\.net\/gh\/Suxilan\/Cloud-Image-alpha@[^/]+\//.test(url);
+
+export function articleImages(body: string, cover?: string) {
+  const urls = new Set([...(cover ? [cover] : []), ...imageReferences(body).map((r) => r.url)]);
+  return [...urls].map((url) => ({
+    url,
+    role: url === cover ? ('cover' as const) : ('figures' as const),
+    source: url.startsWith('/__studio/asset/')
+      ? ('local' as const)
+      : isOwnImage(url)
+        ? ('published' as const)
+        : url.startsWith('https://')
+          ? ('external' as const)
+          : ('other' as const),
+  }));
+}

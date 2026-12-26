@@ -5,9 +5,19 @@ import { join } from 'node:path';
 const [command = 'inspect', work = 'dianchi-dusk'] = process.argv.slice(2);
 if (!['apply', 'inspect'].includes(command) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(work))
   throw new Error('Usage: configure-studio-piclist.mjs [inspect|apply] [work-slug]');
-const configPath = join(process.env.APPDATA, 'piclist', 'data.json');
-const original = await readFile(configPath, 'utf8');
-const config = JSON.parse(original);
+const configPath =
+  process.env.PICLIST_CONFIG_FILE ||
+  (process.env.APPDATA && join(process.env.APPDATA, 'piclist', 'data.json'));
+if (!configPath) throw new Error('请用 PICLIST_CONFIG_FILE 指向本机 PicList 的 data.json。');
+let original, config;
+try {
+  original = await readFile(configPath, 'utf8');
+  config = JSON.parse(original);
+} catch {
+  throw new Error('无法读取 PicList 配置。请确认已安装 PicList 并配置 GitHub 上传器。');
+}
+if (config.picBed?.current !== 'github')
+  throw new Error('请在 PicList 中选中 GitHub 上传器，再重试。');
 const presets = config.uploader?.github?.configList;
 const repo = 'Suxilan/Cloud-Image-alpha';
 const source = presets?.find((p) => p.repo === repo && p.token && (p.branch || 'main') === 'main');
@@ -68,17 +78,19 @@ for (const [name, path] of targets) {
     if (config.picBed.github?._id === preset._id) config.picBed.github = { ...preset };
   }
   const policy = settings.find((s) => s.id === preset?._id);
-  console.log(
-    JSON.stringify({
-      name,
-      path,
-      matches: preset?.path === path && preset?.webPath === path,
-      uniqueId: !!preset?._id && presets.filter((p) => p._id === preset._id).length === 1,
-      preserveBytes: policy?.skipProcess?.skipProcessExtList === skipProcessExtList,
-      preserveName: policy?.rename?.enable === false && !policy.autoRename && !policy.manualRename,
-    }),
-  );
+  const checks = {
+    name,
+    path,
+    target: preset?.repo === repo && preset.branch === 'main' && !!preset.token,
+    matches: preset?.path === path && preset?.webPath === path,
+    uniqueId: !!preset?._id && presets.filter((p) => p._id === preset._id).length === 1,
+    preserveBytes: policy?.skipProcess?.skipProcessExtList === skipProcessExtList,
+    preserveName: policy?.rename?.enable === false && !policy.autoRename && !policy.manualRename,
+  };
+  console.log(JSON.stringify(checks));
+  if (Object.values(checks).includes(false)) process.exitCode = 1;
 }
+if (command === 'apply' && process.exitCode) throw new Error('预设不完整，未写入配置。');
 if (command === 'apply' && JSON.stringify(config) !== JSON.stringify(JSON.parse(original))) {
   const backup = configPath + '.backup-library-' + Date.now();
   if ((await readFile(configPath, 'utf8')) !== original)

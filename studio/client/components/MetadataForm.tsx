@@ -14,12 +14,14 @@ const resourceKinds = [
 ] as const;
 
 export function MetadataForm({
+  id,
   onStageCover,
   value,
   taxonomy,
   onChange,
   onTaxonomyApplied,
 }: {
+  id: string;
   onStageCover: (file: File) => Promise<void>;
   value: StudioMetadata;
   taxonomy: Taxonomy;
@@ -39,6 +41,14 @@ export function MetadataForm({
       <div class="metadata-heading field--wide">
         <h2>文章设置</h2>
         <p>修改自动保存为本地草稿。写入项目与上线发布是独立操作。</p>
+      </div>
+      <div class="field field--wide metadata-identifier">
+        <span>文章标识（slug）</span>
+        <code>{id}</code>
+        <p class="field-help">
+          网址为 <code>/notes/{id}/</code>
+          。标识在新建草稿时确定，创建后不能在这里修改；如需更换，请删除本地草稿后重新创建。
+        </p>
       </div>
       <label class="field field--wide">
         <span>标题</span>

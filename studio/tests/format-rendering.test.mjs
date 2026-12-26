@@ -10,6 +10,7 @@ import {
   readRecentHighlights,
   rememberHighlight,
 } from '../client/editor/highlights.ts';
+import { formatFigureMarkdown } from '../client/figure-markdown.ts';
 
 const renderer = await config.markdown.processor.createRenderer({});
 function editor(doc, anchor = 0, head = doc.length) {
@@ -166,5 +167,24 @@ describe('toolbar source through the production Markdown processor', () => {
     const view = editor(source);
     runEditorCommand(view, 'removeHighlight');
     expect(view.state.doc.toString()).toBe(source);
+  });
+  it('keeps authored ordered-list numbers when display equations interrupt items', async () => {
+    const { code } = await renderer.render(
+      '1. 甲：\n\n$$\nx\n$$\n\n2. 乙：\n\n$$\ny\n$$\n\n3. 丙：\n',
+    );
+    expect(code).toContain('<ol start="2" style="counter-reset: note-order 1">');
+    expect(code).toContain('<ol start="3" style="counter-reset: note-order 2">');
+  });
+  it('turns a Studio caption into a semantic figure caption', async () => {
+    const source = formatFigureMarkdown('https://example.com/a.png', '余弦度量和点积对比');
+    expect(source).toContain('caption=余弦度量和点积对比');
+    const { code } = await renderer.render(source);
+    expect(code).toContain('<figcaption><span>余弦度量和点积对比</span></figcaption>');
+  });
+  it('keeps caption text from breaking the Markdown image title', () => {
+    const source = formatFigureMarkdown('https://example.com/a.png', '甲 || 乙; "丙"');
+    expect(source).not.toContain('|| 乙');
+    expect(source).not.toContain(';');
+    expect(source).not.toContain('"丙"');
   });
 });

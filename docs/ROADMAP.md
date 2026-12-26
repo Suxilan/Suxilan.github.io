@@ -97,3 +97,23 @@ Mobile loading recovery shipped in `77861fb`; Pages and Build check passed and l
 ## 2026-12-08 — Unified article migration
 
 Owner approved a clean break: all prose lives in `src/content/articles/<slug>.md` and routes to `/notes/<slug>/`, including paper readings, essays and photography journals. Photography retains metadata only, with optional `article` references and independent detail routes. The former split article directories and redirect map are removed. Studio uses flat IDs, kind filtering and the same poem renderer in Live and compiled previews. Earlier records of legacy route compatibility are historical and superseded. Local recovery drafts remain private; pre-existing source conflicts are preserved. Technically validated with the complete npm run verify pipeline: 74 unit tests, 7 browser E2E tests, production build and all audits passed. Content comparison preserved all original prose and all 23 photographic asset references. Nine local drafts were migrated; seven existing source conflicts remain protected. No deployment or remote image operation was performed.
+
+
+## 2026-12-10 — Studio publication closure
+
+- [>] Single-article publication review, verification, selected-file commit/push and deployment progress implemented locally. Owner-confirmed real publication and PicList preset/live upload acceptance remain open.
+- [>] Slug guidance and draft-only deletion implemented locally: clear new-draft identifier form, read-only identifier in metadata, audited two-step deletion limited to drafts. Owner workflow review and browser E2E remain open; the current Vitest runner fails before executing any suite in this environment.
+- [>] Studio figure captions and ordered-list numbering implemented locally: the toolbar image URL form has an optional caption that generates the site's existing `figcaption` syntax, and authored list starts survive display-formula interruptions in both Live Markdown and the compiled Reader. Owner visual review and browser E2E remain open.
+
+
+## 2026-12-13 — Studio lifecycle usability revision
+
+- [>] Global publication review/task feedback, article-dependent additive taxonomy publication, dedicated Article Management, local reversible trash and restore implemented. Local automated verification and owner interaction review are distinct; real confirmed image uploads and author-triggered online publication remain open.
+
+## Studio 文章图片管理
+
+- [>] 已实现文章图片清单、外链选择转存、同图复用、预设验证入口、逐项进度与发布审阅衔接。本机已有两个预设的验证记录。深度度量学习的封面和正文配图均已记录发布地址与校验值，已提交的文章引用两张图片。预设验证不跨设备共享。
+
+## Studio 换机与云端同步
+
+- [>] 已发布文章随主站 main 共享。换机入口支持快进更新、首次安装、摄影预览缓存重建和独立口令恢复。同仓库 studio-drafts 分支只接收加密后的文本草稿和编辑副本。暂存图片、Git 登录与 PicList 验证按设备独立管理。作者实际换机体验仍待验收。

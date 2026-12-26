@@ -1,3 +1,6 @@
+import { createTrash } from './trash.ts';
+import { cloudService } from './cloud-service.ts';
+import { createPublisher } from './publish.ts';
 import {
   stageLocalAsset,
   readLocalAsset,
@@ -17,6 +20,8 @@ import {
   conflictReport,
   createDraft,
   deleteContent,
+  deleteDraft,
+  draftDeletionAudit,
   ensureStudioDirectories,
   listNotes,
   proposeTaxonomy,
@@ -27,7 +32,8 @@ import {
   writeDraftToProject,
 } from './content.ts';
 import { commitBatch, gitDiff, gitStatus } from './git.ts';
-import { picListHealth, stageAsset, uploadPlan } from './piclist.ts';
+import { picListHealth, stageAsset, uploadPlan, presetCheck, startPicList } from './piclist.ts';
+import { noteSourcePath, projectRoot } from './paths.ts';
 import type { StudioDraft } from './types.ts';
 import { optionalStatus } from './status.ts';
 
@@ -69,6 +75,7 @@ const waitForAstro = async () => {
 
 await app.register(multipart, { limits: { files: 1, fileSize: 30 * 1024 * 1024 } });
 await ensureStudioDirectories();
+const cloud = await cloudService(projectRoot);
 const uploading = new Set<string>();
 const activeMutations = new Set<string>();
 
@@ -92,8 +99,16 @@ app.addHook('onRequest', async (request, reply) => {
   if (request.method !== 'GET' && request.url !== '/api/preview-live')
     activeMutations.add(request.id);
 });
-app.addHook('onResponse', async (request) => {
+app.addHook('onResponse', async (request, reply) => {
   activeMutations.delete(request.id);
+  if (
+    reply.statusCode < 300 &&
+    request.method !== 'GET' &&
+    /^\/api\/(notes|drafts?|preview|write|trash\/restore|assets\/upload-batch|publish\/prepare)(\/|$)/.test(
+      request.url,
+    )
+  )
+    cloud.queue();
 });
 
 app.setErrorHandler((error, _request, reply) => {
@@ -102,6 +117,8 @@ app.setErrorHandler((error, _request, reply) => {
 });
 
 app.get('/api/health', async () => ({ ok: true }));
+app.get('/api/cloud', async () => cloud.status());
+app.post('/api/cloud', async () => cloud.flush());
 app.get('/api/bootstrap', async () => {
   await waitForAstro();
   return { token, astroPort };
@@ -122,6 +139,31 @@ app.get('/api/status', async () => ({
     result: 'PicList unavailable',
   }),
 }));
+app.get('/api/assets/connection', picListHealth);
+app.post('/api/assets/start', async () => {
+  await startPicList();
+  return { ok: true };
+});
+app.post('/api/assets/check-presets', async () => presetCheck());
+app.post<{ Body: { confirm: boolean; ids: string[] } }>(
+  '/api/assets/verify-presets',
+  async (request) => {
+    if (request.body.confirm !== true || !Array.isArray(request.body.ids))
+      throw new Error('请先确认验证图片清单。');
+    if (activeMutations.size > 1) throw new Error('请等待当前操作完成。');
+    uploading.add('presets');
+    try {
+      return await presetCheck(request.body.ids);
+    } finally {
+      uploading.delete('presets');
+    }
+  },
+);
+const progress = new Map<string, string[]>();
+app.get<{ Params: { id: string } }>(
+  '/api/assets/progress/:id',
+  async (request) => progress.get(request.params.id) || [],
+);
 app.get('/api/notes', async () => listNotes());
 app.get<{ Params: { '*': string } }>('/api/notes/*', async (request) =>
   readNote(request.params['*']),
@@ -190,9 +232,14 @@ app.post<{ Body: { id: string; role: 'cover' | 'figures'; url: string } }>(
     return stageLocalAsset({ ...request.body, filename: 'external-image', buffer });
   },
 );
-app.post<{ Body: { draft: StudioDraft; stripMetadata: boolean } }>(
+app.post<{ Body: { draft: StudioDraft; stripMetadata: boolean; external?: string[] } }>(
   '/api/assets/prepare-batch',
-  async (request) => prepareAssetBatch(request.body.draft, request.body.stripMetadata !== false),
+  async (request) =>
+    prepareAssetBatch(
+      request.body.draft,
+      request.body.stripMetadata !== false,
+      request.body.external,
+    ),
 );
 app.post<{ Body: { batchId: string; confirm: boolean } }>(
   '/api/assets/upload-batch',
@@ -202,8 +249,18 @@ app.post<{ Body: { batchId: string; confirm: boolean } }>(
       throw new Error('Wait for current draft operations before publishing images.');
     uploading.add(request.body.batchId);
     try {
-      return await uploadAssetBatch(request.body.batchId, request.body.confirm);
+      const state: string[] = [];
+      progress.set(request.body.batchId, state);
+      return await uploadAssetBatch(
+        request.body.batchId,
+        request.body.confirm === true,
+        undefined,
+        (i, done, ok) => {
+          state[i] = done ? (ok ? '已完成' : '失败') : '正在处理';
+        },
+      );
     } finally {
+      progress.delete(request.body.batchId);
       uploading.delete(request.body.batchId);
     }
   },
@@ -240,12 +297,59 @@ app.post<{ Body: { paths: string[] } }>('/api/git/diff', async (request) => ({
 app.post<{
   Body: { paths: string[]; message: string; batch: string; createBranch: boolean };
 }>('/api/git/commit', async (request) => commitBatch(request.body));
+const publisher = createPublisher(projectRoot);
+app.post<{ Body: { id: string } }>('/api/publish/prepare', async (request) => {
+  const draft = await readNote(request.body.id);
+  const validation = validateDraft(draft);
+  if (!validation.valid) throw new Error(validation.issues.join('\n'));
+  const written = await writeDraftToProject(draft.id, true);
+  const { promises: fs } = await import('node:fs');
+  const content = await fs.readFile(noteSourcePath(written.id, written.extension), 'utf8');
+  const fingerprint = JSON.stringify([written.body, written.metadata]);
+  return publisher.prepare(
+    written.id,
+    written.extension,
+    content,
+    async () => {
+      const current = await readNote(written.id);
+      if (JSON.stringify([current.body, current.metadata]) !== fingerprint)
+        throw new Error('草稿在确认后发生变化，请重新检查发布。');
+    },
+    written.metadata,
+  );
+});
+app.post<{ Body: { planId: string; confirm: boolean } }>('/api/publish/start', async (request) => {
+  if (!request.body.confirm) throw new Error('请确认本次发布清单。');
+  if (uploading.size) throw new Error('请等待图片入库完成。');
+  return publisher.start(request.body.planId);
+});
+app.get<{ Params: { id: string } }>('/api/publish/status/:id', async (request) => {
+  const job = await publisher.getStatus(request.params.id);
+  if (!job) throw new Error('发布记录已失效，请检查 GitHub 部署记录。');
+  if (job.stage === '已上线') cloud.queue();
+  return job;
+});
 app.get<{ Params: { '*': string } }>('/api/delete-audit/*', async (request) =>
   auditDeletion(request.params['*']),
 );
-app.delete<{ Params: { '*': string }; Body: { confirmation: string } }>(
+app.delete<{ Params: { '*': string }; Body: { confirmation: string; revision: string } }>(
   '/api/notes/*',
-  async (request) => deleteContent(request.params['*'], request.body.confirmation),
+  async (request) =>
+    deleteContent(request.params['*'], request.body.confirmation, request.body.revision),
+);
+app.get<{ Params: { '*': string } }>('/api/draft-delete-audit/*', async (request) =>
+  draftDeletionAudit(request.params['*']),
+);
+app.delete<{ Params: { '*': string }; Body: { confirmation: string; revision: string } }>(
+  '/api/draft/*',
+  async (request) =>
+    deleteDraft(request.params['*'], request.body.confirmation, request.body.revision),
+);
+
+const trash = createTrash(projectRoot);
+app.get('/api/trash', async () => trash.list());
+app.post<{ Body: { receipt: string } }>('/api/trash/restore', async (request) =>
+  trash.restore(request.body.receipt),
 );
 
 await app.listen({ host: '127.0.0.1', port });

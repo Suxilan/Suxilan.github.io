@@ -6,6 +6,9 @@ test('paste at cursor, local image previews, publication gate and persistent pre
 }) => {
   const slug = 'studio-assets-e2e-' + Date.now(),
     id = slug;
+  await page.route('**/api/assets/connection', (route) =>
+    route.fulfill({ json: { available: true, uploadReady: false, verifiedPresets: [] } }),
+  );
   await page.goto('/');
   const { token } = await (await page.request.get('/api/bootstrap')).json();
   const headers = { 'x-studio-token': token };
@@ -61,12 +64,14 @@ test('paste at cursor, local image previews, publication gate and persistent pre
     await expect.poll(async () => (await read()).body).not.toContain('/__studio/asset/');
     await page.keyboard.press('Control+Shift+z');
     await expect.poll(async () => (await read()).body).toContain('/__studio/asset/');
-    await page.getByRole('button', { name: '准备发布', exact: true }).click();
+    await page.getByRole('button', { name: '文章管理', exact: true }).click();
+    await page.getByRole('button', { name: '写入本地正式稿', exact: true }).click();
     await expect(page.locator('[data-assets-panel]')).toHaveAttribute('open', '');
     await expect(page.getByText('请先完成图片入库；待处理图片不会写入公开项目。')).toBeVisible();
     await page.getByRole('button', { name: '检查待上传图片' }).click();
     await expect(page.getByRole('button', { name: '需先验证 PicList 预设' })).toBeDisabled();
-    await page.getByText('资源与管理', { exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
+    await page.getByRole('button', { name: '编辑与预览', exact: true }).click();
     await page.getByLabel('同步滚动').uncheck();
     await live.locator('body').evaluate(() => window.scrollTo(0, 900));
     await editor.click();
@@ -124,6 +129,98 @@ test('paste at cursor, local image previews, publication gate and persistent pre
     }
     await fs
       .rmdir(path.join(process.cwd(), '.studio', 'assets', 'staging', id))
+      .catch(() => undefined);
+  }
+});
+
+test('publication checks an external figure first and resumes only at review after explicit upload', async ({
+  page,
+}) => {
+  const slug = 'image-flow-' + Date.now();
+  await page.goto('/');
+  const { token } = await (await page.request.get('/api/bootstrap')).json();
+  const headers = { 'x-studio-token': token };
+  const draft = await (
+    await page.request.post('/api/notes', { headers, data: { slug, kind: 'essay' } })
+  ).json();
+  const url = 'https://example.invalid/image.jpg';
+  const uploaded =
+    'https://cdn.jsdelivr.net/gh/Suxilan/Cloud-Image-alpha@main/imagebed/figures/2026/test.jpg';
+  const current = {
+    ...draft,
+    metadata: { ...draft.metadata, title: slug },
+    body: '![图](<' + url + '> "示意图 || caption=保留")',
+  };
+  let uploads = 0,
+    reviews = 0;
+  try {
+    await page.request.put('/api/drafts/' + slug, { headers, data: current });
+    await page.route('**/api/assets/connection', (route) =>
+      route.fulfill({ json: { available: true, uploadReady: true } }),
+    );
+    await page.route('**/api/assets/prepare-batch', (route) => {
+      expect(route.request().postDataJSON().external).toEqual([url]);
+      return route.fulfill({
+        json: {
+          batchId: 'batch',
+          items: [
+            {
+              key: 'first',
+              url,
+              urls: [url],
+              metadata: { width: 800, height: 500, bytes: 130000 },
+              remotePath: 'imagebed/figures/2026/test.jpg',
+            },
+          ],
+          failures: [],
+        },
+      });
+    });
+    await page.route('**/api/assets/upload-batch', (route) => {
+      expect(route.request().postDataJSON()).toEqual({ batchId: 'batch', confirm: true });
+      uploads++;
+      return route.fulfill({
+        json: {
+          draft: { ...current, body: current.body.replace(url, uploaded) },
+          results: [{ key: 'first', success: true }],
+        },
+      });
+    });
+    await page.route('**/api/publish/prepare', (route) => {
+      reviews++;
+      return route.fulfill({
+        json: {
+          planId: 'review',
+          file: 'article.md',
+          before: '',
+          after: 'text',
+          branch: 'main',
+          repository: 'example',
+          articleUrl: '/notes/' + slug + '/',
+        },
+      });
+    });
+    await page.reload();
+    await page.getByRole('button', { name: new RegExp(slug) }).click();
+    await page.getByRole('button', { name: '发布上线' }).click();
+    const manager = page.getByRole('dialog', { name: '图片管理' });
+    await expect(manager).toContainText('外链 1');
+    await manager.getByText('检查待上传图片').click();
+    await expect(manager).toContainText('imagebed/figures/2026/test.jpg');
+    expect(uploads).toBe(0);
+    await manager.getByText('确认上传 1 张并替换链接').click();
+    await expect(manager).toContainText('已入图床 1');
+    expect(uploads).toBe(1);
+    expect(reviews).toBe(0);
+    await manager.getByText('继续发布审阅').click();
+    await expect(page.getByRole('dialog', { name: '文章发布' })).toContainText('确认发布这篇文章');
+    expect(reviews).toBe(1);
+    const saved = await (await page.request.get('/api/notes/' + slug, { headers })).json();
+    expect(saved.body).toBe(current.body.replace(url, uploaded));
+  } finally {
+    await page.close();
+    await fs
+      .unlink(path.join(process.cwd(), '.studio', 'drafts', slug + '.json'))
       .catch(() => undefined);
   }
 });

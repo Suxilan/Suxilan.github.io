@@ -108,13 +108,13 @@ test('source remains exact, toolbar edits persist and only compilation updates R
 
 test('real article preview matches public Reader content and formulas', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /rope · PUBLIC/ }).click();
+  await page.getByRole('button', { name: /rope · 项目正式稿/ }).click();
   await page.getByRole('button', { name: '编译预览' }).click();
   await expect(page.getByRole('button', { name: '编译预览' })).toBeEnabled({
     timeout: 30000,
   });
   const reader = page.frameLocator('iframe');
-  await expect(reader.locator('article h1')).toContainText('大模型技术|旋转位置编码');
+  await expect(reader.locator('article h1')).toContainText('旋转位置编码');
   await expect(reader.locator('.katex').first()).toBeVisible();
   const publicPage = await page.context().newPage();
   await publicPage.goto('http://127.0.0.1:4421/notes/rope/');

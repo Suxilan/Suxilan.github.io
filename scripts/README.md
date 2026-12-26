@@ -6,7 +6,7 @@ The scripts are grouped by lifecycle so routine validation is not mixed with one
 
 - `audit-built-site.mjs` checks canonical URLs, historical aliases, and internal routes after a production build.
 - `audit-rendered-notes.mjs` checks formula delimiters, KaTeX output, and legacy Hugo syntax.
-- `audit-imagebed-references.mjs` inventories canonical public image-bed references in `dist/`.
+- `audit-imagebed-references.mjs` inventories canonical public image-bed references in `dist/`. After a build, `npm run audit:cloud` also checks each path against the referenced public Git tree. This read-only network check is separate from CI.
 - `audit-source-architecture.mjs` protects dependency direction between layouts, themes, pages, and content access modules.
 - `audit-studio-isolation.mjs` fails if a normal production build contains the Studio route, draft paths, or workstation UI identity.
 

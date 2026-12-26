@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { EditorHandle } from '../editor/types';
 import { validInsertionUrl } from '../editor/links';
+import { formatFigureMarkdown } from '../figure-markdown';
 
 /** URL entry is UI-only; insertion is a single undoable source transaction. */
 export function LinkInsertForm({
@@ -15,6 +16,7 @@ export function LinkInsertForm({
   const [range] = useState(() => editor.view.state.selection.main);
   const [source] = useState(() => editor.view.state.doc.toString());
   const [label, setLabel] = useState(() => editor.view.state.sliceDoc(range.from, range.to));
+  const [caption, setCaption] = useState('');
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   return (
@@ -39,7 +41,9 @@ export function LinkInsertForm({
           return;
         }
         const text = label.replace(/[\r\n]/g, ' ').replace(/[\\[\]]/g, '\\$&');
-        const markdown = `${image ? '!' : ''}[${text}](<${value}>)`;
+        const markdown = image
+          ? formatFigureMarkdown(value, caption, text)
+          : `[${text}](<${value}>)`;
         // Reader figures are standalone blocks; do not glue an inserted figure to prose.
         const insert = image ? `\n\n${markdown}\n\n` : markdown;
         editor.view.dispatch({
@@ -60,13 +64,25 @@ export function LinkInsertForm({
           onInput={(event) => setUrl(event.currentTarget.value)}
         />
       </label>
-      {image && (
-        <small class="field-help">插入后点击编译查看正式效果；不会上传或下载图片。Esc 取消。</small>
-      )}
       <label>
         {image ? '图片说明（alt）' : '链接文字'}
         <input value={label} onInput={(event) => setLabel(event.currentTarget.value)} />
       </label>
+      {image && (
+        <label>
+          图注（可选）
+          <input
+            value={caption}
+            placeholder="例如：余弦度量和点积对比"
+            onInput={(event) => setCaption(event.currentTarget.value)}
+          />
+        </label>
+      )}
+      {image && (
+        <small class="field-help">
+          图注写入站点图片 title，编译后显示为正文图注；仅支持纯文本。不会上传或下载图片。Esc 取消。
+        </small>
+      )}
       {error && <span role="alert">{error}</span>}
       <button type="submit" class="primary-button">
         插入

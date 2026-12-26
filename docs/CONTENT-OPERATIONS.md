@@ -4,6 +4,18 @@
 
 本地 Authoring Studio 使用生产组件实时渲染 Markdown/MDX，提供元数据表单、桌面/移动宽度、主题/明暗检查、显式保存和线上版本对照。它仅在开发环境开放，保存结果仍是 Git 中可审阅的内容文件。
 
+### 正文图注与列表编号
+
+Studio 顶部工具栏的「图片 URL」弹窗可为正文插图填写「图注（可选）」，生成站点既有的图片 title 语法 `标签 || caption=图注`。阅读器把它渲染为 `figure/figcaption`，图片查看器复用同一图注；caption 仅支持纯文本，`||`、`;` 和引号会被规范化。资源面板只负责暂存和上传，不设置图注。
+
+有序列表即使被块级公式隔断，也保留 `2.`、`3.` 等作者编号。渲染层把 Markdown 的 `start` 写入内联计数器，阅读器不再把所有列表重置为 1。
+
+### 文章标识与草稿删除
+
+文章标识（slug）在 Studio 新建草稿时确定，是 `src/content/articles/<slug>.md` 的文件名，也是 `/notes/<slug>/` 的网址段。只允许小写字母、数字、`-` 和 `_`；创建后不提供就地修改，文章设置中只读显示。更换标识需要删除本地草稿后重建；已写入项目的文章则按文件重命名处理，并须自行检查站内引用。
+
+删除只作用于草稿：本地隔离草稿可经审计、输入 `DELETE DRAFT <id>` 并二次确认后删除；仓库草稿需审计、输入 `DELETE <id>` 并二次确认。`draft: false` 的正式稿不能在 Studio 删除，须先撤稿。任何删除都不会推送、部署或删除图床对象。
+
 ### Notes 外部资源
 
 Notes 与论文阅读可以在 frontmatter 中维护可选的 `resources`。文章统一存于 `src/content/articles/`。它们显示在文章标题信息之后，不进入正文，也不需要在页面组件中重复填写：
@@ -26,14 +38,13 @@ resources:
 
 公开图床使用 `Suxilan/Cloud-Image-alpha/imagebed`，日常上传继续由 PicList 管理。自动化优先调用本机 PicList HTTP API，让 GitHub 凭据保留在 PicList 配置中；不在命令、源码、文档或提交中传递 Token。
 
-- `themes/<theme-id>/v<version>/`：主题响应式封面及主题拥有的视觉衍生图。
-- `content/{notes,papers}/<slug>/{cover,figures}/`：文章封面与正文证据图。
-- `content/shared/<topic>/figures/`：被多篇内容共同引用的技术图。
+- `covers/<year>/`：文章封面。使用 PicList「博客封面」预设。
+- `figures/<year>/`：正文配图。使用「正文配图」预设。文件名采用上海时间 `YYYYMMDD-HHmmss-SSS.ext`，冲突追加 `-02` 起的后缀，跨文章复用同一 URL。
 - `photography/<record-slug>/`：Photography 的 `preview` 与 `display` 网页衍生图；文件名保留私有原片的稳定 source ID。
 - 页面列表加载 `preview`，详情加载 `display`；“在 500px 查看”指向作品页面，不直接暴露原始文件。
 - 新上传先检查隐私信息、用途、命名与目标目录，再核对 PicList 返回的 URL 数量和可访问性。
 
-仓库内维护的 `suxilan-imagebed` skill 与脚本定义这套流程。旧 `suxilan-covers`、`suxilan-notes`、`suxilan-photos` PicList 预设不得用于新上传；替代预设必须绑定具体主题、摄影记录或文章归属。删除、覆盖或批量外部写入必须单独确认。
+仓库内维护的 `suxilan-imagebed` skill 与脚本定义这套流程。旧 `suxilan-covers`、`suxilan-notes`、`suxilan-photos` PicList 预设不得用于新上传；文章预设绑定年份，摄影预设绑定具体作品目录。删除、覆盖或批量外部写入必须单独确认。
 
 ### 摄影记录
 
@@ -46,7 +57,7 @@ Photography 使用两种稳定格式，而不是为每张图临时写页面：
 
 ## 发布
 
-草稿使用独立分支。本地 Studio 完成实时预览，CI 构建可下载静态产物；正式站继续部署至 GitHub Pages。旧文逐篇复核，两套主题完成后执行完整生产构建、链接清单和视觉回归预演，再一次性切换。
+Studio 先保存本地副本，已连接设备将草稿正文和元数据加密同步到同仓库 `studio-drafts`。暂存图片、登录凭据和未提交的分类表仍在原机。文章通过发布审阅后，Studio 只提交当前文章和它需要的新增分类词条，推送 main 触发 GitHub Pages。换设备按 [Studio 换机说明](../studio/README.md#换设备) 恢复。
 
 评论通过可替换适配层接入，首个提供方为 Giscus。统计只采集隐私友好的聚合访问数据，并与核心功能解耦。
 

@@ -1,3 +1,4 @@
+import { createTrash } from './trash.ts';
 import { hasLocalAssets } from '../shared-assets.ts';
 import { createHash } from 'node:crypto';
 import { atomicWrite } from './atomic-write.ts';
@@ -9,9 +10,11 @@ import { registerTaxonomyItem, taxonomy, type TaxonomyKind } from '../../src/dat
 import {
   assertNoteId,
   assertRealPathInside,
+  assetsRoot,
   contentRoot,
   draftPath,
   draftsRoot,
+  inside,
   noteSourcePath,
   projectRoot,
   renderRoot,
@@ -36,7 +39,7 @@ const metadataOrder = [
   'draft',
 ] as const;
 
-const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+const digest = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 
 export const hasSourceConflict = (baseHash: string | null, current: string | null) =>
   current === null ? baseHash !== null : baseHash !== digest(current);
@@ -73,7 +76,7 @@ export const serializeContent = (
     if (value === undefined || value === null || value === '' || emptyArray) document.delete(key);
     else document.set(key, value);
   }
-  return `---\n${document.toString({ lineWidth: 0 }).trimEnd()}\n---\n\n${body.replace(/^\s*\n/, '')}`;
+  return `---\n${document.toString({ lineWidth: 0 }).trimEnd()}\n---\n\n${body.replace(/\r\n/g, '\n').replace(/^\s*\n/, '')}`;
 };
 
 const findSource = async (id: string) => {
@@ -358,7 +361,10 @@ const writeTaxonomy = async (kind: TaxonomyKind, label: string, slug: string) =>
 export const auditDeletion = async (id: string) => {
   const source = await findSource(id);
   if (!source) throw new Error('Content file does not exist.');
-  const needle = `/${assertNoteId(id).replace(/^(notes|papers)\//, '$1/')}/`;
+  const sourceText = await fs.readFile(source.file, 'utf8');
+  if (splitContent(sourceText).metadata.draft !== true)
+    throw new Error('正式文章不能在草稿管理中移除。若需要线上下线，应单独确认撤稿发布。');
+  const needle = `/notes/${assertNoteId(id)}/`;
   const files = await walk(path.join(projectRoot, 'src'));
   const references: string[] = [];
   for (const file of files.filter((item) => /\.(astro|ts|js|mjs|md|mdx|ya?ml|json)$/i.test(item))) {
@@ -369,10 +375,11 @@ export const auditDeletion = async (id: string) => {
   }
   return {
     id,
+    revision: digest(sourceText + (await fs.readFile(draftPath(id), 'utf8').catch(() => ''))),
     path: path.relative(projectRoot, source.file).replaceAll('\\', '/'),
     references,
     confirmation: `DELETE ${id}`,
-    deletionDiff: (await fs.readFile(source.file, 'utf8'))
+    deletionDiff: sourceText
       .split(/\r?\n/)
       .map((line) => `-${line}`)
       .join('\n'),
@@ -413,14 +420,88 @@ export const conflictReport = async (id: string) => {
   };
 };
 
-export const deleteContent = async (id: string, confirmation: string) => {
+export const deleteContent = async (id: string, confirmation: string, revision: string) => {
   const audit = await auditDeletion(id);
+  if (!revision || revision !== audit.revision)
+    throw new Error('草稿在检查后发生变化，请重新检查移除范围。');
   if (confirmation !== audit.confirmation) throw new Error('Deletion confirmation does not match.');
   if (audit.references.length)
     throw new Error('Content still has references and cannot be deleted.');
-  await fs.rm(path.join(projectRoot, audit.path));
-  await fs.rm(draftPath(id), { force: true });
-  return audit;
+  const trash = await createTrash(projectRoot).move(id, (await readNote(id)).metadata.title, [
+    path.join(projectRoot, audit.path),
+    draftPath(id),
+  ]);
+  return { ...audit, ...trash };
+};
+
+export type DraftDeletionAudit = {
+  id: string;
+  path: string;
+  title: string;
+  stagedAssets: string[];
+  revision: string;
+  confirmation: string;
+};
+
+export const draftDeletionConfirmation = (id: string) => `DELETE DRAFT ${assertNoteId(id)}`;
+
+export const assertDraftDeletionEligible = (draft: StudioDraft, hasSource: boolean) => {
+  if (hasSource)
+    throw new Error(
+      'This article exists in the project. Only isolated drafts can be deleted here.',
+    );
+  if (draft.metadata.draft !== true) throw new Error('Only drafts can be deleted.');
+};
+
+export const draftDeletionAudit = async (id: string): Promise<DraftDeletionAudit> => {
+  const safeId = assertNoteId(id);
+  let raw: string;
+  try {
+    raw = await fs.readFile(draftPath(safeId), 'utf8');
+  } catch {
+    throw new Error('Studio draft does not exist.');
+  }
+  const draft = JSON.parse(raw) as StudioDraft;
+  assertDraftDeletionEligible(draft, Boolean(await findSource(safeId)));
+  const stagingDir = inside(assetsRoot, path.join(assetsRoot, 'staging', safeId));
+  const stagedAssets: string[] = [];
+  try {
+    for (const entry of await fs.readdir(stagingDir, { withFileTypes: true })) {
+      if (entry.isFile())
+        stagedAssets.push(
+          path.relative(projectRoot, path.join(stagingDir, entry.name)).replaceAll('\\', '/'),
+        );
+    }
+  } catch {
+    /* No staged assets for this draft. */
+  }
+  return {
+    id: safeId,
+    path: path.relative(projectRoot, draftPath(safeId)).replaceAll('\\', '/'),
+    title: draft.metadata.title || 'Untitled draft',
+    stagedAssets,
+    revision: digest(
+      raw +
+        (
+          await Promise.all(
+            stagedAssets.map((file) => fs.readFile(path.join(projectRoot, file)).then(digest)),
+          )
+        ).join(''),
+    ),
+    confirmation: draftDeletionConfirmation(safeId),
+  };
+};
+
+export const deleteDraft = async (id: string, confirmation: string, revision: string) => {
+  const audit = await draftDeletionAudit(id);
+  if (!revision || revision !== audit.revision)
+    throw new Error('草稿在检查后发生变化，请重新检查移除范围。');
+  if (confirmation !== audit.confirmation) throw new Error('Deletion confirmation does not match.');
+  const trash = await createTrash(projectRoot).move(id, audit.title, [
+    draftPath(audit.id),
+    ...audit.stagedAssets.map((file) => path.join(projectRoot, file)),
+  ]);
+  return { ...audit, ...trash };
 };
 
 export const ensureStudioDirectories = async () => {

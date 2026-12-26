@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import net from 'node:net';
 import path from 'node:path';
 import process from 'node:process';
@@ -38,14 +38,62 @@ const requestedPort = async (name, fallback) =>
 const apiPort = await requestedPort('STUDIO_API_PORT', 4311);
 const astroPort = await requestedPort('STUDIO_ASTRO_PORT', Math.max(4321, apiPort + 1));
 const uiPort = await requestedPort('STUDIO_UI_PORT', Math.max(4331, astroPort + 1));
+
+// Two Studio instances in the same workspace share the .astro content store and stop
+// seeing newly compiled preview mirrors. Refuse an implicit second instance.
+if (!process.env.STUDIO_API_PORT) {
+  for (let port = 4311; port < apiPort; port += 1) {
+    try {
+      if ((await fetch(`http://127.0.0.1:${port}/api/health`)).ok)
+        throw new Error(
+          `Studio 已在 127.0.0.1:${port} 运行。请先关闭已有 Studio 窗口，再重新启动一个实例；多个实例会共用 .astro 缓存并导致编译预览卡住。`,
+        );
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('Studio 已在')) throw error;
+    }
+  }
+}
+
+// Respect a Windows loopback proxy without forwarding local Studio/PicList traffic.
+if (process.platform === 'win32' && !process.env.HTTPS_PROXY) {
+  try {
+    const local = execFileSync(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        "$p=Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'; if ($p.ProxyEnable) { $p.ProxyServer }",
+      ],
+      { windowsHide: true, encoding: 'utf8', timeout: 3500 },
+    ).trim();
+    if (/^127\.0\.0\.1:\d+$/.test(local)) process.env.HTTPS_PROXY = 'http://' + local;
+  } catch {
+    /* Proxy is optional. */
+  }
+}
 const env = {
   ...process.env,
+  ...(process.env.HTTPS_PROXY
+    ? {
+        NODE_USE_ENV_PROXY: '1',
+        NO_PROXY: [process.env.NO_PROXY, '127.0.0.1', 'localhost'].filter(Boolean).join(','),
+      }
+    : {}),
   STUDIO_MODE: '1',
   STUDIO_API_PORT: String(apiPort),
   STUDIO_ASTRO_PORT: String(astroPort),
   STUDIO_UI_PORT: String(uiPort),
   ASTRO_DEV_BACKGROUND: 'false',
 };
+
+// Astro imports the generated gallery map even when only the Reader is open.
+execFileSync(process.execPath, ['scripts/assets/prepare-gallery-delivery.mjs', '--if-needed'], {
+  cwd: root,
+  env,
+  stdio: 'inherit',
+  windowsHide: true,
+});
 
 const children = [];
 const launch = (entry, args = []) => {

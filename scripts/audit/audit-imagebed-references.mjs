@@ -60,7 +60,34 @@ const refresh = JSON.parse(
 );
 const retired = new Set([...plan.moves.map((item) => item.source), ...refresh.removed]);
 const oldPaths = result.filter((item) => retired.has(item.path)).map((item) => item.path);
-console.log(
-  JSON.stringify({ root, uniqueAssets: result.length, oldPaths, assets: result }, null, 2),
-);
+if (process.argv.includes('--cloud')) {
+  const refs = new Map();
+  for (const item of result)
+    for (const { url } of item.references) {
+      const revision = url.match(/Cloud-Image-alpha[@/](main|[a-f0-9]{40})\/imagebed\//)?.[1];
+      if (!revision) throw new Error('Unrecognized image-bed revision');
+      if (!refs.has(revision)) refs.set(revision, new Set());
+      refs.get(revision).add(item.path);
+    }
+  if (!refs.size) throw new Error('No image references. Build the site before this check.');
+  for (const [ref, paths] of refs) {
+    const response = await fetch(
+      'https://api.github.com/repos/Suxilan/Cloud-Image-alpha/git/trees/' + ref + '?recursive=1',
+      { signal: AbortSignal.timeout(30000) },
+    );
+    if (!response.ok) throw new Error('Cannot verify image-bed tree: HTTP ' + response.status);
+    const { tree, truncated } = await response.json();
+    if (truncated) throw new Error('Incomplete remote image-bed listing');
+    const available = new Set(
+      tree.filter((item) => item.type === 'blob' && item.size > 0).map((item) => item.path),
+    );
+    const missing = [...paths].filter((p) => !available.has(p));
+    if (missing.length) throw new Error('Missing cloud assets: ' + missing.join(', '));
+    console.log(ref + ' verified ' + paths.size + ' image paths.');
+  }
+  console.log('Verified ' + result.length + ' distinct cloud assets.');
+} else
+  console.log(
+    JSON.stringify({ root, uniqueAssets: result.length, oldPaths, assets: result }, null, 2),
+  );
 if (oldPaths.length) process.exitCode = 1;
