@@ -47,6 +47,7 @@
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.0",
     "astro": "7.2.10",
+    "parse5": "7.3.0",
     "photoswipe": "5.4.4",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0"

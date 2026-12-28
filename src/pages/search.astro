@@ -1,25 +1,17 @@
 ---
 import { render } from 'astro:content';
 import { getReadingToc } from '../lib/reading';
-import { fromMarkdown } from 'mdast-util-from-markdown';
+import { searchText } from '../lib/search-text';
 import PlainPageLayout from '../layouts/PlainPageLayout.astro';
 import { getPublishedNotes, noteHref } from '../lib/notes';
 import '../styles/search.css';
 
-// Index visible words only. Markdown destinations, HTML comments and code blocks
-// do not belong in the public search index.
-function words(node: { type: string; value?: string; children?: unknown[] }): string {
-  if (node.type === 'text' || node.type === 'inlineCode') return node.value ?? '';
-  return (node.children ?? [])
-    .map((child) => words(child as Parameters<typeof words>[0]))
-    .join(' ');
-}
 const records = await Promise.all(
   (await getPublishedNotes()).map(async (entry) => {
     const { headings } = await render(entry);
     return {
       id: entry.id,
-      keywords: words(fromMarkdown(entry.body || '')).replace(/\s+/g, ' '),
+      keywords: searchText(entry.rendered?.html ?? ''),
       sections: getReadingToc(headings).items.map(({ slug, label }) => ({ slug, label })),
       type:
         entry.data.kind === 'essay' || entry.data.category === '随笔'
@@ -64,7 +56,7 @@ const records = await Promise.all(
             data-search-record
             data-id={record.id}
             data-sections={JSON.stringify(record.sections)}
-            data-search-text={`${record.id} ${record.keywords} ${record.sections.map((s) => s.label).join(' ')} ${record.type} ${record.title} ${record.summary} ${record.taxonomy}`.toLocaleLowerCase()}
+            data-search-text={`${record.id} ${record.keywords} ${record.type} ${record.title} ${record.summary} ${record.taxonomy}`}
           >
             <a href={record.href}>
               <span>{record.type}</span>
@@ -83,32 +75,36 @@ const records = await Promise.all(
 </PlainPageLayout>
 
 <script>
+  import { searchTerms, termPattern } from '../lib/search';
+
   const input = document.querySelector<HTMLInputElement>('[data-archive-search]');
   const records = Array.from(document.querySelectorAll<HTMLElement>('[data-search-record]'));
+  const index = records.map((record) => ({
+    record,
+    text: record.dataset.searchText || '',
+    headings: JSON.parse(record.dataset.sections || '[]') as { slug: string; label: string }[],
+    link: record.querySelector<HTMLAnchorElement>('.search-match')!,
+  }));
   const status = document.querySelector<HTMLElement>('[data-search-status]');
   const url = new URL(location.href);
   if (input) input.value = url.searchParams.get('q') || '';
   const list = document.querySelector('[data-search-results]')!;
   const update = () => {
-    const terms = (input?.value || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const terms = searchTerms(input?.value || '');
+    const patterns = terms.map(termPattern);
     const exact = records.find((record) => record.dataset.id === terms.join('-'));
     if (list.firstElementChild !== (exact ?? records[0])) {
       list.append(...records);
       if (exact) list.prepend(exact);
     }
     let visible = 0;
-    records.forEach((record) => {
-      const haystack = record.dataset.searchText || '';
-      const matches = terms.every((term) => haystack.includes(term));
+    index.forEach(({ record, text, headings, link }) => {
+      const matches = patterns.every((pattern) => pattern.test(text));
       record.hidden = !matches;
       if (!matches) return;
       visible += 1;
-      const link = record.querySelector<HTMLAnchorElement>('.search-match')!;
-      const headings: { slug: string; label: string }[] = JSON.parse(
-        record.dataset.sections || '[]',
-      );
       const match = headings.find((heading) =>
-        terms.some((term) => heading.label.toLocaleLowerCase().includes(term)),
+        patterns.some((pattern) => pattern.test(heading.label)),
       );
       link.hidden = !match;
       if (match) {

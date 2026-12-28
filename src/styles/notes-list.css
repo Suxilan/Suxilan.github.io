@@ -175,7 +175,8 @@
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .notes-list__item h2 a {
+  .notes-list__item h2 a,
+  .notes-facets summary {
     transition: color 0.2s ease;
   }
   .notes-list__item h2 i {
@@ -233,7 +234,7 @@
   padding-block: 0.35rem;
 }
 .notes-browse a:is(:hover, :focus-visible),
-.notes-facets summary:hover {
+.notes-facets summary:is(:hover, :focus-visible) {
   color: var(--theme-dusk);
 }
 .notes-browse sup {

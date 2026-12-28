@@ -43,8 +43,29 @@ try {
   for (const href of ['/', '/notes/']) await visible('main a[href="' + href + '"]');
 
   await visit('/search/?q=RoPE');
-  const top = page.locator('[data-search-record]:visible').first();
+  const search = page.locator('[data-archive-search]');
+  const results = page.locator('[data-search-record]:visible');
+  const top = results.first();
   assert.equal(await top.getAttribute('data-id'), 'rope');
+  const ids = await results.evaluateAll((items) => items.map((item) => item.dataset.id));
+  assert.ok(ids.includes('attention-is-all-you-need'), 'Missing RoPE reference in body');
+  assert.ok(!ids.includes('supervlad'), 'RoPE matched inside improper');
+  const indexed = await page
+    .locator('[data-search-record]')
+    .evaluateAll((items) => items.map((item) => item.dataset.searchText).join('\n'));
+  assert.doesNotMatch(indexed, /\{\{<\s*\/?(?:notice|sidenote|poem)|\$\$|\\frac\{/);
+  await search.fill('RoPE 前置数学理论');
+  assert.equal(new URL(page.url()).searchParams.get('q'), 'RoPE 前置数学理论');
+  assert.equal(await top.getAttribute('data-id'), 'rope');
+  await search.fill('前置数学理论');
+  await top.locator('.search-match').click();
+  await page.waitForFunction(() => {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    return target?.textContent.includes('前置数学理论');
+  });
+  await page.goBack();
+  assert.equal(await search.inputValue(), '前置数学理论');
+  await search.fill('RoPE');
   await top.locator('a').first().click();
   await page.locator('.note-jump').click();
   const last = page.locator('.note-toc:popover-open [data-toc-link]').last();

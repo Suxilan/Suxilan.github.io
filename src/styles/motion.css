@@ -3,8 +3,8 @@
     opacity: 0;
     transform: translateY(0.65rem);
     transition:
-      opacity 0.42s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)) var(--reveal-delay, 0s),
-      transform 0.5s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)) var(--reveal-delay, 0s);
+      opacity 0.42s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.5s var(--theme-ease, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   html[data-motion='ready'] [data-reveal].is-revealed {
