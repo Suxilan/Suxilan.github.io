@@ -6,6 +6,8 @@ import SiteLayout from './SiteLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import ReadingContext from '../components/reading/ReadingContext.astro';
 import ReadingCover from '../components/reading/ReadingCover.astro';
+import { parseFragment } from 'parse5';
+import { startsWithCover } from '../lib/reading-html';
 import ReadingHeader from '../components/reading/ReadingHeader.astro';
 import ReadingTaxonomy from '../components/reading/ReadingTaxonomy.astro';
 import ReadingToc from '../components/reading/ReadingToc.astro';
@@ -31,7 +33,10 @@ const { baseHref, forcedMode } = Astro.props as {
   baseHref?: string;
   forcedMode?: 'light' | 'dark';
 };
-const toc = getReadingToc(headings);
+const body = parseFragment(entry.rendered?.html ?? '');
+const toc = getReadingToc(headings, body);
+const combined = startsWithCover(body, entry.data.cover);
+const hasCover = Boolean(entry.data.cover) && !combined;
 const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.data.tags.length);
 ---
 
@@ -46,7 +51,7 @@ const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.da
     <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
     <SiteNav variant="plain" />
     <div class="note-reader__frame">
-      <article class="note-article">
+      <article class="note-article" data-opening-figure={combined || undefined}>
         <div class="note-opening">
           <ReadingContext entry={entry} count={toc.items.length} />
           <ReadingHeader entry={entry} />
@@ -59,7 +64,7 @@ const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.da
             )
           }
         </div>
-        <ReadingCover entry={entry} />
+        {hasCover && <ReadingCover entry={entry} />}
         <div class="note-reader__body">
           <div class="note-reader__main">
             <div class="note-content">
@@ -81,7 +86,7 @@ const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.da
                 !Astro.url.pathname.includes('__studio__') && <Comments />
             }
           </div>
-          <ReadingToc toc={toc} entry={entry} />
+          <ReadingToc toc={toc} entry={entry} hasCover={hasCover} />
         </div>
       </article>
     </div>

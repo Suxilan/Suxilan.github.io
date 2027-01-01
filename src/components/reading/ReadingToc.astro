@@ -5,9 +5,13 @@ import type { getReadingToc, ReadingEntry } from '../../lib/reading';
 const {
   toc: { baseDepth, items },
   entry,
-} = Astro.props as { toc: ReturnType<typeof getReadingToc>; entry: ReadingEntry };
+  hasCover,
+} = Astro.props as {
+  toc: ReturnType<typeof getReadingToc>;
+  entry: ReadingEntry;
+  hasCover: boolean;
+};
 const hasTaxonomy = Boolean(entry.data.category || entry.data.series || entry.data.tags.length);
-const hasCover = Boolean(entry.data.cover);
 ---
 
 {

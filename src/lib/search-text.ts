@@ -55,8 +55,8 @@ function visibleText(node: DefaultTreeAdapterMap['node']): string {
 }
 
 // The reader's Markdown pipeline has already resolved legacy shortcodes and KaTeX.
-export function searchText(html: string) {
-  return visibleText(parseFragment(html))
+export function searchText(html: string | DefaultTreeAdapterMap['documentFragment']) {
+  return visibleText(typeof html === 'string' ? parseFragment(html) : html)
     .replace(/\*{2,}/g, '')
     .replace(/\s+/g, ' ')
     .trim();

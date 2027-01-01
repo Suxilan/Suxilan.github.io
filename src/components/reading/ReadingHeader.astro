@@ -5,6 +5,8 @@ import type { ReadingEntry } from '../../lib/reading';
 const { entry } = Astro.props as { entry: ReadingEntry };
 const stats = getReadingStats(entry.body);
 const resources = entry.data.resources;
+const published = entry.data.date && formatDate(entry.data.date);
+const updated = entry.data.updated && formatDate(entry.data.updated);
 ---
 
 <header class="note-header" data-reveal>
@@ -16,22 +18,18 @@ const resources = entry.data.resources;
   }
   <dl class="note-header__meta" aria-label="Article metadata">
     {
-      entry.data.date && (
+      published && (
         <div>
-          <>
-            <dt>Published</dt>
-            <dd>{formatDate(entry.data.date)}</dd>
-          </>
+          <dt>Published</dt>
+          <dd>{published}</dd>
         </div>
       )
     }
     {
-      entry.data.updated && (
+      updated && updated !== published && (
         <div>
-          <>
-            <dt class="updated">Updated</dt>
-            <dd>{formatDate(entry.data.updated)}</dd>
-          </>
+          <dt class="updated">Updated</dt>
+          <dd>{updated}</dd>
         </div>
       )
     }

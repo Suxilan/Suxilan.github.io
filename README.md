@@ -4,6 +4,8 @@ A long-lived personal homepage and archive connecting technical study, photograp
 
 ## 换设备继续写作
 
+`git clone` 取回已推送到 `main` 的站点、文章和 Studio。首次启动时用独立口令恢复加密草稿。换机用 `studio:resume`，无需重新初始化草稿分支。
+
 **离开旧设备前**，等编辑器底栏显示「草稿已同步」，也可以点击底栏立即同步。若提示「图片仅本机」，先在「图片管理」逐批确认要发布的图片。首次换机前，在旧设备自己的终端执行 `npm run studio:key`，把独立恢复口令保存到密码管理器。不要发到聊天、提交到 Git 或放进脚本。
 
 **新设备**安装 Git 和 Node.js 24 LTS，准备好主仓库的 GitHub 写权限。在终端运行以下命令。Windows 也可以执行前两行后双击 `studio.cmd`。
@@ -15,6 +17,8 @@ npm run studio:resume
 ```
 
 启动器快进更新主站，按需安装锁定依赖、Chromium 和摄影预览，首次恢复时在隐藏输入行粘贴口令。之后每次切换设备，关闭旧会话，在要用的电脑上双击 `studio.cmd` 或运行 `npm run studio:resume`。请避免两台设备同时改同一篇文章。
+
+**清理旧电脑前**，在新设备打开最近的草稿并预览配图。如果对应的已发表文章已更新，旧改稿会保存在历史目录，文章库优先显示新版。请按 [核对历史副本](studio/README.md#核对历史副本) 检查后再继续编辑。
 
 | 内容 | 从哪里恢复 |
 | --- | --- |

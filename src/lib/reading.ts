@@ -1,5 +1,7 @@
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import type { CollectionEntry } from 'astro:content';
+import type { DefaultTreeAdapterMap } from 'parse5';
+import { mathHeadingLabels } from './reading-html';
 
 export type ReadingEntry = CollectionEntry<'articles'>;
 
@@ -22,12 +24,19 @@ const cleanTocLabel = (text: string) => {
   return normalized.split(/\s*\(/, 1)[0].trim() || 'Equation section';
 };
 
-export const getReadingToc = (headings: ReadingHeading[]) => {
+export const getReadingToc = (
+  headings: ReadingHeading[],
+  body?: DefaultTreeAdapterMap['documentFragment'],
+) => {
+  const math = body && mathHeadingLabels(body);
   const baseDepth = headings.length > 0 ? Math.min(...headings.map((heading) => heading.depth)) : 2;
   return {
     baseDepth,
     items: headings
       .filter((heading) => heading.depth === baseDepth || heading.depth === baseDepth + 1)
-      .map((heading) => ({ ...heading, label: cleanTocLabel(heading.text) })),
+      .map((heading) => ({
+        ...heading,
+        label: math?.get(heading.slug) || cleanTocLabel(heading.text),
+      })),
   };
 };

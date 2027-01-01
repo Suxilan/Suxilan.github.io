@@ -23,15 +23,23 @@ const facts = [entry.data.place, entry.data.camera].filter(Boolean);
     entry.data.coverAlt ||
     photographyAccessibleTitle(entry, index)}
 >
-  <main class="photo-detail">
+  <main class="photo-detail" data-untitled={!entry.data.title || undefined}>
     <SiteNav variant="plain" />
     <article>
       <header class="photo-detail__header">
         <a href="/photography/">← Photography</a>
-        <div>
-          <p>{photographyLabel(entry)}</p>
-          <h1>{entry.data.title || `No. ${photographyFrameCode(index)}`}</h1>
-        </div>
+        {
+          entry.data.title ? (
+            <div>
+              <p>{photographyLabel(entry)}</p>
+              <h1>{entry.data.title}</h1>
+            </div>
+          ) : (
+            <h1>
+              {entry.data.chapter} <span>No. {photographyFrameCode(index)}</span>
+            </h1>
+          )
+        }
         {
           facts.length > 0 && (
             <ul>

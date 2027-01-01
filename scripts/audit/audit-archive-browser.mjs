@@ -54,6 +54,31 @@ try {
     .locator('[data-search-record]')
     .evaluateAll((items) => items.map((item) => item.dataset.searchText).join('\n'));
   assert.doesNotMatch(indexed, /\{\{<\s*\/?(?:notice|sidenote|poem)|\$\$|\\frac\{/);
+  for (const [term, id, formula] of [
+    ['L2', 'deepmetric-1', 'L₂ 归一化'],
+    ['L₂', 'deepmetric-1', 'L₂ 归一化'],
+    ['方差稳定性', 'scaled-dot-product-attention', '√dₖ'],
+  ]) {
+    await search.fill(term);
+    const link = page.locator(`[data-id="${id}"]:visible .search-match:visible`);
+    assert.ok((await link.innerText()).includes(formula));
+    const href = await link.getAttribute('href');
+    await link.click();
+    await page.waitForFunction(
+      (url) =>
+        location.href === url &&
+        !!document
+          .getElementById(decodeURIComponent(location.hash.slice(1)))
+          ?.querySelector('math'),
+      href,
+    );
+    const label = await page
+      .locator('[data-toc-link]')
+      .evaluateAll((links) => links.find((a) => a.hash === location.hash)?.textContent);
+    assert.ok(label?.includes(formula));
+    assert.doesNotMatch(label, /L2L_2|\\sqrt/);
+    await page.goBack();
+  }
   await search.fill('RoPE 前置数学理论');
   assert.equal(new URL(page.url()).searchParams.get('q'), 'RoPE 前置数学理论');
   assert.equal(await top.getAttribute('data-id'), 'rope');
@@ -82,8 +107,31 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('.note-toc').waitFor({ state: 'hidden' });
 
+  for (const id of ['wilderness', 'image-retrieval-tutorials']) {
+    await visit('/notes/' + id + '/');
+    assert.equal(await page.locator('.note-cover').count(), 0);
+    await visible('.note-content .content-figure figcaption');
+    assert.ok(await page.locator('.content-figure cite a').count());
+    const dates = await page
+      .locator('.note-header__meta div')
+      .evaluateAll((rows) =>
+        rows
+          .filter((row) => /^(Published|Updated)$/.test(row.querySelector('dt')?.textContent))
+          .map((row) => row.querySelector('dd')?.textContent),
+      );
+    assert.ok(dates.length && new Set(dates).size === dates.length);
+  }
+
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
+    await visit('/about/');
+    const rows = await page
+      .locator('.social-links--profile a')
+      .evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().top)));
+    assert.equal(new Set(rows).size, width === 390 ? 2 : 1);
+    assert.equal(await page.locator('.profile-kicker').isVisible(), width === 390);
+    await visit('/photography/snow-ridge/');
+    assert.match(await page.locator('.photo-detail__header h1').innerText(), /Horizons\s*No\. 01/);
     await visit('/photography/');
     await page.locator('.view-switch [data-view=room]').click();
     const active = page.locator('[data-chapter-panel]:not([hidden]) .plate[data-active]');
@@ -94,16 +142,29 @@ try {
     assert.notEqual(first, second);
     const shared = page.url();
     assert.equal(new URL(shared).searchParams.get('work'), second);
-    await page.locator('[data-share]').click();
+    const share = active.locator('figcaption [data-share]');
+    await share.click();
     assert.equal(await page.evaluate(() => window.copied), shared);
+    await share.focus();
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await current(), first);
+    assert.equal(await share.innerText(), '复制链接');
+    assert.ok(await share.evaluate((el) => el === document.activeElement));
+    await share.click();
+    assert.equal(await page.evaluate(() => window.copied), page.url());
+    await page.keyboard.press('ArrowRight');
+    assert.equal(page.url(), shared);
     await page.reload();
     await visible('.photo-page[data-view=room]');
     assert.equal(await current(), second);
     await page.locator('[data-chapter]').nth(1).click();
     await page.goBack();
     assert.equal(await current(), second);
+    await share.click();
+    assert.equal(await page.evaluate(() => window.copied), shared);
     await page.locator('.view-switch [data-view=wall]').click();
     assert.equal(await current(), second);
+    assert.equal(await page.locator('[data-share]:visible').count(), 0);
   }
 
   await page.setViewportSize({ width: 320, height: 720 });
@@ -133,6 +194,8 @@ try {
       'Homepage content clipped at ' + standard,
     );
     await visit('/academic/');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await visit('/about/');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await visit('/photography/');
     assert.ok(

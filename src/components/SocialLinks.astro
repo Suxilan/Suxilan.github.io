@@ -85,13 +85,41 @@ const iconFor = (kind?: string) =>
     backdrop-filter: blur(12px);
   }
 
+  .social-links--profile {
+    gap: 0 1.75rem;
+  }
   .social-links--profile a {
     width: auto;
-    min-width: 2.5rem;
-    padding-inline: 0.72rem;
+    min-width: 44px;
+    height: auto;
+    min-height: 44px;
+    justify-content: flex-start;
     gap: 0.5rem;
-    border-radius: 2px;
+    border: 0;
+    border-radius: 0;
+    background: none;
     box-shadow: none;
+    backdrop-filter: none;
+  }
+  .social-links--profile .social-links__label {
+    font: 500 0.93rem/1.4 var(--font-theme-text);
+    letter-spacing: normal;
+  }
+  .social-links--profile a:is(:hover, :focus-visible) .social-links__label {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  @media (max-width: 640px) {
+    .social-links--profile {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.2rem 1.3rem;
+    }
+  }
+  @media (max-width: 19em) {
+    .social-links--profile {
+      grid-template-columns: 1fr;
+    }
   }
 
   .social-links__label {
@@ -99,7 +127,7 @@ const iconFor = (kind?: string) =>
     letter-spacing: 0.04em;
   }
 
-  .social-links a::before {
+  .social-links:not(.social-links--profile) a::before {
     content: '';
     position: absolute;
     inset: -1px;
@@ -124,13 +152,15 @@ const iconFor = (kind?: string) =>
     fill: currentColor;
   }
 
-  .social-links a:hover {
+  .social-links a:is(:hover, :focus-visible) {
+    color: var(--social-hover-color, var(--color-accent, #164a52));
+  }
+  .social-links:not(.social-links--profile) a:hover {
     border-color: var(
       --social-hover-border,
       color-mix(in srgb, var(--color-accent, #164a52) 42%, transparent)
     );
     box-shadow: var(--social-hover-shadow, 0 1rem 2.2rem rgba(23, 35, 34, 0.075));
-    color: var(--social-hover-color, var(--color-accent, #164a52));
     transform: translateY(-2px);
   }
 

@@ -240,3 +240,9 @@ Draft removal is a revision-checked, reversible local operation: inspect the exa
 The owner chose an independent recovery code and a dedicated `studio-drafts` branch in the same repository. The only file in that branch is an authenticated encrypted snapshot. Each connected clone remembers the random key locally. The site continues to build from main. A frontmatter draft flag alone would expose the source through public Git history.
 
 The editor writes locally first. Each clone compares local and remote records against its last successful sync. A conflicting edit stops the sync and preserves both copies. A stale editorial copy on a new device goes to local history. Previously published assets stay in the public image bed. Uploads require separate per-batch approval. Temporary images, private masters, credentials and PicList verification stay on the original device.
+
+## D-042 — Preserve the opening figure and published section links
+
+The Reader omits the separate cover when the same image opens the body, optionally after a single heading. The body figure keeps its caption, attribution and viewer. Intervening prose or a different image retains the separate cover. The Notes index still uses the declared cover.
+
+The outline and search results share one plain-text rendering of math in headings. The original heading IDs remain stable for existing links. Search accepts ordinary digits and typographic subscripts.

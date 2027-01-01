@@ -146,6 +146,19 @@
   color: inherit;
 }
 
+/* The first captioned figure doubles as the opening image. */
+[data-opening-figure] .note-content {
+  padding-top: 2.5rem;
+}
+[data-opening-figure] .note-content > .content-figure:first-of-type {
+  margin-block: 1.65rem 2rem;
+}
+[data-opening-figure] .note-content > .content-figure:first-of-type figcaption {
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+}
+
 .note-content .katex {
   font-size: 1.02em;
 }

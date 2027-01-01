@@ -124,15 +124,18 @@
 }
 .note-toc a {
   font-family: var(--font-ui);
+  font-size: 0.8rem;
   position: relative;
-  padding: 0.46rem 0 0.46rem 0.85rem;
+  padding: 0.36rem 0 0.36rem 0.85rem;
   color: color-mix(in srgb, var(--reader-ink) 82%, transparent);
-  line-height: 1.52;
+  line-height: 1.55;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
   text-decoration: none;
 }
 .note-toc a.is-nested {
   padding-left: 1.65rem;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: color-mix(in srgb, var(--reader-ink) 68%, transparent);
 }
 .note-toc a:hover,
@@ -229,6 +232,20 @@
 .note-header__meta > div {
   display: grid;
   gap: 0.18rem;
+}
+@media (min-width: 1101px) {
+  [data-opening-figure] .note-context {
+    margin-bottom: 2.2rem;
+  }
+  [data-opening-figure] .note-header {
+    padding-bottom: 0;
+  }
+  [data-opening-figure] .note-header__meta {
+    margin-top: 1.8rem;
+  }
+  [data-opening-figure] .note-header__resources {
+    margin-top: 0.8rem;
+  }
 }
 .note-header__meta dt {
   font-size: 0.61rem;
@@ -351,8 +368,9 @@
     display: flex;
     align-items: center;
     font-size: 0.9rem;
+    padding-block: 0.46rem;
+    line-height: 1.52;
     min-height: 44px;
-    overflow-wrap: anywhere;
   }
   .note-toc__record {
     display: none;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchTerms, termPattern } from '../src/lib/search';
+import { searchKey, searchTerms, termPattern } from '../src/lib/search';
 import { searchText } from '../src/lib/search-text';
 
 describe('reader search index', () => {
@@ -25,6 +25,14 @@ describe('reader search index', () => {
 });
 
 describe('archive query matching', () => {
+  it('matches plain and typographic subscripts without matching longer numbers', () => {
+    for (const input of ['L2', 'L₂']) {
+      const pattern = termPattern(searchTerms(input)[0]);
+      expect(pattern.test(searchKey('使用L₂归一化'))).toBe(true);
+      expect(pattern.test(searchKey('L20'))).toBe(false);
+    }
+    expect(searchKey('√dₖ')).toBe('√dk');
+  });
   it('matches complete Latin terms independently of case, including next to Chinese', () => {
     const rope = termPattern('RoPE');
     expect(rope.test('使用rope编码')).toBe(true);

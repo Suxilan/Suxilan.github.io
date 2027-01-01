@@ -195,15 +195,12 @@
 }
 
 .profile-social .social-links {
-  margin-top: 1.15rem;
+  margin-top: 0.5rem;
 }
 
 .social-links--profile a {
-  --social-bg: var(--theme-archive-surface);
-  --social-border: var(--theme-line);
   --social-color: var(--theme-ink);
-  --social-hover-border: var(--theme-dusk);
-  --social-hover-color: var(--theme-dusk);
+  --social-hover-color: var(--theme-tide);
 }
 
 .timeline-intro {
@@ -282,6 +279,11 @@
   text-decoration: none;
 }
 
+@media (min-width: 801px) {
+  .profile-kicker {
+    display: none;
+  }
+}
 @media (max-width: 800px) {
   .profile-page,
   .timeline-intro {
@@ -303,7 +305,4 @@
   .timeline-records article {
     grid-column: 2;
   }
-}
-
-@media (max-width: 520px) {
 }

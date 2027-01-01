@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { parseFragment } from 'parse5';
 import { getReadingToc } from '../lib/reading';
 import { searchText } from '../lib/search-text';
 import PlainPageLayout from '../layouts/PlainPageLayout.astro';
@@ -9,10 +10,11 @@ import '../styles/search.css';
 const records = await Promise.all(
   (await getPublishedNotes()).map(async (entry) => {
     const { headings } = await render(entry);
+    const body = parseFragment(entry.rendered?.html ?? '');
     return {
       id: entry.id,
-      keywords: searchText(entry.rendered?.html ?? ''),
-      sections: getReadingToc(headings).items.map(({ slug, label }) => ({ slug, label })),
+      keywords: searchText(body),
+      sections: getReadingToc(headings, body).items.map(({ slug, label }) => ({ slug, label })),
       type:
         entry.data.kind === 'essay' || entry.data.category === '随笔'
           ? '随笔'
@@ -75,16 +77,23 @@ const records = await Promise.all(
 </PlainPageLayout>
 
 <script>
-  import { searchTerms, termPattern } from '../lib/search';
+  import { searchKey, searchTerms, termPattern } from '../lib/search';
 
   const input = document.querySelector<HTMLInputElement>('[data-archive-search]');
   const records = Array.from(document.querySelectorAll<HTMLElement>('[data-search-record]'));
-  const index = records.map((record) => ({
-    record,
-    text: record.dataset.searchText || '',
-    headings: JSON.parse(record.dataset.sections || '[]') as { slug: string; label: string }[],
-    link: record.querySelector<HTMLAnchorElement>('.search-match')!,
-  }));
+  const index = records.map((record) => {
+    const sections: { slug: string; label: string }[] = JSON.parse(record.dataset.sections || '[]');
+    const headings = sections.map((section) => ({ ...section, key: searchKey(section.label) }));
+    return {
+      record,
+      text: [
+        searchKey(record.dataset.searchText || ''),
+        ...headings.map((heading) => heading.key),
+      ].join(' '),
+      headings,
+      link: record.querySelector<HTMLAnchorElement>('.search-match')!,
+    };
+  });
   const status = document.querySelector<HTMLElement>('[data-search-status]');
   const url = new URL(location.href);
   if (input) input.value = url.searchParams.get('q') || '';
@@ -104,7 +113,7 @@ const records = await Promise.all(
       if (!matches) return;
       visible += 1;
       const match = headings.find((heading) =>
-        patterns.some((pattern) => pattern.test(heading.label)),
+        patterns.some((pattern) => pattern.test(heading.key)),
       );
       link.hidden = !match;
       if (match) {
